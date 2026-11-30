@@ -10,6 +10,10 @@ import {
   buildHostThemeFallbackCss,
   normalizeHostThemeSnapshot,
 } from '../../shared/host-theme.mjs';
+import {
+  normalizeThemePack,
+  normalizeThemePackReducedMotion,
+} from '../../shared/settings-normalization.mjs';
 
 export const THEME_ACCENT_PRESETS = Object.freeze([
   { key: 'host', labelKey: 'settings.gen.accentHost', cssColor: '' },
@@ -861,6 +865,20 @@ export function applyAppearanceToRoot(
     setAttrIfChanged(targetEl, 'data-modern-ui', 'true');
   } else {
     removeAttrIfPresent(targetEl, 'data-modern-ui');
+  }
+
+  const themePackKey = normalizeThemePack(settings?.themePack);
+  if (themePackKey && themePackKey !== 'default') {
+    setAttrIfChanged(targetEl, 'data-theme-pack', themePackKey);
+  } else {
+    removeAttrIfPresent(targetEl, 'data-theme-pack');
+  }
+
+  const reducedMotion = normalizeThemePackReducedMotion(settings?.themePackReducedMotion);
+  if (reducedMotion) {
+    setAttrIfChanged(targetEl, 'data-theme-pack-reduced-motion', 'true');
+  } else {
+    removeAttrIfPresent(targetEl, 'data-theme-pack-reduced-motion');
   }
 
   if (includeFontScale) {

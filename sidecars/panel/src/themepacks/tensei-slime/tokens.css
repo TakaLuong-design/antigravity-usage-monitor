@@ -1,0 +1,531 @@
+/**
+ * @fileoverview Tensei Shitara Slime Datta Ken (Rimuru & Manas: Ciel) full visual overhaul.
+ * Overrides surfaces, backgrounds, borders, nav pills, metric cards, progress bars,
+ * and embeds stylized SVG character framing (Rimuru Slime mascot + Ciel Manas Eye crest).
+ * Supports both Sidebar (`:root[data-theme-pack]`) and Shadow DOM Overlay (`:host([data-theme-pack])`).
+ */
+
+/* ==========================================================================
+   1. Palette & Surface Tokens (Dark Mode - Tempest Midnight Azure & Ciel Crimson)
+   ========================================================================== */
+:root[data-theme-pack='tensei-slime'],
+:host([data-theme-pack='tensei-slime']),
+[data-theme-pack='tensei-slime'] {
+  --tp-slime-cyan: #38bdf8;
+  --tp-slime-cyan-bright: #7dd3fc;
+  --tp-slime-violet: #a855f7;
+  --tp-ciel-crimson: #f43f5e;
+  --tp-ciel-gold: #fbbf24;
+  --tp-slime-glow: rgba(56, 189, 248, 0.42);
+  --tp-c1: #38bdf8;
+  --tp-c2: #a855f7;
+  --tp-c3: #f43f5e;
+  --tp-glow: rgba(56, 189, 248, 0.42);
+  --tp-title-color: #7dd3fc;
+
+  /* Override Core Panel Surfaces (Dark Tempest HUD) */
+  --surface-bg: #06101e;
+  --surface-panel: rgba(11, 25, 45, 0.88);
+  --surface-subtle: rgba(16, 36, 64, 0.78);
+  --surface-track: rgba(56, 189, 248, 0.14);
+  --surface-hover: rgba(56, 189, 248, 0.14);
+  --surface-active: rgba(56, 189, 248, 0.22);
+
+  --border-hairline: rgba(56, 189, 248, 0.26);
+  --border-strong: rgba(125, 211, 252, 0.48);
+
+  --text-primary: #e6f6ff;
+  --text-secondary: #93c5e6;
+  --text-muted: #5d8fb5;
+
+  --user-accent-primary: #38bdf8;
+  --user-accent-contrast: #04101c;
+  --accent-primary: #38bdf8;
+  --accent-primary-soft: rgba(56, 189, 248, 0.18);
+  --accent-primary-border: rgba(56, 189, 248, 0.52);
+
+  --metric-speed: #38bdf8;
+  --metric-ok: #34d399;
+  --metric-info: #a78bfa;
+  --metric-warn: #fbbf24;
+  --metric-danger: #f43f5e;
+}
+
+/* Light Mode Override (Tempest Crystal Ice) */
+:root[data-theme-pack='tensei-slime'][data-color-scheme='light'],
+:host([data-theme-pack='tensei-slime'][data-color-scheme='light']),
+[data-theme-pack='tensei-slime'][data-color-scheme='light'] {
+  --surface-bg: #e8f6ff;
+  --surface-panel: rgba(246, 252, 255, 0.92);
+  --surface-subtle: rgba(224, 243, 255, 0.85);
+  --surface-track: rgba(14, 165, 233, 0.15);
+  --surface-hover: rgba(14, 165, 233, 0.12);
+  --surface-active: rgba(14, 165, 233, 0.2);
+
+  --border-hairline: rgba(14, 165, 233, 0.28);
+  --border-strong: rgba(2, 132, 199, 0.5);
+
+  --text-primary: #082036;
+  --text-secondary: #28567a;
+  --text-muted: #5882a6;
+
+  --user-accent-primary: #0284c7;
+  --user-accent-contrast: #ffffff;
+  --accent-primary: #0284c7;
+  --accent-primary-soft: rgba(2, 132, 199, 0.14);
+  --accent-primary-border: rgba(2, 132, 199, 0.45);
+}
+
+/* ==========================================================================
+   2. Background Atmosphere & Rimuru Slime / Ciel Crest Artwork (Inline SVG)
+   ========================================================================== */
+:root[data-theme-pack='tensei-slime'] body,
+:host([data-theme-pack='tensei-slime']) .wm-popover,
+[data-theme-pack='tensei-slime'] .app-shell {
+  background-color: var(--surface-bg);
+  background-image:
+    /* Subtle Rimuru Slime Mascot watermark at bottom-right */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='96' viewBox='0 0 120 96'%3E%3Cdefs%3E%3CradialGradient id='g' cx='42%25' cy='32%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc' stop-opacity='0.34'/%3E%3Cstop offset='70%25' stop-color='%230ea5e9' stop-opacity='0.18'/%3E%3Cstop offset='100%25' stop-color='%23a855f7' stop-opacity='0.06'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M16 68C16 40 34 18 60 18C86 18 104 40 104 68C104 82 90 88 60 88C30 88 16 82 16 68Z' fill='url(%23g)' stroke='%2338bdf8' stroke-opacity='0.38' stroke-width='1.8'/%3E%3Cellipse cx='44' cy='34' rx='10' ry='5' transform='rotate(-18 44 34)' fill='%23ffffff' fill-opacity='0.24'/%3E%3Cpath d='M40 58 Q46 52 52 58' fill='none' stroke='%23e0f2fe' stroke-opacity='0.52' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M68 58 Q74 52 80 58' fill='none' stroke='%23e0f2fe' stroke-opacity='0.52' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M52 15 L56 8 L60 13 L64 8 L68 15 Z' fill='%23fbbf24' fill-opacity='0.38'/%3E%3C/svg%3E"),
+    /* Ciel Manas Magicule Crest watermark at top-right */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='136' viewBox='0 0 136 136'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.14' stroke-width='1.2'%3E%3Ccircle cx='68' cy='68' r='54' stroke-dasharray='4 4'/%3E%3Ccircle cx='68' cy='68' r='40'/%3E%3Cpolygon points='68,14 82,54 122,68 82,82 68,122 54,82 14,68 54,54' stroke='%23a855f7' stroke-opacity='0.16'/%3E%3Cpath d='M42 68 Q68 48 94 68 Q68 88 42 68 Z' stroke='%23f43f5e' stroke-opacity='0.26' stroke-width='1.5'/%3E%3Cellipse cx='68' cy='68' rx='4.5' ry='11' fill='%23f43f5e' fill-opacity='0.22' stroke='%23fbbf24' stroke-opacity='0.34'/%3E%3C/g%3E%3C/svg%3E"),
+    /* Atmospheric Magicule Nebula Glow */
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 88% 92%, rgba(168, 85, 247, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 86% 12%, rgba(244, 63, 94, 0.09) 0%, transparent 34%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: right 8px bottom 6px, right -14px top -14px, 0 0, 0 0, 0 0;
+  background-size: 92px 74px, 118px 118px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* Luminous Ciel Ribbon along the very top of App & Overlay Popover */
+:root[data-theme-pack='tensei-slime'] .app-shell::before,
+:host([data-theme-pack='tensei-slime']) .wm-popover::before,
+[data-theme-pack='tensei-slime'] .wm-popover::before {
+  content: '';
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 35%, #a855f7 68%, #f43f5e 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   3. Framed Panels, Corner Brackets & Character Header Badge
+   ========================================================================== */
+:root[data-theme-pack='tensei-slime'] .panel,
+:host([data-theme-pack='tensei-slime']) .panel,
+[data-theme-pack='tensei-slime'] .panel {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    var(--surface-panel) 0%,
+    color-mix(in srgb, var(--surface-panel) 90%, rgba(56, 189, 248, 0.16)) 100%
+  );
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.18),
+    0 4px 16px rgba(2, 12, 27, 0.22);
+  overflow: hidden;
+}
+
+/* Arcane HUD corner brackets on every panel */
+:root[data-theme-pack='tensei-slime'] .panel::before,
+:host([data-theme-pack='tensei-slime']) .panel::before,
+[data-theme-pack='tensei-slime'] .panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #38bdf8 2px, transparent 2px) 0 0,
+    linear-gradient(to bottom, #38bdf8 2px, transparent 2px) 0 0,
+    linear-gradient(to left, #a855f7 2px, transparent 2px) 100% 0,
+    linear-gradient(to bottom, #a855f7 2px, transparent 2px) 100% 0,
+    linear-gradient(to right, #a855f7 2px, transparent 2px) 0 100%,
+    linear-gradient(to top, #a855f7 2px, transparent 2px) 0 100%,
+    linear-gradient(to left, #f43f5e 2px, transparent 2px) 100% 100%,
+    linear-gradient(to top, #f43f5e 2px, transparent 2px) 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 9px 9px;
+  opacity: 0.72;
+}
+
+/* Ciel Emblem beside Panel Titles */
+:root[data-theme-pack='tensei-slime'] .panel-title,
+:host([data-theme-pack='tensei-slime']) .panel-title,
+[data-theme-pack='tensei-slime'] .panel-title {
+  color: var(--tp-slime-cyan-bright);
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme-pack='tensei-slime'][data-color-scheme='light'] .panel-title,
+:host([data-theme-pack='tensei-slime'][data-color-scheme='light']) .panel-title,
+[data-theme-pack='tensei-slime'][data-color-scheme='light'] .panel-title {
+  color: #0369a1;
+}
+
+:root[data-theme-pack='tensei-slime'] .panel-title .svg-icon,
+:host([data-theme-pack='tensei-slime']) .panel-title .svg-icon,
+[data-theme-pack='tensei-slime'] .panel-title .svg-icon {
+  color: var(--tp-slime-cyan);
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.55));
+}
+
+/* Top Nav Pill & Active Tab (Rimuru Slime Glow) */
+:root[data-theme-pack='tensei-slime'] .top-pill-nav,
+:host([data-theme-pack='tensei-slime']) .top-pill-nav,
+[data-theme-pack='tensei-slime'] .top-pill-nav {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.14);
+}
+
+:root[data-theme-pack='tensei-slime'] .top-pill-nav .nav-item.is-active,
+:host([data-theme-pack='tensei-slime']) .top-pill-nav .nav-item.is-active,
+[data-theme-pack='tensei-slime'] .top-pill-nav .nav-item.is-active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(168, 85, 247, 0.26));
+  border-color: rgba(56, 189, 248, 0.52);
+  color: var(--text-primary);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.24);
+}
+
+/* Metric Cards & Cells */
+:root[data-theme-pack='tensei-slime'] .matrix-cell,
+:host([data-theme-pack='tensei-slime']) .matrix-cell,
+[data-theme-pack='tensei-slime'] .matrix-cell {
+  background: var(--surface-subtle);
+  border-color: var(--border-hairline);
+}
+
+:root[data-theme-pack='tensei-slime'] .matrix-cell:hover,
+:host([data-theme-pack='tensei-slime']) .matrix-cell:hover,
+[data-theme-pack='tensei-slime'] .matrix-cell:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.16);
+}
+
+/* Overlay Capsule Bar (Rimuru Slime Glass Pill with Slime Emblem) */
+:host([data-theme-pack='tensei-slime']) .wm-capsule,
+[data-theme-pack='tensei-slime'] .wm-capsule {
+  background: linear-gradient(135deg, rgba(7, 20, 38, 0.92), rgba(18, 36, 66, 0.92));
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow:
+    0 2px 12px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(125, 211, 252, 0.25);
+}
+
+/* ==========================================================================
+   4. Quota Progress Bars, Reset-Soon Pulse & Evolution Burst
+   ========================================================================== */
+:root[data-theme-pack='tensei-slime'] .progress-track,
+:host([data-theme-pack='tensei-slime']) .progress-track,
+[data-theme-pack='tensei-slime'] .progress-track {
+  background: var(--surface-track);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+:root[data-theme-pack='tensei-slime'] .progress-fill,
+:host([data-theme-pack='tensei-slime']) .progress-fill,
+[data-theme-pack='tensei-slime'] .progress-fill {
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 52%, #a855f7 100%);
+  box-shadow: 0 0 10px var(--tp-slime-glow);
+}
+
+:root[data-theme-pack='tensei-slime'] .progress-fill.tone-warn,
+:host([data-theme-pack='tensei-slime']) .progress-fill.tone-warn,
+[data-theme-pack='tensei-slime'] .progress-fill.tone-warn {
+  background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+}
+
+:root[data-theme-pack='tensei-slime'] .progress-fill.tone-danger,
+:host([data-theme-pack='tensei-slime']) .progress-fill.tone-danger,
+[data-theme-pack='tensei-slime'] .progress-fill.tone-danger {
+  background: linear-gradient(90deg, #e11d48 0%, #f43f5e 60%, #a855f7 100%);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+}
+
+@keyframes tpSlimeResetSoonPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.42), 0 0 10px rgba(56, 189, 248, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 1.5px rgba(244, 63, 94, 0.72), 0 0 18px rgba(168, 85, 247, 0.5);
+  }
+}
+
+:root[data-theme-pack='tensei-slime'] .progress-track.is-reset-soon,
+:host([data-theme-pack='tensei-slime']) .progress-track.is-reset-soon,
+[data-theme-pack='tensei-slime'] .progress-track.is-reset-soon {
+  animation: tpSlimeResetSoonPulse 1.7s ease-in-out infinite;
+}
+
+:root[data-theme-pack='tensei-slime'] .quota-win-meta.is-reset-soon,
+:host([data-theme-pack='tensei-slime']) .quota-win-meta.is-reset-soon,
+[data-theme-pack='tensei-slime'] .quota-win-meta.is-reset-soon {
+  color: var(--tp-slime-cyan-bright);
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+}
+
+@keyframes tpSlimeBurstWave {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(56, 189, 248, 0.65);
+  }
+  45% {
+    box-shadow: inset 0 0 36px 6px rgba(168, 85, 247, 0.52);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0);
+  }
+}
+
+:root[data-theme-pack='tensei-slime'].tp-burst-active body,
+:root[data-theme-pack='tensei-slime'].tp-burst-active .viewport-stage,
+:host([data-theme-pack='tensei-slime'].tp-burst-active) .wm-popover {
+  animation: tpSlimeBurstWave 1.4s ease-out 1;
+}
+
+/* Styled Ciel Notification Toast with Ciel Eye Emblem */
+:root[data-theme-pack='tensei-slime'] .app-toast,
+:host([data-theme-pack='tensei-slime']) .app-toast,
+[data-theme-pack='tensei-slime'] .app-toast {
+  background: linear-gradient(135deg, rgba(8, 22, 42, 0.96), rgba(24, 16, 46, 0.96));
+  border: 1px solid rgba(56, 189, 248, 0.62);
+  border-left: 3px solid var(--tp-ciel-crimson);
+  color: #e6f6ff;
+  box-shadow:
+    0 10px 28px rgba(3, 10, 22, 0.5),
+    0 0 18px rgba(56, 189, 248, 0.3);
+}
+
+:root[data-theme-pack='tensei-slime'] .app-toast::before,
+:host([data-theme-pack='tensei-slime']) .app-toast::before,
+[data-theme-pack='tensei-slime'] .app-toast::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-image: var(--tp-ciel-emblem-img);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(244, 63, 94, 0.72);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.45);
+}
+
+/* ==========================================================================
+   5. Interactive Micro-Effects: Hover Energy Sweep, Click Magicule Burst & Mascot
+   ========================================================================== */
+:root[data-theme-pack='tensei-slime'] .btn-secondary,
+:host([data-theme-pack='tensei-slime']) .btn-secondary,
+[data-theme-pack='tensei-slime'] .btn-secondary,
+:root[data-theme-pack='tensei-slime'] .top-pill-nav .nav-item,
+:host([data-theme-pack='tensei-slime']) .top-pill-nav .nav-item,
+[data-theme-pack='tensei-slime'] .top-pill-nav .nav-item {
+  transition: transform 140ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+:root[data-theme-pack='tensei-slime'] .btn-secondary:hover,
+:host([data-theme-pack='tensei-slime']) .btn-secondary:hover,
+[data-theme-pack='tensei-slime'] .btn-secondary:hover {
+  transform: translateY(-1px);
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+}
+
+:root[data-theme-pack='tensei-slime'] .btn-secondary:active,
+:host([data-theme-pack='tensei-slime']) .btn-secondary:active,
+[data-theme-pack='tensei-slime'] .btn-secondary:active {
+  transform: scale(0.96);
+}
+
+/* Click Magicule Ripple & Sparkles Layer */
+.tp-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+
+:host([data-theme-pack='tensei-slime']) .tp-fx-layer {
+  position: absolute;
+}
+
+.tp-click-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+@keyframes tpSlimeClickRing {
+  0% {
+    width: 6px;
+    height: 6px;
+    opacity: 0.9;
+    border-width: 2px;
+  }
+  100% {
+    width: 44px;
+    height: 44px;
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+.tp-click-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.65);
+  animation: tpSlimeClickRing 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tpSlimeClickSpark {
+  0% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx, 16px)), calc(-50% + var(--ty, -16px))) scale(0.15);
+    opacity: 0;
+  }
+}
+
+.tp-click-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 55%, #a855f7 100%);
+  box-shadow: 0 0 6px #38bdf8;
+  animation: tpSlimeClickSpark 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Floating Interactive Rimuru Slime Mascot Companion */
+@keyframes tpSlimeIdleBob {
+  0%,
+  100% {
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+  50% {
+    transform: translateY(-4px) scaleX(0.97) scaleY(1.04);
+  }
+}
+
+@keyframes tpSlimeJumpSquish {
+  0% {
+    transform: scaleX(1) scaleY(1) translateY(0);
+  }
+  20% {
+    transform: scaleX(1.18) scaleY(0.84) translateY(2px);
+  }
+  52% {
+    transform: scaleX(0.9) scaleY(1.14) translateY(-14px);
+  }
+  80% {
+    transform: scaleX(1.08) scaleY(0.93) translateY(1px);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1) translateY(0);
+  }
+}
+
+@keyframes tpSlimeRingSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.tp-mascot-companion {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: tpSlimeIdleBob 3.2s ease-in-out infinite;
+  transition: filter 180ms ease;
+}
+
+:host([data-theme-pack='tensei-slime']) .tp-mascot-companion {
+  position: absolute;
+}
+
+.tp-mascot-companion[hidden] {
+  display: none !important;
+}
+
+.tp-mascot-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.36);
+  animation: tpSlimeRingSpin 14s linear infinite;
+  pointer-events: none;
+}
+
+.tp-mascot-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-image: var(--tp-slime-mascot-img);
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid rgba(125, 211, 252, 0.85);
+  box-shadow:
+    0 4px 14px rgba(2, 12, 27, 0.55),
+    inset 0 0 8px rgba(56, 189, 248, 0.35);
+}
+
+.tp-mascot-companion:hover {
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.75));
+}
+
+.tp-mascot-companion:hover .tp-mascot-ring {
+  border-color: rgba(244, 63, 94, 0.85);
+}
+
+.tp-mascot-companion.is-jumping {
+  animation: tpSlimeJumpSquish 600ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* ==========================================================================
+   6. Reduced Motion Mode
+   ========================================================================== */
+[data-theme-pack='tensei-slime'][data-theme-pack-reduced-motion='true'] *,
+[data-theme-pack='tensei-slime'][data-theme-pack-reduced-motion='true'] *::before,
+[data-theme-pack='tensei-slime'][data-theme-pack-reduced-motion='true'] *::after,
+:host([data-theme-pack='tensei-slime'][data-theme-pack-reduced-motion='true']) * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+[data-theme-pack='tensei-slime'][data-theme-pack-reduced-motion='true'] .progress-fill,
+[data-theme-pack='tensei-slime'][data-theme-pack-reduced-motion='true'] .panel-title .svg-icon {
+  box-shadow: none;
+  filter: none;
+}

@@ -7,7 +7,7 @@
 
 import { defineComponent } from '../core/component.js';
 import { h } from '../core/domPatch.js';
-import { i18nStore } from '../i18n/index.js';
+import { getI18nRenderKey, i18nStore } from '../i18n/index.js';
 import { createDynamicWidgetHost } from '../registries/widgetRegistry.js';
 import {
   DEFAULT_CLIENT_OVERVIEW_MODULES,
@@ -133,7 +133,7 @@ export const LiveOverviewView = defineComponent({
     );
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         if (getVisibleMonitorView() !== 'overview') {
           isDirty = true;

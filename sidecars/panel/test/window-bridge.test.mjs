@@ -1490,16 +1490,16 @@ test('Compiled app.js mounts dual Shadow DOM hosts, tracks /c/<uuid> routes, pro
     assert.equal(accountPane.hasAttribute('hidden'), true);
     assert.equal(otherPane.hasAttribute('hidden'), true);
 
-    // --- Tab 0: 常规 (languageSwitch, themeAccent, fontScaleSwitch, modernUiSwitch, hostI18nDepth, pluginUpdateMode) ---
+    // --- Tab 0: 常规 (languageSwitch, themeAccent, themePackTone, themePackReduced, fontScaleSwitch, modernUiSwitch, hostI18nDepth, pluginUpdateMode) ---
     const generalSegControls = generalPane.querySelectorAll('.segmented');
     assert.equal(
       generalSegControls.length,
-      3,
-      'General tab has FontScale, Modern UI, and Host I18n depth segmented controls'
+      5,
+      'General tab has ThemePack Tone, ThemePack Reduced Motion, FontScale, Modern UI, and Host I18n depth segmented controls'
     );
-    const fontScaleBtns = generalSegControls[0].querySelectorAll('.seg-btn');
-    const modernUiBtns = generalSegControls[1].querySelectorAll('.seg-btn');
-    const hostI18nDepthBtns = generalSegControls[2].querySelectorAll('.seg-btn');
+    const fontScaleBtns = generalSegControls[2].querySelectorAll('.seg-btn');
+    const modernUiBtns = generalSegControls[3].querySelectorAll('.seg-btn');
+    const hostI18nDepthBtns = generalSegControls[4].querySelectorAll('.seg-btn');
     assert.deepEqual(
       hostI18nDepthBtns.map((button) => button.textContent),
       ['浅度', '深度'],
@@ -1525,12 +1525,12 @@ test('Compiled app.js mounts dual Shadow DOM hosts, tracks /c/<uuid> routes, pro
     const generalSelects = generalPane.querySelectorAll('.custom-select');
     assert.equal(
       generalSelects.length,
-      4,
-      'General tab has UI Language, Display Currency, Host I18n Language, and Update Mode selects'
+      5,
+      'General tab has UI Language, Display Currency, Theme Pack, Host I18n Language, and Update Mode selects'
     );
     const langSelectEl = generalSelects[0];
     const currencySelectEl = generalSelects[1];
-    const updateModeSelectEl = generalSelects[3];
+    const updateModeSelectEl = generalSelects[4];
     assert.match(currencySelectEl.querySelector('.select-label').textContent, /CNY/);
     assert.equal(langSelectEl.querySelector('.select-label').textContent, '简体中文');
     langSelectEl.querySelector('.select-trigger').dispatchEvent({ type: 'click', stopPropagation() {} });

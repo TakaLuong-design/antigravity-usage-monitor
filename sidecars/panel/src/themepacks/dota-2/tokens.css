@@ -1,0 +1,56 @@
+/**
+ * @fileoverview Dota 2 (Dire Crimson Ember & Aegis Gold) palette & atmosphere.
+ */
+
+:root[data-theme-pack='dota-2'],
+:host([data-theme-pack='dota-2']),
+[data-theme-pack='dota-2'] {
+  --tp-c1: #ef4444;
+  --tp-c2: #f59e0b;
+  --tp-c3: #38bdf8;
+  --tp-glow: rgba(239, 68, 68, 0.44);
+  --tp-title-color: #fca5a5;
+
+  --surface-bg: #120b0c;
+  --surface-panel: rgba(26, 15, 17, 0.92);
+  --surface-subtle: rgba(38, 21, 24, 0.86);
+  --surface-track: rgba(239, 68, 68, 0.16);
+  --surface-hover: rgba(245, 158, 11, 0.14);
+  --surface-active: rgba(239, 68, 68, 0.22);
+
+  --border-hairline: rgba(239, 68, 68, 0.32);
+  --border-strong: rgba(245, 158, 11, 0.54);
+
+  --text-primary: #f8ecea;
+  --text-secondary: #c9a6a1;
+  --text-muted: #8c6a65;
+
+  --user-accent-primary: #ef4444;
+  --user-accent-contrast: #ffffff;
+  --accent-primary: #ef4444;
+  --accent-primary-soft: rgba(239, 68, 68, 0.18);
+  --accent-primary-border: rgba(239, 68, 68, 0.54);
+}
+
+:root[data-theme-pack='dota-2'][data-color-scheme='light'],
+:host([data-theme-pack='dota-2'][data-color-scheme='light']),
+[data-theme-pack='dota-2'][data-color-scheme='light'] {
+  --tp-title-color: #991b1b;
+  --surface-bg: #faf2f1;
+  --surface-panel: rgba(255, 252, 252, 0.94);
+  --surface-subtle: rgba(247, 232, 230, 0.88);
+  --border-hairline: rgba(153, 27, 27, 0.26);
+  --text-primary: #261012;
+  --text-secondary: #6b3337;
+  --user-accent-primary: #dc2626;
+  --accent-primary: #dc2626;
+}
+
+:root[data-theme-pack='dota-2'] body,
+:host([data-theme-pack='dota-2']) .wm-popover,
+[data-theme-pack='dota-2'] .app-shell {
+  background-color: var(--surface-bg);
+  background-image:
+    radial-gradient(circle at 84% 12%, rgba(239, 68, 68, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(245, 158, 11, 0.14) 0%, transparent 46%);
+}

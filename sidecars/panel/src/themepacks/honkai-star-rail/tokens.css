@@ -1,0 +1,59 @@
+/**
+ * @fileoverview Honkai: Star Rail (Astral Express Cosmic Indigo & Gold) palette & atmosphere.
+ */
+
+:root[data-theme-pack='honkai-star-rail'],
+:host([data-theme-pack='honkai-star-rail']),
+[data-theme-pack='honkai-star-rail'] {
+  --tp-c1: #fbbf24;
+  --tp-c2: #c084fc;
+  --tp-c3: #38bdf8;
+  --tp-glow: rgba(251, 191, 36, 0.42);
+  --tp-title-color: #fde68a;
+
+  --surface-bg: #0a0d1f;
+  --surface-panel: rgba(18, 22, 48, 0.9);
+  --surface-subtle: rgba(28, 34, 70, 0.82);
+  --surface-track: rgba(251, 191, 36, 0.14);
+  --surface-hover: rgba(192, 132, 252, 0.14);
+  --surface-active: rgba(251, 191, 36, 0.2);
+
+  --border-hairline: rgba(251, 191, 36, 0.28);
+  --border-strong: rgba(253, 230, 138, 0.54);
+
+  --text-primary: #f5f3ff;
+  --text-secondary: #c4b5fd;
+  --text-muted: #8b7ec8;
+
+  --user-accent-primary: #fbbf24;
+  --user-accent-contrast: #0a0d1f;
+  --accent-primary: #fbbf24;
+  --accent-primary-soft: rgba(251, 191, 36, 0.18);
+  --accent-primary-border: rgba(251, 191, 36, 0.5);
+}
+
+:root[data-theme-pack='honkai-star-rail'][data-color-scheme='light'],
+:host([data-theme-pack='honkai-star-rail'][data-color-scheme='light']),
+[data-theme-pack='honkai-star-rail'][data-color-scheme='light'] {
+  --tp-title-color: #92400e;
+  --surface-bg: #f3f1ff;
+  --surface-panel: rgba(253, 252, 255, 0.94);
+  --surface-subtle: rgba(237, 233, 254, 0.88);
+  --border-hairline: rgba(180, 83, 9, 0.26);
+  --text-primary: #1e1b4b;
+  --text-secondary: #4c1d95;
+  --user-accent-primary: #d97706;
+  --accent-primary: #d97706;
+}
+
+:root[data-theme-pack='honkai-star-rail'] body,
+:host([data-theme-pack='honkai-star-rail']) .wm-popover,
+[data-theme-pack='honkai-star-rail'] .app-shell {
+  background-color: var(--surface-bg);
+  background-image:
+    radial-gradient(1.5px 1.5px at 18% 22%, rgba(253, 230, 138, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 78% 16%, rgba(192, 132, 252, 0.6), transparent),
+    radial-gradient(2px 2px at 62% 78%, rgba(56, 189, 248, 0.55), transparent),
+    radial-gradient(circle at 84% 12%, rgba(251, 191, 36, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 14% 86%, rgba(192, 132, 252, 0.16) 0%, transparent 46%);
+}

@@ -1,0 +1,63 @@
+/**
+ * @fileoverview Arknights: Endfield (Talos-II Industrial Yellow & Carbon Slate) palette & atmosphere.
+ */
+
+:root[data-theme-pack='arknights-endfield'],
+:host([data-theme-pack='arknights-endfield']),
+[data-theme-pack='arknights-endfield'] {
+  --tp-c1: #facc15;
+  --tp-c2: #22d3ee;
+  --tp-c3: #f97316;
+  --tp-glow: rgba(250, 204, 21, 0.4);
+  --tp-title-color: #fde047;
+
+  --surface-bg: #0b0e12;
+  --surface-panel: rgba(18, 22, 28, 0.92);
+  --surface-subtle: rgba(26, 31, 40, 0.85);
+  --surface-track: rgba(250, 204, 21, 0.14);
+  --surface-hover: rgba(250, 204, 21, 0.12);
+  --surface-active: rgba(250, 204, 21, 0.2);
+
+  --border-hairline: rgba(250, 204, 21, 0.26);
+  --border-strong: rgba(250, 204, 21, 0.52);
+
+  --text-primary: #f4f6f8;
+  --text-secondary: #a7b2c0;
+  --text-muted: #6c7785;
+
+  --user-accent-primary: #facc15;
+  --user-accent-contrast: #0b0e12;
+  --accent-primary: #facc15;
+  --accent-primary-soft: rgba(250, 204, 21, 0.16);
+  --accent-primary-border: rgba(250, 204, 21, 0.48);
+}
+
+:root[data-theme-pack='arknights-endfield'][data-color-scheme='light'],
+:host([data-theme-pack='arknights-endfield'][data-color-scheme='light']),
+[data-theme-pack='arknights-endfield'][data-color-scheme='light'] {
+  --tp-title-color: #a16207;
+  --surface-bg: #f4f5f0;
+  --surface-panel: rgba(255, 255, 252, 0.94);
+  --surface-subtle: rgba(239, 240, 232, 0.88);
+  --border-hairline: rgba(161, 98, 7, 0.26);
+  --text-primary: #16181d;
+  --text-secondary: #4a515d;
+  --user-accent-primary: #ca8a04;
+  --accent-primary: #ca8a04;
+}
+
+:root[data-theme-pack='arknights-endfield'] body,
+:host([data-theme-pack='arknights-endfield']) .wm-popover,
+[data-theme-pack='arknights-endfield'] .app-shell {
+  background-color: var(--surface-bg);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(250, 204, 21, 0.03) 0px,
+      rgba(250, 204, 21, 0.03) 8px,
+      transparent 8px,
+      transparent 20px
+    ),
+    radial-gradient(circle at 88% 10%, rgba(250, 204, 21, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 10% 90%, rgba(34, 211, 238, 0.12) 0%, transparent 45%);
+}

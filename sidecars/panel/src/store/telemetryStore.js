@@ -42,7 +42,12 @@ import {
   DEFAULT_STEP_TABLE_COLUMNS,
   DEFAULT_STEP_TOKEN_COMBO_FORMAT,
   DEFAULT_TOPBAR_SLOTS,
+  DEFAULT_THEME_PACK,
+  DEFAULT_THEME_PACK_TONE,
   MAX_LARGE_METRIC_SLOTS,
+  normalizeThemePack,
+  normalizeThemePackReducedMotion,
+  normalizeThemePackTone,
   MAX_POPOVER_WIDTH,
   MIN_POPOVER_WIDTH,
   OVERVIEW_METRIC_KEYS,
@@ -593,6 +598,9 @@ export function isEquivalentTelemetry(prev, next) {
     return false;
   }
   if ((pSet?.themeAccent ?? 'host') !== (nSet?.themeAccent ?? 'host')) return false;
+  if ((pSet?.themePack ?? DEFAULT_THEME_PACK) !== (nSet?.themePack ?? DEFAULT_THEME_PACK)) return false;
+  if ((pSet?.themePackTone ?? DEFAULT_THEME_PACK_TONE) !== (nSet?.themePackTone ?? DEFAULT_THEME_PACK_TONE)) return false;
+  if (Boolean(pSet?.themePackReducedMotion) !== Boolean(nSet?.themePackReducedMotion)) return false;
   if ((pSet?.fontScale ?? 'md') !== (nSet?.fontScale ?? 'md')) return false;
   if (resolveSettingsModernUi(pSet) !== resolveSettingsModernUi(nSet)) return false;
   if ((prev.hostPlatform || '') !== (next.hostPlatform || '')) return false;
@@ -2008,6 +2016,17 @@ export async function saveSettingsPatch(patch) {
   }
   if (Object.prototype.hasOwnProperty.call(safePatch, 'themeAccent')) {
     safePatch.themeAccent = normalizeClientThemeAccent(safePatch.themeAccent);
+  }
+  if (Object.prototype.hasOwnProperty.call(safePatch, 'themePack')) {
+    safePatch.themePack = normalizeThemePack(safePatch.themePack);
+  }
+  if (Object.prototype.hasOwnProperty.call(safePatch, 'themePackTone')) {
+    safePatch.themePackTone = normalizeThemePackTone(safePatch.themePackTone);
+  }
+  if (Object.prototype.hasOwnProperty.call(safePatch, 'themePackReducedMotion')) {
+    safePatch.themePackReducedMotion = normalizeThemePackReducedMotion(
+      safePatch.themePackReducedMotion
+    );
   }
   if (Object.prototype.hasOwnProperty.call(safePatch, 'fontScale')) {
     safePatch.fontScale = normalizeClientFontScale(safePatch.fontScale);

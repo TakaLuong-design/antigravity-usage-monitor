@@ -2,7 +2,7 @@
 'use strict';
 
 // --- shared/settings-normalization.mjs ---
-const { SUPPORTED_LOCALES, SUPPORTED_LANGUAGES, THEME_ACCENT_KEYS, FONT_SCALE_KEYS, TOPBAR_SLOT_KEYS, DEFAULT_TOPBAR_SLOTS, MIN_TOPBAR_SLOTS, MAX_TOPBAR_SLOTS, DEFAULT_CLI_STATUSLINE_SLOTS, MIN_CLI_STATUSLINE_SLOTS, MAX_CLI_STATUSLINE_SLOTS, CLI_STATUSLINE_PRESETS, OVERVIEW_MODULE_KEYS, DEFAULT_OVERVIEW_MODULES, DEFAULT_HOVER_MODULES, METRIC_CARD_STYLES, HOVER_METRIC_STYLES, DEFAULT_OVERVIEW_METRIC_STYLE, DEFAULT_HOVER_METRIC_STYLE, DEFAULT_HOVER_SYNC_OVERVIEW_METRICS, MAX_LARGE_METRIC_SLOTS, OVERVIEW_METRIC_KEYS, DEFAULT_OVERVIEW_METRICS, DEFAULT_HOVER_METRICS, STEP_TABLE_COLUMN_KEYS, DEFAULT_STEP_TABLE_COLUMNS, DEFAULT_STEP_TOKEN_COMBO_FORMAT, STEP_TOKEN_SEGMENT_ALIASES, POPOVER_WIDTH_MODES, MIN_POPOVER_WIDTH, MAX_POPOVER_WIDTH, DEFAULT_POPOVER_WIDTH, resolveLocaleFromLanguageTag, normalizeLanguageSetting, normalizeThemeAccent, normalizeFontScale, normalizeModelDisplayMode, normalizePopoverWidthMode, normalizePopoverWidth, parseStepTokenComboSegments, normalizeStepTokenComboFormat, normalizePluginUpdateMode, normalizeWindowMountMode, normalizeWeeklyLimitMode, normalizeTopbarCapsuleSlots, normalizeCliStatusLineSlots, resolveEffectiveCliStatusLineSlots, normalizeOverviewMetrics, normalizeOverviewModules, normalizeHoverModules, normalizeMetricCardStyle, normalizeOverviewMetricStyle, normalizeHoverMetricStyle, normalizeHoverSyncOverviewMetrics, normalizeHoverMetrics, resolveEffectiveMetricMatrixConfig, normalizeStepTableColumns, normalizeStandalonePort, normalizeModernUi, CONTEXT_AGENT_MODES, DEFAULT_CONTEXT_AGENT_MODE, QUOTA_DISPLAY_MODES, DEFAULT_QUOTA_DISPLAY_MODE, normalizeQuotaDisplayMode, ACCOUNT_QUOTA_REFRESH_MINUTES, DEFAULT_ACCOUNT_QUOTA_REFRESH_MINUTES, normalizeAccountQuotaRefreshMinutes, normalizeContextAgentMode, normalizeExperimentalQuotaReservation, normalizeExperimentalModernUi, normalizeAutoConfigureLaunch, normalizeEnableRemoteSshTelemetry, normalizeDeveloperModeEnabled, normalizeRiskyFeaturesEnabled, isRiskyFeaturesGateOpen, isContextWindowFeatureActive, isAccountSwitchFeatureActive } = (() => {
+const { SUPPORTED_LOCALES, SUPPORTED_LANGUAGES, THEME_ACCENT_KEYS, THEME_PACK_KEYS, THEME_PACK_TONE_KEYS, DEFAULT_THEME_PACK, DEFAULT_THEME_PACK_TONE, FONT_SCALE_KEYS, TOPBAR_SLOT_KEYS, DEFAULT_TOPBAR_SLOTS, MIN_TOPBAR_SLOTS, MAX_TOPBAR_SLOTS, DEFAULT_CLI_STATUSLINE_SLOTS, MIN_CLI_STATUSLINE_SLOTS, MAX_CLI_STATUSLINE_SLOTS, CLI_STATUSLINE_PRESETS, OVERVIEW_MODULE_KEYS, DEFAULT_OVERVIEW_MODULES, DEFAULT_HOVER_MODULES, METRIC_CARD_STYLES, HOVER_METRIC_STYLES, DEFAULT_OVERVIEW_METRIC_STYLE, DEFAULT_HOVER_METRIC_STYLE, DEFAULT_HOVER_SYNC_OVERVIEW_METRICS, MAX_LARGE_METRIC_SLOTS, OVERVIEW_METRIC_KEYS, DEFAULT_OVERVIEW_METRICS, DEFAULT_HOVER_METRICS, STEP_TABLE_COLUMN_KEYS, DEFAULT_STEP_TABLE_COLUMNS, DEFAULT_STEP_TOKEN_COMBO_FORMAT, STEP_TOKEN_SEGMENT_ALIASES, POPOVER_WIDTH_MODES, MIN_POPOVER_WIDTH, MAX_POPOVER_WIDTH, DEFAULT_POPOVER_WIDTH, resolveLocaleFromLanguageTag, normalizeLanguageSetting, normalizeThemeAccent, normalizeThemePack, normalizeThemePackTone, normalizeThemePackReducedMotion, normalizeFontScale, normalizeModelDisplayMode, normalizePopoverWidthMode, normalizePopoverWidth, parseStepTokenComboSegments, normalizeStepTokenComboFormat, normalizePluginUpdateMode, normalizeWindowMountMode, normalizeWeeklyLimitMode, normalizeTopbarCapsuleSlots, normalizeCliStatusLineSlots, resolveEffectiveCliStatusLineSlots, normalizeOverviewMetrics, normalizeOverviewModules, normalizeHoverModules, normalizeMetricCardStyle, normalizeOverviewMetricStyle, normalizeHoverMetricStyle, normalizeHoverSyncOverviewMetrics, normalizeHoverMetrics, resolveEffectiveMetricMatrixConfig, normalizeStepTableColumns, normalizeStandalonePort, normalizeModernUi, CONTEXT_AGENT_MODES, DEFAULT_CONTEXT_AGENT_MODE, QUOTA_DISPLAY_MODES, DEFAULT_QUOTA_DISPLAY_MODE, normalizeQuotaDisplayMode, ACCOUNT_QUOTA_REFRESH_MINUTES, DEFAULT_ACCOUNT_QUOTA_REFRESH_MINUTES, normalizeAccountQuotaRefreshMinutes, normalizeContextAgentMode, normalizeExperimentalQuotaReservation, normalizeExperimentalModernUi, normalizeAutoConfigureLaunch, normalizeEnableRemoteSshTelemetry, normalizeDeveloperModeEnabled, normalizeRiskyFeaturesEnabled, isRiskyFeaturesGateOpen, isContextWindowFeatureActive, isAccountSwitchFeatureActive } = (() => {
 const SUPPORTED_LOCALES = Object.freeze([
   'zh-CN',
   'zh-TW',
@@ -24,6 +24,19 @@ const THEME_ACCENT_KEYS = Object.freeze([
   'cyan',
   'rose',
 ]);
+
+const THEME_PACK_KEYS = Object.freeze([
+  'default',
+  'tensei-slime',
+  'arknights-endfield',
+  'honkai-star-rail',
+  'lol',
+  'dota-2',
+  'tu-tien',
+]);
+const THEME_PACK_TONE_KEYS = Object.freeze(['light', 'full']);
+const DEFAULT_THEME_PACK = 'default';
+const DEFAULT_THEME_PACK_TONE = 'full';
 
 const FONT_SCALE_KEYS = Object.freeze(['sm', 'md', 'lg', 'xl']);
 
@@ -213,6 +226,22 @@ function normalizeLanguageSetting(lang) {
 function normalizeThemeAccent(accent) {
   const clean = String(accent ?? '').trim().toLowerCase();
   return THEME_ACCENT_KEYS.includes(clean) ?   (clean) : 'host';
+}
+
+function normalizeThemePack(pack) {
+  const clean = String(pack ?? '').trim().toLowerCase();
+  return THEME_PACK_KEYS.includes(clean) ?   (clean) : DEFAULT_THEME_PACK;
+}
+
+function normalizeThemePackTone(tone) {
+  const clean = String(tone ?? '').trim().toLowerCase();
+  return THEME_PACK_TONE_KEYS.includes(clean)
+    ?   (clean)
+    : DEFAULT_THEME_PACK_TONE;
+}
+
+function normalizeThemePackReducedMotion(raw) {
+  return raw === true || raw === 'true' || raw === 1;
 }
 
 function normalizeFontScale(scale) {
@@ -583,7 +612,7 @@ function isAccountSwitchFeatureActive(settings) {
     isRiskyFeaturesGateOpen(settings) && settings.accountSwitchRiskAccepted === true
   );
 }
-return { SUPPORTED_LOCALES, SUPPORTED_LANGUAGES, THEME_ACCENT_KEYS, FONT_SCALE_KEYS, TOPBAR_SLOT_KEYS, DEFAULT_TOPBAR_SLOTS, MIN_TOPBAR_SLOTS, MAX_TOPBAR_SLOTS, DEFAULT_CLI_STATUSLINE_SLOTS, MIN_CLI_STATUSLINE_SLOTS, MAX_CLI_STATUSLINE_SLOTS, CLI_STATUSLINE_PRESETS, OVERVIEW_MODULE_KEYS, DEFAULT_OVERVIEW_MODULES, DEFAULT_HOVER_MODULES, METRIC_CARD_STYLES, HOVER_METRIC_STYLES, DEFAULT_OVERVIEW_METRIC_STYLE, DEFAULT_HOVER_METRIC_STYLE, DEFAULT_HOVER_SYNC_OVERVIEW_METRICS, MAX_LARGE_METRIC_SLOTS, OVERVIEW_METRIC_KEYS, DEFAULT_OVERVIEW_METRICS, DEFAULT_HOVER_METRICS, STEP_TABLE_COLUMN_KEYS, DEFAULT_STEP_TABLE_COLUMNS, DEFAULT_STEP_TOKEN_COMBO_FORMAT, STEP_TOKEN_SEGMENT_ALIASES, POPOVER_WIDTH_MODES, MIN_POPOVER_WIDTH, MAX_POPOVER_WIDTH, DEFAULT_POPOVER_WIDTH, resolveLocaleFromLanguageTag, normalizeLanguageSetting, normalizeThemeAccent, normalizeFontScale, normalizeModelDisplayMode, normalizePopoverWidthMode, normalizePopoverWidth, parseStepTokenComboSegments, normalizeStepTokenComboFormat, normalizePluginUpdateMode, normalizeWindowMountMode, normalizeWeeklyLimitMode, normalizeTopbarCapsuleSlots, normalizeCliStatusLineSlots, resolveEffectiveCliStatusLineSlots, normalizeOverviewMetrics, normalizeOverviewModules, normalizeHoverModules, normalizeMetricCardStyle, normalizeOverviewMetricStyle, normalizeHoverMetricStyle, normalizeHoverSyncOverviewMetrics, normalizeHoverMetrics, resolveEffectiveMetricMatrixConfig, normalizeStepTableColumns, normalizeStandalonePort, normalizeModernUi, CONTEXT_AGENT_MODES, DEFAULT_CONTEXT_AGENT_MODE, QUOTA_DISPLAY_MODES, DEFAULT_QUOTA_DISPLAY_MODE, normalizeQuotaDisplayMode, ACCOUNT_QUOTA_REFRESH_MINUTES, DEFAULT_ACCOUNT_QUOTA_REFRESH_MINUTES, normalizeAccountQuotaRefreshMinutes, normalizeContextAgentMode, normalizeExperimentalQuotaReservation, normalizeExperimentalModernUi, normalizeAutoConfigureLaunch, normalizeEnableRemoteSshTelemetry, normalizeDeveloperModeEnabled, normalizeRiskyFeaturesEnabled, isRiskyFeaturesGateOpen, isContextWindowFeatureActive, isAccountSwitchFeatureActive };
+return { SUPPORTED_LOCALES, SUPPORTED_LANGUAGES, THEME_ACCENT_KEYS, THEME_PACK_KEYS, THEME_PACK_TONE_KEYS, DEFAULT_THEME_PACK, DEFAULT_THEME_PACK_TONE, FONT_SCALE_KEYS, TOPBAR_SLOT_KEYS, DEFAULT_TOPBAR_SLOTS, MIN_TOPBAR_SLOTS, MAX_TOPBAR_SLOTS, DEFAULT_CLI_STATUSLINE_SLOTS, MIN_CLI_STATUSLINE_SLOTS, MAX_CLI_STATUSLINE_SLOTS, CLI_STATUSLINE_PRESETS, OVERVIEW_MODULE_KEYS, DEFAULT_OVERVIEW_MODULES, DEFAULT_HOVER_MODULES, METRIC_CARD_STYLES, HOVER_METRIC_STYLES, DEFAULT_OVERVIEW_METRIC_STYLE, DEFAULT_HOVER_METRIC_STYLE, DEFAULT_HOVER_SYNC_OVERVIEW_METRICS, MAX_LARGE_METRIC_SLOTS, OVERVIEW_METRIC_KEYS, DEFAULT_OVERVIEW_METRICS, DEFAULT_HOVER_METRICS, STEP_TABLE_COLUMN_KEYS, DEFAULT_STEP_TABLE_COLUMNS, DEFAULT_STEP_TOKEN_COMBO_FORMAT, STEP_TOKEN_SEGMENT_ALIASES, POPOVER_WIDTH_MODES, MIN_POPOVER_WIDTH, MAX_POPOVER_WIDTH, DEFAULT_POPOVER_WIDTH, resolveLocaleFromLanguageTag, normalizeLanguageSetting, normalizeThemeAccent, normalizeThemePack, normalizeThemePackTone, normalizeThemePackReducedMotion, normalizeFontScale, normalizeModelDisplayMode, normalizePopoverWidthMode, normalizePopoverWidth, parseStepTokenComboSegments, normalizeStepTokenComboFormat, normalizePluginUpdateMode, normalizeWindowMountMode, normalizeWeeklyLimitMode, normalizeTopbarCapsuleSlots, normalizeCliStatusLineSlots, resolveEffectiveCliStatusLineSlots, normalizeOverviewMetrics, normalizeOverviewModules, normalizeHoverModules, normalizeMetricCardStyle, normalizeOverviewMetricStyle, normalizeHoverMetricStyle, normalizeHoverSyncOverviewMetrics, normalizeHoverMetrics, resolveEffectiveMetricMatrixConfig, normalizeStepTableColumns, normalizeStandalonePort, normalizeModernUi, CONTEXT_AGENT_MODES, DEFAULT_CONTEXT_AGENT_MODE, QUOTA_DISPLAY_MODES, DEFAULT_QUOTA_DISPLAY_MODE, normalizeQuotaDisplayMode, ACCOUNT_QUOTA_REFRESH_MINUTES, DEFAULT_ACCOUNT_QUOTA_REFRESH_MINUTES, normalizeAccountQuotaRefreshMinutes, normalizeContextAgentMode, normalizeExperimentalQuotaReservation, normalizeExperimentalModernUi, normalizeAutoConfigureLaunch, normalizeEnableRemoteSshTelemetry, normalizeDeveloperModeEnabled, normalizeRiskyFeaturesEnabled, isRiskyFeaturesGateOpen, isContextWindowFeatureActive, isAccountSwitchFeatureActive };
 })();
 
 // --- shared/currency-catalog.mjs ---
@@ -1230,6 +1259,1750 @@ function injectHostThemeFallbackIntoHtml(html, snapshot) {
 return { HOST_THEME_FALLBACK_STYLE_ID, HOST_THEME_CSS_VARS, sanitizeHostThemeCssValue, normalizeHostThemeSnapshot, getHostThemeSignature, buildHostThemeFallbackCss, injectHostThemeFallbackIntoHtml };
 })();
 
+// --- src/themepacks/tensei-slime/strings.js ---
+const { THEME_PACK_SLIME_STRINGS } = (() => {
+const SLIME_LIGHT = Object.freeze({
+
+  'app.title': 'Ciel · Giám sát Ma tố',
+  'nav.overview': 'Thẩm Định',
+  'nav.consumption': 'Ma Tố Lục',
+  'nav.steps': 'Kỹ Năng',
+  'nav.settings': 'Cấu Hình',
+
+  'header.followLatest': 'Theo dõi phân thân mới nhất',
+  'header.followCurrentWindow': 'Theo dõi không gian hiện tại',
+  'header.autoFollowBadge': 'Tự đồng bộ',
+  'header.currentWindowNamed': 'Hiện tại ({title})',
+  'header.latestNamed': 'Mới nhất ({title})',
+  'header.lockedSession': 'Đã khóa phân thân ({id})',
+  'header.lockedMeta': 'Đã khóa',
+  'header.convMetaSteps': '{count} kỹ năng',
+  'header.statusSyncing': 'Ciel đang quét',
+  'header.statusSynced': 'Đã đồng bộ ma tố',
+  'header.statusRetrying': 'Đang kết nối lại',
+  'header.statusGenerating': 'Đang vận ma tố{suffix}',
+  'header.statusQuotaCached': 'Ma tố (Lưu trữ)',
+  'header.statusQuotaOffline': 'Ma tố ngoại tuyến',
+  'header.statusLive': 'Ciel trực tuyến',
+  'header.scopeAll': 'Tất cả Phân thân',
+  'header.scopeAllShort': 'Tất cả',
+  'header.searchSessionPlaceholder': 'Tìm phân thân, dự án hoặc ID…',
+
+  'capsule.ariaMonitor': 'Ciel · Giám sát Ma tố & Tốc độ',
+  'capsule.ariaMulti': 'Tổng quan phân thân đang vận hành',
+  'capsule.multiZero': '0 đang niệm',
+  'capsule.multiRunning': '{count} đang niệm',
+  'capsule.multiRunningWithSubs': '{count} chính · {subs} phân thân',
+  'capsule.multiRunningWithSwarm': '{count} chính · {subs} quân đoàn',
+  'capsule.tpsRunning': 'Đang niệm',
+  'capsule.tpsIdle': 'Tĩnh dưỡng',
+  'capsule.quotaLeft': 'Ma tố {pct}%',
+  'capsule.quotaUnknown': 'Ma tố --%',
+  'multi.title': 'Phân thân đang hoạt động',
+  'multi.pinned': 'Đã khóa',
+  'multi.loading': 'Ciel đang quét...',
+  'multi.empty': 'Không có phân thân nào đang chạy',
+  'multi.allIdle': 'Tất cả đang tĩnh dưỡng',
+  'multi.hereTag': 'Tại đây',
+
+  'module.metrics': 'Thông số Ma tố',
+  'module.context': 'Dạ dày Hư Vô (Context)',
+  'module.quotas': 'Bể Ma tố',
+  'module.live_tasks': 'Kỹ năng đang thi triển',
+
+  'capMetric.context': 'Dung lượng Dạ dày (%)',
+  'capMetric.tps': 'Tốc độ niệm (TPS)',
+  'capMetric.ttft': 'Độ trễ khởi phát (TTFT)',
+  'capMetric.avg_tps': 'Tốc độ niệm TB',
+  'capMetric.cost': 'Tiêu hao kỹ năng ($)',
+  'capMetric.session_cost': 'Tiêu hao phiên ($)',
+  'capMetric.cache_hit': 'Tỉ lệ tái hấp thụ (%)',
+  'capMetric.session_tokens': 'Tổng Ma tố phiên',
+  'capMetric.quota_auto': 'Bể ma tố thấp nhất',
+  'capMetric.gemini_5h': 'Ma tố Gemini 5g',
+  'capMetric.gemini_weekly': 'Tiến hóa Gemini Tuần',
+  'capMetric.argon_weekly': 'Tiến hóa Argon Tuần',
+  'capMetric.claude_5h': 'Ma tố Claude 5g',
+  'capMetric.claude_weekly': 'Tiến hóa Claude Tuần',
+
+  'ovMetric.tps': 'Tốc độ niệm',
+  'ovMetric.ttft': 'Khởi phát',
+  'ovMetric.avg_tps': 'Tốc độ TB',
+  'ovMetric.step_cost': 'Tiêu hao bước',
+  'ovMetric.session_cost': 'Tiêu hao phiên',
+  'ovMetric.cache_hit': 'Tái hấp thụ',
+  'ovMetric.session_tokens': 'Tổng Ma tố',
+  'ovMetric.context_usage': 'Dạ dày Hư Vô',
+  'ovMetric.quota_tightest': 'Ma tố thấp nhất',
+  'ovMetric.subInOutTokens': 'Hấp thụ {inTok} · Phóng thích {outTok}',
+  'ovMetric.subQuotaPending': 'Ciel đang đồng bộ bể ma tố',
+
+  'ctx.followActive': 'Theo phân thân ({badge})',
+  'ctx.ch.assistant': 'Ciel / Trợ lý',
+  'ctx.ch.toolResults': 'Kết quả Kỹ năng',
+  'ctx.ch.userInput': 'Chỉ thị Chủ nhân',
+  'ctx.ch.subagent': 'Phân thân',
+  'ctx.ch.checkpoint': 'Nén Dạ dày',
+  'ctx.ch.systemPrompt': 'Luật Thế giới',
+  'ctx.ch.systemTools': 'Kỹ năng Cốt lõi',
+  'ctx.ch.mcpTools': 'Kỹ năng Ngoại giới',
+  'ctx.ch.skills': 'Bí kỹ (Skills)',
+  'ctx.ch.userRules': 'Khế ước (Rules)',
+
+  'fmt.resetUnknown': 'Chưa rõ thời điểm tiến hóa',
+  'fmt.resetSoon': 'Sắp tiến hóa',
+  'fmt.resetUnder1m': 'Tiến hóa sau <1p',
+  'fmt.resetDaysHours': 'Tiến hóa sau {d}n {h}g',
+  'fmt.resetHoursMins': 'Tiến hóa sau {h}g {m}p',
+  'fmt.resetMins': 'Tiến hóa sau {m}p',
+  'fmt.mainAgent': 'Bản thể chính',
+  'fmt.mainBadge': 'Bản thể',
+  'fmt.subAgent': 'Phân thân',
+  'fmt.swarmAgent': 'Quân đoàn',
+  'fmt.activePool': 'Bể ma tố đang dùng',
+  'fmt.weekTag': 'Tuần',
+  'fmt.weeklyQuota': 'Đại tiến hóa tuần',
+
+  'quota.weeklyShort': 'Tiến hóa tuần',
+  'quota.weeklyPool': 'Tiến hóa tuần ({pool})',
+  'quota.loading': 'Ciel đang thẩm định ma tố...',
+  'quota.failed': 'Không đo được ma tố (--%)',
+  'quota.usedAndLeft': '{reset} · Tiêu hao {used}%',
+  'quota.remainingAndReset': '{reset} · Ma tố còn {remaining}%',
+  'quota.legendActual': 'Thực tiêu hao',
+  'quota.legendRemaining': 'Ma tố dự trữ',
+  'quota.legendReserved': 'Đang ngưng tụ',
+  'quota.footTokensCustom': 'Ma tố tuần: {tok} ({cost})',
+  'quota.footTokensCycle': 'Ma tố chu kỳ: {tok} ({cost})',
+  'quota.footCredits': 'Ma thạch: {credits}',
+  'quota.footCallsCustom': 'Lượt niệm tuần: {calls}',
+  'quota.footCallsCycle': 'Lượt niệm chu kỳ: {calls}',
+
+  'live.currentSession': 'Phiên bản thể hiện tại',
+  'live.thinking': 'Ciel đang suy tính',
+  'live.generating': 'Đang thi triển',
+  'live.running': 'Đang vận hành',
+  'live.waiting': 'Đang chờ lệnh',
+  'live.killed': 'Đã thu hồi',
+  'live.done': 'Hoàn tất',
+  'live.doneWithSteps': 'Hoàn tất ({steps} bước)',
+  'live.waitingWithSteps': 'Đang chờ ({steps} bước)',
+  'live.subToggleRunning': 'Phân thân {run}/{total}',
+  'live.subToggleIdle': 'Phân thân ({total})',
+  'live.swarmToggleRunning': 'Quân đoàn {run}/{total}',
+  'live.swarmToggleIdle': 'Quân đoàn ({total})',
+  'live.act.run_command': 'Thi triển Lệnh',
+  'live.act.read_file': 'Thẩm định Tệp',
+  'live.act.edit_file': 'Biến đổi Tệp',
+  'live.act.write_file': 'Khắc tạo Tệp',
+  'live.act.grep_search': 'Quét Ma pháp trận',
+  'live.act.find_file': 'Truy tìm Tệp',
+  'live.act.search_web': 'Tra cứu Thế giới',
+  'live.act.invoke_subagent': 'Triệu hồi Phân thân',
+  'live.act.thinking': 'Ciel đang phân tích',
+  'live.act.compacting': 'Kỹ năng [Hư Vô Chi Vương] đang nén Dạ dày',
+  'live.act.responding': 'Đang phóng thích ma pháp',
+  'live.act.done': 'Thi triển hoàn tất',
+  'live.act.awaitingApproval': 'Chờ Chủ nhân phê chuẩn · {label}',
+  'live.act.compactionResuming': 'Nén Dạ dày xong, tiếp tục phân tích',
+
+  'cons.rangeCycle': 'Chu kỳ',
+  'cons.cyclePoolAll': 'Mọi bể ma tố',
+  'cons.currentCycle': 'Chu kỳ hiện tại',
+  'cons.overviewTitle': 'Tổng quan Ma tố',
+  'cons.totalTokens': 'Tổng Ma tố',
+  'cons.estCost': 'Tiêu hao Ma thạch',
+  'cons.cacheHitRate': 'Tỉ lệ Tái hấp thụ',
+  'cons.callsCount': '{calls} lượt niệm',
+  'cons.trendTitle': 'Biến thiên Ma tố',
+  'steps.title': 'Nhật ký Kỹ năng',
+  'steps.searchPlaceholder': 'Lọc #bước, model, kỹ năng hoặc lỗi…',
+});
+
+const SLIME_FULL = Object.freeze({
+  ...SLIME_LIGHT,
+
+  'app.title': 'Thông báo: Manas Ciel đang trực tuyến',
+  'header.statusSyncing': 'Ciel: Đang quét mật độ ma tố...',
+  'header.statusSynced': 'Ciel: Đã đồng bộ ma tố hoàn tất',
+  'header.statusGenerating': 'Ciel: Đang thi triển kỹ năng{suffix}',
+  'header.statusLive': 'Manas: Ciel đang giám sát',
+
+  'module.metrics': 'Ciel Phân tích · Thông số Ma tố',
+  'module.context': 'Ciel · Không gian Dạ dày Hư Vô',
+  'module.quotas': 'Ciel Báo cáo · Bể Ma tố',
+  'module.live_tasks': 'Ciel · Kỹ năng đang kích hoạt',
+
+  'fmt.resetSoon': 'Thông báo: Sắp tiến hóa!',
+  'fmt.resetUnder1m': 'Thông báo: Tiến hóa trong <1p!',
+  'fmt.resetDaysHours': 'Đếm ngược tiến hóa: {d}n {h}g',
+  'fmt.resetHoursMins': 'Đếm ngược tiến hóa: {h}g {m}p',
+  'fmt.resetMins': 'Cận kề tiến hóa: còn {m}p',
+  'quota.loading': 'Thông báo: Ciel đang đo mật độ ma tố...',
+  'quota.usedAndLeft': '{reset} · Đã tiêu hao {used}% ma tố',
+  'quota.remainingAndReset': '{reset} · Ma tố khả dụng {remaining}%',
+  'quota.footTokensCustom': 'Báo cáo tuần: {tok} ma tố ({cost})',
+  'quota.footTokensCycle': 'Báo cáo chu kỳ: {tok} ma tố ({cost})',
+
+  'live.thinking': 'Ciel: Đang tính toán phương án tối ưu',
+  'live.generating': 'Thông báo: Đang thi triển kỹ năng tối thượng',
+  'live.waiting': 'Ciel: Đang chờ chỉ thị của chủ nhân',
+  'live.done': 'Thông báo: Hoàn tất thực thi',
+  'live.act.thinking': 'Ciel: Đang kích hoạt Gia Tốc Tư Duy...',
+  'live.act.compacting': 'Thông báo: Kích hoạt [Azathoth] nén không gian Dạ dày',
+  'live.act.responding': 'Ciel: Đang truyền đạt giải đáp tới chủ nhân',
+  'live.act.compactionResuming': 'Thông báo: Nén Dạ dày hoàn tất, tiếp tục suy luận',
+  'live.act.awaitingApproval': 'Thưa chủ nhân, xin phê chuẩn · {label}',
+  'multi.empty': 'Thông báo: Không có phân thân nào đang vận hành',
+  'multi.allIdle': 'Ciel: Toàn bộ phân thân đang tĩnh dưỡng',
+  'cons.overviewTitle': 'Báo cáo của Ciel · Tổng quan Ma tố',
+  'cons.trendTitle': 'Ciel Phân tích · Biến thiên Ma tố',
+  'steps.title': 'Ciel Ghi chép · Nhật ký Kỹ năng',
+});
+
+const THEME_PACK_SLIME_STRINGS = Object.freeze({
+  light: SLIME_LIGHT,
+  full: SLIME_FULL,
+});
+return { THEME_PACK_SLIME_STRINGS };
+})();
+
+// --- src/themepacks/tensei-slime/icons.js ---
+const { THEME_PACK_SLIME_ICONS } = (() => {
+const THEME_PACK_SLIME_ICONS = Object.freeze({
+
+  pulse: [
+    { tag: 'path', attrs: { d: 'M8 2.2C5.2 5.4 2.8 7.8 2.8 10.4a5.2 5.2 0 0 0 10.4 0C13.2 7.8 10.8 5.4 8 2.2z' } },
+    { tag: 'path', attrs: { d: 'M5.6 10.2c0 1.2.9 2.1 2.1 2.1' } },
+  ],
+
+  bolt: [
+    { tag: 'path', attrs: { d: 'M8 1.6L9.8 6.2L14.4 8L9.8 9.8L8 14.4L6.2 9.8L1.6 8L6.2 6.2Z' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '1.1', fill: 'currentColor', stroke: 'none' } },
+  ],
+
+  'chart-bar': [
+    { tag: 'path', attrs: { d: 'M3.2 13.5V8.5L4.7 7l1.5 1.5v5' } },
+    { tag: 'path', attrs: { d: 'M6.5 13.5V4.8L8 3l1.5 1.8v8.7' } },
+    { tag: 'path', attrs: { d: 'M9.8 13.5V7.2L11.3 5.7l1.5 1.5v6.3' } },
+    { tag: 'path', attrs: { d: 'M2 13.5h12' } },
+  ],
+
+  table: [
+    { tag: 'rect', attrs: { x: '2.4', y: '2.2', width: '11.2', height: '11.6', rx: '2' } },
+    { tag: 'path', attrs: { d: 'M8 4.4l1.1 2.5 2.5 1.1-2.5 1.1L8 11.6 6.9 9.1 4.4 8l2.5-1.1z' } },
+  ],
+
+  sliders: [
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '5.8' } },
+    { tag: 'path', attrs: { d: 'M8 2.5l4.6 8H3.4z' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '8.2', r: '1.3' } },
+  ],
+
+  refresh: [
+    { tag: 'path', attrs: { d: 'M13.2 7.8a5.2 5.2 0 1 1-1.6-3.7' } },
+    { tag: 'path', attrs: { d: 'M13.4 2.2v2.7h-2.7' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '1.6' } },
+  ],
+
+  warning: [
+    { tag: 'path', attrs: { d: 'M1.8 8s2.4-4 6.2-4 6.2 4 6.2 4-2.4 4-6.2 4-6.2-4-6.2-4z' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '1.8' } },
+  ],
+
+  check: [
+    { tag: 'path', attrs: { d: 'M8 1.8l5.4 6.2L8 14.2 2.6 8z' } },
+    { tag: 'path', attrs: { d: 'M5.8 8.2l1.5 1.5 3-3.2' } },
+  ],
+
+  flame: [
+    { tag: 'path', attrs: { d: 'M2.5 11.8L3.8 5.2l2.7 2.8L8 4.2l1.5 3.8 2.7-2.8 1.3 6.6z' } },
+    { tag: 'path', attrs: { d: 'M3 13.4h10' } },
+  ],
+});
+return { THEME_PACK_SLIME_ICONS };
+})();
+
+// --- src/themepacks/tensei-slime/events.js ---
+const { THEME_PACK_SLIME_EVENTS } = (() => {
+const THEME_PACK_SLIME_EVENTS = Object.freeze({
+  resetSoon5h: {
+    light: {
+      message: 'Sắp tiến hóa bể ma tố 5g ({pool})',
+      detail: 'Còn khoảng {time} nữa sẽ hồi đầy ma tố',
+    },
+    full: {
+      message: 'Thông báo: Bể ma tố 5g ({pool}) chuẩn bị tiến hóa!',
+      detail: 'Ciel dự báo ma tố sẽ hồi phục hoàn toàn sau {time}.',
+    },
+    tone: 'info',
+    effectClass: 'tp-ev-soon',
+  },
+  resetDone5h: {
+    light: {
+      message: 'Tiến hóa hoàn tất · Ma tố 5g ({pool}) đã hồi đầy',
+      detail: 'Sẵn sàng tiếp tục thi triển kỹ năng',
+    },
+    full: {
+      message: 'Thông báo: Tiến hóa hoàn tất! Ma tố ({pool}) đã đạt mức tối đa.',
+      detail: 'Ciel xác nhận bể ma tố 5g đã được thanh lọc và phục hồi 100%.',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-burst',
+  },
+  resetDoneWeekly: {
+    light: {
+      message: 'Đại tiến hóa hoàn tất · Chu kỳ tuần ({pool}) đã mở mới',
+      detail: 'Toàn bộ hạn mức ma tố tuần đã được khôi phục',
+    },
+    full: {
+      message: 'Thông báo: Đại tiến hóa thành công! Mở ra chu kỳ ma tố tuần mới ({pool}).',
+      detail: 'Manas Ciel xác nhận toàn bộ giới hạn tuần đã được giải phóng hoàn toàn.',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-evolve',
+  },
+  quotaLow: {
+    light: {
+      message: 'Ma tố ({pool}) sắp cạn kiệt (đã dùng {used}%)',
+      detail: 'Cần giảm tốc độ niệm hoặc chờ tiến hóa',
+    },
+    full: {
+      message: 'Cảnh báo: Mật độ ma tố ({pool}) xuống thấp nguy hiểm ({used}% đã tiêu hao)!',
+      detail: 'Đề xuất của Ciel: Thưa chủ nhân, nên tạm tĩnh dưỡng chờ chu kỳ hồi phục.',
+    },
+    tone: 'warn',
+    effectClass: 'tp-ev-low',
+  },
+});
+return { THEME_PACK_SLIME_EVENTS };
+})();
+
+// --- src/themepacks/arknights-endfield/strings.js ---
+const { THEME_PACK_ENDFIELD_STRINGS } = (() => {
+const ENDFIELD_LIGHT = Object.freeze({
+  'app.title': 'Endfield · Giám sát Lưới Talos-II',
+  'nav.overview': 'Trực Chiến',
+  'nav.consumption': 'Lưới Điện',
+  'nav.steps': 'Nhật Trình',
+  'nav.settings': 'Giao Thức',
+
+  'header.followLatest': 'Theo dõi đơn vị mới nhất',
+  'header.followCurrentWindow': 'Theo dõi phân khu hiện tại',
+  'header.autoFollowBadge': 'Tự đồng bộ',
+  'header.lockedSession': 'Đã khóa phân khu ({id})',
+  'header.lockedMeta': 'Đã khóa',
+  'header.convMetaSteps': '{count} tác vụ',
+  'header.statusSyncing': 'Đang đồng bộ lưới',
+  'header.statusSynced': 'Lưới Talos-II ổn định',
+  'header.statusRetrying': 'Đang kết nối lại',
+  'header.statusGenerating': 'Đang thực thi giao thức{suffix}',
+  'header.statusQuotaCached': 'Năng lượng (Bộ đệm)',
+  'header.statusQuotaOffline': 'Mất tín hiệu lưới',
+  'header.statusLive': 'PRTS-EF trực tuyến',
+  'header.scopeAll': 'Toàn bộ Đặc vụ',
+  'header.scopeAllShort': 'Toàn đội',
+  'header.searchSessionPlaceholder': 'Tìm phân khu, dự án hoặc mã lệnh…',
+
+  'capsule.ariaMonitor': 'Endfield · Giám sát Năng lượng & Tốc độ',
+  'capsule.ariaMulti': 'Đơn vị đang vận hành',
+  'capsule.multiZero': '0 tác chiến',
+  'capsule.multiRunning': '{count} tác chiến',
+  'capsule.multiRunningWithSubs': '{count} chính · {subs} đơn vị phụ',
+  'capsule.multiRunningWithSwarm': '{count} chính · {subs} đội hình',
+  'capsule.tpsRunning': 'Đang phát',
+  'capsule.tpsIdle': 'Chờ lệnh',
+  'capsule.quotaLeft': 'Lưới {pct}%',
+  'capsule.quotaUnknown': 'Lưới --%',
+  'multi.title': 'Đơn vị đang tác chiến',
+  'multi.pinned': 'Đã khóa',
+  'multi.loading': 'Đang quét tín hiệu...',
+  'multi.empty': 'Không có đơn vị nào đang chạy',
+  'multi.allIdle': 'Toàn đội đang ở trạng thái chờ',
+  'multi.hereTag': 'Phân khu này',
+
+  'module.metrics': 'Thông số Vận hành',
+  'module.context': 'Bộ nhớ Đệm (Context)',
+  'module.quotas': 'Lưới Năng lượng AIC',
+  'module.live_tasks': 'Giao thức đang thực thi',
+
+  'capMetric.context': 'Tải Bộ nhớ Đệm (%)',
+  'capMetric.tps': 'Tốc độ Xử lý (TPS)',
+  'capMetric.ttft': 'Độ trễ Phản hồi (TTFT)',
+  'capMetric.avg_tps': 'Tốc độ TB',
+  'capMetric.cost': 'Tiêu thụ Bước ($)',
+  'capMetric.session_cost': 'Tiêu thụ Phiên ($)',
+  'capMetric.cache_hit': 'Tỉ lệ Tái nạp (%)',
+  'capMetric.session_tokens': 'Tổng Tín hiệu phiên',
+  'capMetric.quota_auto': 'Lưới năng lượng thấp nhất',
+  'capMetric.gemini_5h': 'Lưới Gemini 5g',
+  'capMetric.gemini_weekly': 'Chu kỳ Gemini Tuần',
+  'capMetric.argon_weekly': 'Chu kỳ Argon Tuần',
+  'capMetric.claude_5h': 'Lưới Claude 5g',
+  'capMetric.claude_weekly': 'Chu kỳ Claude Tuần',
+
+  'ovMetric.tps': 'Tốc độ Xử lý',
+  'ovMetric.ttft': 'Độ trễ Tín hiệu',
+  'ovMetric.avg_tps': 'Tốc độ TB',
+  'ovMetric.step_cost': 'Tiêu thụ Bước',
+  'ovMetric.session_cost': 'Tiêu thụ Phiên',
+  'ovMetric.cache_hit': 'Tái nạp Cache',
+  'ovMetric.session_tokens': 'Tổng Tín hiệu',
+  'ovMetric.context_usage': 'Tải Bộ nhớ',
+  'ovMetric.quota_tightest': 'Lưới thấp nhất',
+  'ovMetric.subInOutTokens': 'Thu {inTok} · Phát {outTok}',
+  'ovMetric.subQuotaPending': 'Đang đồng bộ lưới năng lượng',
+
+  'ctx.followActive': 'Theo Đặc vụ ({badge})',
+  'ctx.ch.assistant': 'PRTS / Hỗ trợ',
+  'ctx.ch.toolResults': 'Dữ liệu Cảm biến',
+  'ctx.ch.userInput': 'Chỉ lệnh Endmin',
+  'ctx.ch.subagent': 'Đơn vị phụ',
+  'ctx.ch.checkpoint': 'Nén Nhật trình',
+  'ctx.ch.systemPrompt': 'Giao thức Lõi',
+  'ctx.ch.systemTools': 'Mô-đun Nội bộ',
+  'ctx.ch.mcpTools': 'Cổng Kết nối Ngoài',
+  'ctx.ch.skills': 'Kỹ năng Tác chiến',
+  'ctx.ch.userRules': 'Chỉ thị Vận hành',
+
+  'fmt.resetUnknown': 'Chưa rõ lịch đồng bộ',
+  'fmt.resetSoon': 'Sắp đồng bộ lưới',
+  'fmt.resetUnder1m': 'Đồng bộ sau <1p',
+  'fmt.resetDaysHours': 'Đồng bộ sau {d}n {h}g',
+  'fmt.resetHoursMins': 'Đồng bộ sau {h}g {m}p',
+  'fmt.resetMins': 'Đồng bộ sau {m}p',
+  'fmt.mainAgent': 'Chỉ huy chính',
+  'fmt.mainBadge': 'Chính',
+  'fmt.subAgent': 'Đặc vụ phụ',
+  'fmt.swarmAgent': 'Đội hình',
+  'fmt.activePool': 'Lưới đang cấp nguồn',
+  'fmt.weekTag': 'Tuần',
+  'fmt.weeklyQuota': 'Chu kỳ tuần',
+
+  'quota.weeklyShort': 'Chu kỳ tuần',
+  'quota.weeklyPool': 'Chu kỳ tuần ({pool})',
+  'quota.loading': 'Đang quét lưới năng lượng...',
+  'quota.failed': 'Mất tín hiệu lưới (--%)',
+  'quota.usedAndLeft': '{reset} · Đã tiêu thụ {used}%',
+  'quota.remainingAndReset': '{reset} · Còn lại {remaining}%',
+  'quota.legendActual': 'Tải thực tế',
+  'quota.legendRemaining': 'Dự phòng',
+  'quota.legendReserved': 'Đang giữ tải',
+  'quota.footTokensCustom': 'Tín hiệu tuần: {tok} ({cost})',
+  'quota.footTokensCycle': 'Tín hiệu chu kỳ: {tok} ({cost})',
+  'quota.footCredits': 'Tín dụng AIC: {credits}',
+  'quota.footCallsCustom': 'Tác vụ tuần: {calls}',
+  'quota.footCallsCycle': 'Tác vụ chu kỳ: {calls}',
+
+  'live.currentSession': 'Phân khu tác chiến hiện tại',
+  'live.thinking': 'Đang tính toán chiến thuật',
+  'live.generating': 'Đang xuất dữ liệu',
+  'live.running': 'Đang vận hành',
+  'live.waiting': 'Đang chờ lệnh',
+  'live.killed': 'Đã ngắt kết nối',
+  'live.done': 'Hoàn thành',
+  'live.act.run_command': 'Thực thi Lệnh Terminal',
+  'live.act.read_file': 'Quét Tệp Dữ liệu',
+  'live.act.edit_file': 'Hiệu chỉnh Mã nguồn',
+  'live.act.write_file': 'Ghi Dữ liệu Mới',
+  'live.act.grep_search': 'Truy vết Tín hiệu',
+  'live.act.thinking': 'PRTS-EF đang phân tích...',
+  'live.act.compacting': 'Đang nén Bộ nhớ Đệm AIC',
+  'live.act.responding': 'Đang truyền báo cáo',
+  'live.act.done': 'Giao thức hoàn tất',
+  'live.act.awaitingApproval': 'Chờ Endministrator phê duyệt · {label}',
+
+  'cons.overviewTitle': 'Tổng quan Lưới Điện',
+  'cons.totalTokens': 'Tổng Tín hiệu',
+  'cons.estCost': 'Chi phí Vận hành',
+  'cons.cacheHitRate': 'Hiệu suất Tái nạp',
+  'cons.callsCount': '{calls} tác vụ',
+  'cons.trendTitle': 'Biểu đồ Tải Lưới',
+  'steps.title': 'Nhật trình Giao thức',
+  'steps.searchPlaceholder': 'Lọc #bước, model, lệnh hoặc mã lỗi…',
+});
+
+const ENDFIELD_FULL = Object.freeze({
+  ...ENDFIELD_LIGHT,
+  'app.title': '[ENDFIELD // AIC] Hệ thống Giám sát Talos-II',
+  'header.statusSyncing': '[SYS] Đang quét lưới điện Talos-II...',
+  'header.statusSynced': '[OK] Đồng bộ lưới AIC hoàn tất',
+  'header.statusGenerating': '[EXEC] Đang vận hành giao thức{suffix}',
+  'header.statusLive': '[ONLINE] Trạm Chỉ huy Endfield',
+  'module.metrics': 'AIC TELEMETRY · Thông số Vận hành',
+  'module.context': 'AIC BUFFER · Bộ nhớ Đệm',
+  'module.quotas': 'POWER GRID · Lưới Năng lượng',
+  'module.live_tasks': 'ACTIVE OPS · Giao thức Đang chạy',
+  'fmt.resetSoon': '[SYNC] Sắp đồng bộ lưới!',
+  'fmt.resetMins': '[SYNC] Đồng bộ lưới sau {m}p',
+  'live.act.thinking': '[PRTS-EF] Đang phân tích chiến thuật tối ưu...',
+  'live.act.compacting': '[AIC] Nén bộ nhớ đệm phân khu...',
+  'live.act.awaitingApproval': '[AUTH] Yêu cầu Endministrator xác nhận · {label}',
+  'multi.empty': '[IDLE] Không có đơn vị nào đang tác chiến',
+  'cons.overviewTitle': '[REPORT] Tổng quan Tiêu thụ Lưới Điện',
+  'steps.title': '[LOG] Nhật trình Thực thi Giao thức',
+});
+
+const THEME_PACK_ENDFIELD_STRINGS = Object.freeze({
+  light: ENDFIELD_LIGHT,
+  full: ENDFIELD_FULL,
+});
+return { THEME_PACK_ENDFIELD_STRINGS };
+})();
+
+// --- src/themepacks/arknights-endfield/icons.js ---
+const { THEME_PACK_ENDFIELD_ICONS } = (() => {
+const THEME_PACK_ENDFIELD_ICONS = Object.freeze({
+  pulse: [
+    { tag: 'polygon', attrs: { points: '8,1.6 13.6,4.8 13.6,11.2 8,14.4 2.4,11.2 2.4,4.8' } },
+    { tag: 'path', attrs: { d: 'M4.5 8h2l1.2-2.6 1.6 5.2 1.2-2.6h1' } },
+  ],
+  bolt: [
+    { tag: 'path', attrs: { d: 'M9 1.6L3.6 8.6h4.2L6.8 14.4 12.4 7.4H8.2L9 1.6z' } },
+  ],
+  'chart-bar': [
+    { tag: 'path', attrs: { d: 'M2.2 13.5h11.6' } },
+    { tag: 'rect', attrs: { x: '3', y: '8', width: '2.4', height: '5.5' } },
+    { tag: 'rect', attrs: { x: '6.8', y: '4.5', width: '2.4', height: '9' } },
+    { tag: 'rect', attrs: { x: '10.6', y: '6.5', width: '2.4', height: '7' } },
+  ],
+  table: [
+    { tag: 'polygon', attrs: { points: '2.2,4 4,2.2 13.8,2.2 13.8,12 12,13.8 2.2,13.8' } },
+    { tag: 'path', attrs: { d: 'M2.2 6h11.6M2.2 10h11.6M6.5 6v7.8' } },
+  ],
+  sliders: [
+    { tag: 'polygon', attrs: { points: '8,1.8 13.4,5 13.4,11 8,14.2 2.6,11 2.6,5' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '2' } },
+  ],
+  refresh: [
+    { tag: 'path', attrs: { d: 'M13.2 7.2A5.3 5.3 0 1 0 12 11.4' } },
+    { tag: 'path', attrs: { d: 'M13.5 3v4.2H9.3' } },
+  ],
+  warning: [
+    { tag: 'path', attrs: { d: 'M8 2L14 13.2H2L8 2z' } },
+    { tag: 'path', attrs: { d: 'M8 6v3.2' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '11.2', r: '0.7', fill: 'currentColor', stroke: 'none' } },
+  ],
+  flame: [
+    { tag: 'polygon', attrs: { points: '8,1.8 13.4,5 13.4,11 8,14.2 2.6,11 2.6,5' } },
+    { tag: 'path', attrs: { d: 'M8 4.8v6.4M5.2 6.4l5.6 3.2M10.8 6.4l-5.6 3.2' } },
+  ],
+});
+return { THEME_PACK_ENDFIELD_ICONS };
+})();
+
+// --- src/themepacks/arknights-endfield/events.js ---
+const { THEME_PACK_ENDFIELD_EVENTS } = (() => {
+const THEME_PACK_ENDFIELD_EVENTS = Object.freeze({
+  resetSoon5h: {
+    light: {
+      message: 'Lưới năng lượng 5g ({pool}) sắp đồng bộ',
+      detail: 'Dự kiến tái nạp hoàn toàn sau {time}',
+    },
+    full: {
+      message: '[AIC SYNC] Lưới năng lượng 5g ({pool}) chuẩn bị đồng bộ lại!',
+      detail: 'PRTS-EF dự báo khôi phục công suất 100% sau {time}.',
+    },
+    tone: 'info',
+    effectClass: 'tp-ev-soon',
+  },
+  resetDone5h: {
+    light: {
+      message: 'Đồng bộ hoàn tất · Lưới 5g ({pool}) đã đạt 100%',
+      detail: 'Sẵn sàng tiếp tục triển khai tác vụ',
+    },
+    full: {
+      message: '[GRID READY] Đồng bộ hoàn tất! Lưới ({pool}) đã tái nạp tối đa.',
+      detail: 'Endministrator có thể tiếp tục vận hành toàn bộ phân khu.',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-burst',
+  },
+  resetDoneWeekly: {
+    light: {
+      message: 'Chu kỳ lưới tuần mới ({pool}) đã được mở',
+      detail: 'Toàn bộ hạn mức năng lượng tuần đã khôi phục',
+    },
+    full: {
+      message: '[CYCLE RESET] Mở chu kỳ vận hành tuần mới trên Talos-II ({pool}).',
+      detail: 'Toàn bộ tổ máy AIC đã về mức dự trữ 100%.',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-evolve',
+  },
+  quotaLow: {
+    light: {
+      message: 'Cảnh báo tải cao · Lưới ({pool}) đã dùng {used}%',
+      detail: 'Nên giảm mật độ tác vụ chờ đồng bộ',
+    },
+    full: {
+      message: '[ALERT] Năng lượng lưới ({pool}) xuống thấp nguy hiểm ({used}% tải)!',
+      detail: 'Khuyến nghị Endministrator chuyển chế độ tiết kiệm tải.',
+    },
+    tone: 'warn',
+    effectClass: 'tp-ev-low',
+  },
+});
+return { THEME_PACK_ENDFIELD_EVENTS };
+})();
+
+// --- src/themepacks/honkai-star-rail/strings.js ---
+const { THEME_PACK_HSR_STRINGS } = (() => {
+const HSR_LIGHT = Object.freeze({
+  'app.title': 'Đội Tàu Astral · Giám sát Hành trình',
+  'nav.overview': 'Trực Tuyến',
+  'nav.consumption': 'Tinh Hải',
+  'nav.steps': 'Nhật Ký',
+  'nav.settings': 'Khoang Tàu',
+
+  'header.followLatest': 'Theo dõi toa tàu mới nhất',
+  'header.followCurrentWindow': 'Theo dõi khoang hiện tại',
+  'header.autoFollowBadge': 'Tự đồng bộ',
+  'header.lockedSession': 'Đã neo tọa độ ({id})',
+  'header.lockedMeta': 'Đã neo',
+  'header.convMetaSteps': '{count} chặng',
+  'header.statusSyncing': 'Đang quét tọa độ sao',
+  'header.statusSynced': 'Tọa độ Astral ổn định',
+  'header.statusRetrying': 'Đang kết nối lại',
+  'header.statusGenerating': 'Đang thực hiện Bước Nhảy{suffix}',
+  'header.statusQuotaCached': 'Năng lượng (Bộ đệm)',
+  'header.statusQuotaOffline': 'Mất tín hiệu tàu',
+  'header.statusLive': 'Đội Tàu Astral trực tuyến',
+  'header.scopeAll': 'Toàn bộ Nhà Khai Phá',
+  'header.scopeAllShort': 'Toàn đội',
+  'header.searchSessionPlaceholder': 'Tìm chặng hành trình, dự án hoặc ID…',
+
+  'capsule.ariaMonitor': 'Astral Express · Năng lượng Trailblaze',
+  'capsule.ariaMulti': 'Đội hình đang khai phá',
+  'capsule.multiZero': '0 đang khai phá',
+  'capsule.multiRunning': '{count} đang khai phá',
+  'capsule.multiRunningWithSubs': '{count} chính · {subs} đồng hành',
+  'capsule.multiRunningWithSwarm': '{count} chính · {subs} đội tàu',
+  'capsule.tpsRunning': 'Đang nhảy',
+  'capsule.tpsIdle': 'Neo đậu',
+  'capsule.quotaLeft': 'Sức mạnh {pct}%',
+  'capsule.quotaUnknown': 'Sức mạnh --%',
+  'multi.title': 'Đội hình đang Khai Phá',
+  'multi.pinned': 'Đã neo',
+  'multi.loading': 'Pom-Pom đang kiểm tra...',
+  'multi.empty': 'Không có hành trình nào đang chạy',
+  'multi.allIdle': 'Tàu đang neo đậu yên bình',
+  'multi.hereTag': 'Khoang này',
+
+  'module.metrics': 'Thông số Khai Phá',
+  'module.context': 'Khoang Dữ Liệu (Context)',
+  'module.quotas': 'Sức Mạnh Khai Phá (Trailblaze)',
+  'module.live_tasks': 'Hành trình đang diễn ra',
+
+  'capMetric.context': 'Tải Khoang Dữ Liệu (%)',
+  'capMetric.tps': 'Tốc độ Bước Nhảy (TPS)',
+  'capMetric.ttft': 'Thời gian Khởi động (TTFT)',
+  'capMetric.avg_tps': 'Tốc độ TB',
+  'capMetric.cost': 'Tiêu hao Chặng ($)',
+  'capMetric.session_cost': 'Tiêu hao Hành trình ($)',
+  'capMetric.cache_hit': 'Tỉ lệ Dư ảnh (%)',
+  'capMetric.session_tokens': 'Tổng Ánh sao phiên',
+  'capMetric.quota_auto': 'Sức mạnh thấp nhất',
+  'capMetric.gemini_5h': 'Sức mạnh Gemini 5g',
+  'capMetric.gemini_weekly': 'Tuyến tuần Gemini',
+  'capMetric.argon_weekly': 'Tuyến tuần Argon',
+  'capMetric.claude_5h': 'Sức mạnh Claude 5g',
+  'capMetric.claude_weekly': 'Tuyến tuần Claude',
+
+  'ovMetric.tps': 'Tốc độ Bước Nhảy',
+  'ovMetric.ttft': 'Khởi động Tàu',
+  'ovMetric.avg_tps': 'Tốc độ TB',
+  'ovMetric.step_cost': 'Tiêu hao Chặng',
+  'ovMetric.session_cost': 'Tổng Tiêu hao',
+  'ovMetric.cache_hit': 'Tỉ lệ Dư ảnh',
+  'ovMetric.session_tokens': 'Tổng Ánh sao',
+  'ovMetric.context_usage': 'Khoang Dữ Liệu',
+  'ovMetric.quota_tightest': 'Sức mạnh thấp nhất',
+  'ovMetric.subInOutTokens': 'Thu {inTok} · Phát {outTok}',
+  'ovMetric.subQuotaPending': 'Đang đồng bộ Sức mạnh Khai Phá',
+
+  'ctx.followActive': 'Theo Nhà Khai Phá ({badge})',
+  'ctx.ch.assistant': 'Đội Tàu / Hỗ trợ',
+  'ctx.ch.toolResults': 'Dữ liệu Khảo sát',
+  'ctx.ch.userInput': 'Lệnh Nhà Khai Phá',
+  'ctx.ch.subagent': 'Đồng hành',
+  'ctx.ch.checkpoint': 'Lưu Trạm Dừng',
+  'ctx.ch.systemPrompt': 'Quy tắc Đường Ray',
+  'ctx.ch.systemTools': 'Thiết bị Khoang',
+  'ctx.ch.mcpTools': 'Tín hiệu Ngoại tinh',
+  'ctx.ch.skills': 'Vận Mệnh (Skills)',
+  'ctx.ch.userRules': 'Giao ước Tàu',
+
+  'fmt.resetUnknown': 'Chưa rõ giờ cập trạm',
+  'fmt.resetSoon': 'Sắp tới trạm',
+  'fmt.resetUnder1m': 'Tới trạm sau <1p',
+  'fmt.resetDaysHours': 'Tới trạm sau {d}n {h}g',
+  'fmt.resetHoursMins': 'Tới trạm sau {h}g {m}p',
+  'fmt.resetMins': 'Tới trạm sau {m}p',
+  'fmt.mainAgent': 'Nhà Khai Phá',
+  'fmt.mainBadge': 'Chính',
+  'fmt.subAgent': 'Đồng hành',
+  'fmt.swarmAgent': 'Đội tàu',
+  'fmt.activePool': 'Tuyến năng lượng chính',
+  'fmt.weekTag': 'Tuần',
+  'fmt.weeklyQuota': 'Tuyến đường tuần',
+
+  'quota.weeklyShort': 'Tuyến tuần',
+  'quota.weeklyPool': 'Tuyến tuần ({pool})',
+  'quota.loading': 'Đang đo Sức mạnh Khai Phá...',
+  'quota.failed': 'Mất tín hiệu tuyến (--%)',
+  'quota.usedAndLeft': '{reset} · Đã dùng {used}%',
+  'quota.remainingAndReset': '{reset} · Còn {remaining}%',
+  'quota.legendActual': 'Đã tiêu hao',
+  'quota.legendRemaining': 'Còn lại',
+  'quota.legendReserved': 'Đang nạp',
+  'quota.footTokensCustom': 'Ánh sao tuần: {tok} ({cost})',
+  'quota.footTokensCycle': 'Ánh sao chu kỳ: {tok} ({cost})',
+  'quota.footCredits': 'Ngọc Ánh Sao: {credits}',
+  'quota.footCallsCustom': 'Bước nhảy tuần: {calls}',
+  'quota.footCallsCycle': 'Bước nhảy chu kỳ: {calls}',
+
+  'live.currentSession': 'Chặng hành trình hiện tại',
+  'live.thinking': 'Đang tính toán tọa độ',
+  'live.generating': 'Đang Bước Nhảy',
+  'live.running': 'Đang khai phá',
+  'live.waiting': 'Đang neo đậu',
+  'live.killed': 'Đã hủy chặng',
+  'live.done': 'Đã cập trạm',
+  'live.act.run_command': 'Kích hoạt Động cơ',
+  'live.act.read_file': 'Đọc Kho Lưu Trữ',
+  'live.act.edit_file': 'Hiệu chỉnh Tọa độ',
+  'live.act.write_file': 'Ghi Nhật Ký Sao',
+  'live.act.grep_search': 'Quét Tinh Hải',
+  'live.act.thinking': 'Đang tính toán đường ray sao...',
+  'live.act.compacting': 'Đang sắp xếp Khoang Dữ Liệu',
+  'live.act.responding': 'Đang truyền tín hiệu',
+  'live.act.done': 'Cập trạm thành công',
+  'live.act.awaitingApproval': 'Chờ Nhà Khai Phá xác nhận · {label}',
+
+  'cons.overviewTitle': 'Tổng quan Tinh Hải',
+  'cons.totalTokens': 'Tổng Ánh Sao',
+  'cons.estCost': 'Chi phí Khai Phá',
+  'cons.cacheHitRate': 'Tỉ lệ Dư ảnh',
+  'cons.callsCount': '{calls} bước nhảy',
+  'cons.trendTitle': 'Quỹ đạo Tiêu hao',
+  'steps.title': 'Nhật ký Bước Nhảy',
+  'steps.searchPlaceholder': 'Lọc #chặng, model, kỹ năng hoặc lỗi…',
+});
+
+const HSR_FULL = Object.freeze({
+  ...HSR_LIGHT,
+  'app.title': 'Đội Tàu Astral · Trưởng tàu Pom-Pom trực tuyến',
+  'header.statusSyncing': 'Pom-Pom: Đang kiểm tra đường ray sao...',
+  'header.statusSynced': 'Pom-Pom: Đường ray Astral hoàn toàn thông thoáng!',
+  'header.statusGenerating': 'Đang thực hiện Bước Nhảy Không Gian{suffix}',
+  'header.statusLive': 'Tàu Astral đang lướt giữa ngân hà',
+  'module.metrics': 'Khoang Lái · Thông số Khai Phá',
+  'module.context': 'Khoang Lưu Trữ · Ký ức Hành trình',
+  'module.quotas': 'Báo cáo Pom-Pom · Sức Mạnh Khai Phá',
+  'module.live_tasks': 'Hành trình Đang Diễn Ra',
+  'fmt.resetSoon': 'Pom-Pom: Sắp cập trạm kế tiếp!',
+  'fmt.resetMins': 'Chuẩn bị cập trạm trong {m}p!',
+  'live.act.thinking': 'Đang định vị tọa độ Bước Nhảy tối ưu...',
+  'live.act.awaitingApproval': 'Nhà Khai Phá ơi, xin xác nhận · {label}',
+  'multi.empty': 'Pom-Pom: Hiện không có hành khách nào đang khai phá',
+  'cons.overviewTitle': 'Hồ sơ Kho Lưu Trữ · Tổng quan Tinh Hải',
+  'steps.title': 'Hồ sơ Kho Lưu Trữ · Nhật ký Bước Nhảy',
+});
+
+const THEME_PACK_HSR_STRINGS = Object.freeze({
+  light: HSR_LIGHT,
+  full: HSR_FULL,
+});
+return { THEME_PACK_HSR_STRINGS };
+})();
+
+// --- src/themepacks/honkai-star-rail/icons.js ---
+const { THEME_PACK_HSR_ICONS } = (() => {
+const THEME_PACK_HSR_ICONS = Object.freeze({
+  pulse: [
+    { tag: 'path', attrs: { d: 'M8 1.5l1.5 4.8L14.5 8l-5 1.7L8 14.5l-1.5-4.8L1.5 8l5-1.7z' } },
+  ],
+  bolt: [
+    { tag: 'path', attrs: { d: 'M8 1.8l1.2 4.2 4.2 1.2-4.2 1.2L8 12.6l-1.2-4.2-4.2-1.2 4.2-1.2z' } },
+    { tag: 'circle', attrs: { cx: '12.4', cy: '12.4', r: '1.1' } },
+  ],
+  'chart-bar': [
+    { tag: 'path', attrs: { d: 'M2 12.5c3.5-2 7-6 12-9' } },
+    { tag: 'circle', attrs: { cx: '4.5', cy: '11', r: '1.3' } },
+    { tag: 'circle', attrs: { cx: '8.5', cy: '7.5', r: '1.3' } },
+    { tag: 'circle', attrs: { cx: '12.5', cy: '4.2', r: '1.5' } },
+  ],
+  table: [
+    { tag: 'rect', attrs: { x: '2.2', y: '3', width: '11.6', height: '10', rx: '2' } },
+    { tag: 'path', attrs: { d: 'M2.2 6.5h11.6M6 6.5V13' } },
+  ],
+  sliders: [
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '5.5' } },
+    { tag: 'path', attrs: { d: 'M8 2.5v11M2.5 8h11' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '1.8' } },
+  ],
+  refresh: [
+    { tag: 'path', attrs: { d: 'M13.5 8a5.5 5.5 0 1 1-1.6-3.9' } },
+    { tag: 'path', attrs: { d: 'M13.5 2.4v2.8h-2.8' } },
+  ],
+  flame: [
+    { tag: 'path', attrs: { d: 'M3 11.5h10l-1.2-6.5H4.2z' } },
+    { tag: 'path', attrs: { d: 'M5.5 5V3h5v2M5 13.5l1-2M11 13.5l-1-2' } },
+  ],
+});
+return { THEME_PACK_HSR_ICONS };
+})();
+
+// --- src/themepacks/honkai-star-rail/events.js ---
+const { THEME_PACK_HSR_EVENTS } = (() => {
+const THEME_PACK_HSR_EVENTS = Object.freeze({
+  resetSoon5h: {
+    light: {
+      message: 'Tàu Astral sắp tới trạm ({pool})',
+      detail: 'Sức mạnh Khai Phá hồi đầy sau {time}',
+    },
+    full: {
+      message: 'Pom-Pom thông báo: Tàu sắp cập trạm kế tiếp ({pool})!',
+      detail: 'Quý hành khách vui lòng thắt dây an toàn, hồi đầy sau {time}.',
+    },
+    tone: 'info',
+    effectClass: 'tp-ev-soon',
+  },
+  resetDone5h: {
+    light: {
+      message: 'Đã cập trạm · Sức mạnh Khai Phá ({pool}) đã đầy',
+      detail: 'Sẵn sàng thực hiện Bước Nhảy kế tiếp',
+    },
+    full: {
+      message: 'Đã đến trạm! Sức mạnh Khai Phá ({pool}) đã hồi phục 100%!',
+      detail: 'Pom-Pom chúc Nhà Khai Phá một chặng hành trình rực rỡ!',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-burst',
+  },
+  resetDoneWeekly: {
+    light: {
+      message: 'Mở tuyến đường tuần mới ({pool})',
+      detail: 'Toàn bộ Sức mạnh Khai Phá tuần đã được nạp lại',
+    },
+    full: {
+      message: 'Bước Nhảy Ngân Hà thành công! Mở tuyến đường tuần mới ({pool})!',
+      detail: 'Đội Tàu Astral đã sẵn sàng chinh phục chòm sao kế tiếp.',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-evolve',
+  },
+  quotaLow: {
+    light: {
+      message: 'Sức mạnh Khai Phá ({pool}) sắp cạn ({used}%)',
+      detail: 'Nên nghỉ ngơi tại khoang tàu chờ nạp lại',
+    },
+    full: {
+      message: 'Pom-Pom nhắc nhở: Sức mạnh Khai Phá ({pool}) chỉ còn rất ít ({used}% đã dùng)!',
+      detail: 'Nhà Khai Phá hãy uống tách trà ở toa ngắm cảnh chờ tới trạm nhé.',
+    },
+    tone: 'warn',
+    effectClass: 'tp-ev-low',
+  },
+});
+return { THEME_PACK_HSR_EVENTS };
+})();
+
+// --- src/themepacks/lol/strings.js ---
+const { THEME_PACK_LOL_STRINGS } = (() => {
+const LOL_LIGHT = Object.freeze({
+  'app.title': 'Hextech HUD · Giám sát Trận đấu',
+  'nav.overview': 'Giao Tranh',
+  'nav.consumption': 'Lịch Sử',
+  'nav.steps': 'Chiêu Thức',
+  'nav.settings': 'Bảng Ngọc',
+
+  'header.followLatest': 'Theo dõi trận mới nhất',
+  'header.followCurrentWindow': 'Theo dõi đường hiện tại',
+  'header.autoFollowBadge': 'Tự đồng bộ',
+  'header.lockedSession': 'Đã khóa trận ({id})',
+  'header.lockedMeta': 'Đã khóa',
+  'header.convMetaSteps': '{count} chiêu',
+  'header.statusSyncing': 'Đang kết nối máy chủ',
+  'header.statusSynced': 'Sẵn sàng giao tranh',
+  'header.statusRetrying': 'Đang kết nối lại',
+  'header.statusGenerating': 'Đang tung chiêu{suffix}',
+  'header.statusQuotaCached': 'Mana (Lưu tạm)',
+  'header.statusQuotaOffline': 'Mất kết nối',
+  'header.statusLive': 'Đang trong trận',
+  'header.scopeAll': 'Cả Đội hình',
+  'header.scopeAllShort': 'Cả đội',
+  'header.searchSessionPlaceholder': 'Tìm trận, dự án hoặc ID…',
+
+  'capsule.ariaMonitor': 'Hextech · Mana & Tốc độ đánh',
+  'capsule.ariaMulti': 'Đồng đội đang giao tranh',
+  'capsule.multiZero': '0 giao tranh',
+  'capsule.multiRunning': '{count} giao tranh',
+  'capsule.multiRunningWithSubs': '{count} chính · {subs} đồng đội',
+  'capsule.multiRunningWithSwarm': '{count} chính · {subs} đội hình',
+  'capsule.tpsRunning': 'Đang đánh',
+  'capsule.tpsIdle': 'Biến về',
+  'capsule.quotaLeft': 'Mana {pct}%',
+  'capsule.quotaUnknown': 'Mana --%',
+  'multi.title': 'Đội hình đang giao tranh',
+  'multi.pinned': 'Đã khóa',
+  'multi.loading': 'Đang tải trận...',
+  'multi.empty': 'Không có giao tranh nào đang diễn ra',
+  'multi.allIdle': 'Cả đội đang hồi máu tại Bệ Đá Cổ',
+  'multi.hereTag': 'Đường này',
+
+  'module.metrics': 'Chỉ số Tướng',
+  'module.context': 'Túi Đồ (Context)',
+  'module.quotas': 'Thanh Mana & Hồi Chiêu',
+  'module.live_tasks': 'Chiêu thức đang tung',
+
+  'capMetric.context': 'Ô Túi Đồ (%)',
+  'capMetric.tps': 'Tốc độ Đánh (TPS)',
+  'capMetric.ttft': 'Độ trễ Ra Chiêu (TTFT)',
+  'capMetric.avg_tps': 'Tốc đánh TB',
+  'capMetric.cost': 'Vàng mỗi chiêu ($)',
+  'capMetric.session_cost': 'Tổng Vàng trận ($)',
+  'capMetric.cache_hit': 'Hồi Năng Lượng (%)',
+  'capMetric.session_tokens': 'Tổng Sát thương',
+  'capMetric.quota_auto': 'Mana thấp nhất',
+  'capMetric.gemini_5h': 'Mana Gemini 5g',
+  'capMetric.gemini_weekly': 'Mùa giải Gemini Tuần',
+  'capMetric.argon_weekly': 'Mùa giải Argon Tuần',
+  'capMetric.claude_5h': 'Mana Claude 5g',
+  'capMetric.claude_weekly': 'Mùa giải Claude Tuần',
+
+  'ovMetric.tps': 'Tốc độ Đánh',
+  'ovMetric.ttft': 'Ra Chiêu Đầu',
+  'ovMetric.avg_tps': 'Tốc đánh TB',
+  'ovMetric.step_cost': 'Vàng Bước',
+  'ovMetric.session_cost': 'Tổng Vàng',
+  'ovMetric.cache_hit': 'Giảm Hồi Chiêu',
+  'ovMetric.session_tokens': 'Tổng Sát thương',
+  'ovMetric.context_usage': 'Ô Túi Đồ',
+  'ovMetric.quota_tightest': 'Mana thấp nhất',
+  'ovMetric.subInOutTokens': 'Nhận {inTok} · Gây {outTok}',
+  'ovMetric.subQuotaPending': 'Đang đồng bộ thanh Mana',
+
+  'ctx.followActive': 'Theo Tướng ({badge})',
+  'ctx.ch.assistant': 'Hỗ Trợ (Support)',
+  'ctx.ch.toolResults': 'Tầm nhìn / Mắt',
+  'ctx.ch.userInput': 'Lệnh Anh Hùng',
+  'ctx.ch.subagent': 'Đồng đội',
+  'ctx.ch.checkpoint': 'Biến về (Recall)',
+  'ctx.ch.systemPrompt': 'Luật Đấu Trường',
+  'ctx.ch.systemTools': 'Phép Bổ Trợ',
+  'ctx.ch.mcpTools': 'Trang bị Hextech',
+  'ctx.ch.skills': 'Kỹ năng (Q/W/E/R)',
+  'ctx.ch.userRules': 'Bảng Ngọc',
+
+  'fmt.resetUnknown': 'Chưa rõ thời gian hồi chiêu',
+  'fmt.resetSoon': 'Sắp hồi chiêu',
+  'fmt.resetUnder1m': 'Hồi chiêu sau <1p',
+  'fmt.resetDaysHours': 'Hồi chiêu sau {d}n {h}g',
+  'fmt.resetHoursMins': 'Hồi chiêu sau {h}g {m}p',
+  'fmt.resetMins': 'Hồi chiêu sau {m}p',
+  'fmt.mainAgent': 'Chủ lực (Carry)',
+  'fmt.mainBadge': 'Carry',
+  'fmt.subAgent': 'Đồng đội',
+  'fmt.swarmAgent': 'Đội hình',
+  'fmt.activePool': 'Bể Mana đang dùng',
+  'fmt.weekTag': 'Mùa tuần',
+  'fmt.weeklyQuota': 'Mùa giải tuần',
+
+  'quota.weeklyShort': 'Mùa tuần',
+  'quota.weeklyPool': 'Mùa tuần ({pool})',
+  'quota.loading': 'Đang nạp thanh Mana...',
+  'quota.failed': 'Mất tín hiệu Mana (--%)',
+  'quota.usedAndLeft': '{reset} · Đã tiêu {used}%',
+  'quota.remainingAndReset': '{reset} · Mana còn {remaining}%',
+  'quota.legendActual': 'Mana đã dùng',
+  'quota.legendRemaining': 'Mana còn lại',
+  'quota.legendReserved': 'Đang vận chiêu',
+  'quota.footTokensCustom': 'Sát thương tuần: {tok} ({cost})',
+  'quota.footTokensCycle': 'Sát thương chu kỳ: {tok} ({cost})',
+  'quota.footCredits': 'Tinh Hoa Lam: {credits}',
+  'quota.footCallsCustom': 'Chiêu tuần: {calls}',
+  'quota.footCallsCycle': 'Chiêu chu kỳ: {calls}',
+
+  'live.currentSession': 'Trận đấu hiện tại',
+  'live.thinking': 'Đang đọc bản đồ',
+  'live.generating': 'Đang tung combo',
+  'live.running': 'Đang giao tranh',
+  'live.waiting': 'Đang giữ vị trí',
+  'live.killed': 'Đã rút lui',
+  'live.done': 'Chiến thắng',
+  'live.act.run_command': 'Dùng Phép Bổ Trợ',
+  'live.act.read_file': 'Cắm Mắt soi Tệp',
+  'live.act.edit_file': 'Nâng cấp Trang bị',
+  'live.act.write_file': 'Rèn Trang bị Mới',
+  'live.act.grep_search': 'Quét Máy Quét Oracle',
+  'live.act.thinking': 'Đang tính toán pha giao tranh...',
+  'live.act.compacting': 'Đang Biến về sắp xếp Túi Đồ',
+  'live.act.responding': 'Đang tung chiêu cuối (R)',
+  'live.act.done': 'Hạ gục hoàn tất',
+  'live.act.awaitingApproval': 'Chờ Anh Hùng bấm sẵn sàng · {label}',
+
+  'cons.overviewTitle': 'Tổng kết Chiến Tích',
+  'cons.totalTokens': 'Tổng Sát thương',
+  'cons.estCost': 'Tổng Vàng Tiêu thụ',
+  'cons.cacheHitRate': 'Hiệu suất Hồi Mana',
+  'cons.callsCount': '{calls} chiêu thức',
+  'cons.trendTitle': 'Biểu đồ Sát thương',
+  'steps.title': 'Nhật ký Giao Tranh',
+  'steps.searchPlaceholder': 'Lọc #chiêu, tướng, lệnh hoặc lỗi…',
+});
+
+const LOL_FULL = Object.freeze({
+  ...LOL_LIGHT,
+  'app.title': 'Chào mừng đến với Summoner\'s Rift · Hextech HUD',
+  'header.statusSyncing': 'Đang ghép trận trên Đấu Trường Công Lý...',
+  'header.statusSynced': 'Chào mừng đến với Summoner\'s Rift!',
+  'header.statusGenerating': 'Đang tung chuỗi combo Hextech{suffix}',
+  'header.statusLive': 'Giao tranh đang diễn ra!',
+  'module.metrics': 'Bảng Chỉ Số · Summoner\'s Rift',
+  'module.context': 'Túi Trang Bị Hextech',
+  'module.quotas': 'Bình luận viên · Thanh Mana & Hồi Chiêu',
+  'module.live_tasks': 'Pha Giao Tranh Trực Tiếp',
+  'fmt.resetSoon': 'Chiêu cuối sắp hồi!',
+  'fmt.resetMins': 'Hồi chiêu hoàn tất sau {m}p!',
+  'live.act.thinking': 'Đang kêu gọi giao tranh tổng...',
+  'live.act.awaitingApproval': 'Trận đấu đã tìm thấy! Bấm chấp nhận · {label}',
+  'multi.empty': 'Lính sẽ xuất hiện sau 30 giây...',
+  'cons.overviewTitle': 'Bảng Phong Thần · Tổng kết Chiến Tích',
+  'steps.title': 'Băng Ghi Hình · Nhật ký Giao Tranh',
+});
+
+const THEME_PACK_LOL_STRINGS = Object.freeze({
+  light: LOL_LIGHT,
+  full: LOL_FULL,
+});
+return { THEME_PACK_LOL_STRINGS };
+})();
+
+// --- src/themepacks/lol/icons.js ---
+const { THEME_PACK_LOL_ICONS } = (() => {
+const THEME_PACK_LOL_ICONS = Object.freeze({
+  pulse: [
+    { tag: 'path', attrs: { d: 'M8 1.8l5 2.4v4.4c0 3-2.2 5-5 5.8-2.8-.8-5-2.8-5-5.8V4.2z' } },
+    { tag: 'path', attrs: { d: 'M8 5v6M5.5 8h5' } },
+  ],
+  bolt: [
+    { tag: 'path', attrs: { d: 'M8 1.5l3.5 5-3.5 8-3.5-8z' } },
+  ],
+  'chart-bar': [
+    { tag: 'path', attrs: { d: 'M3 13L13 3M9.5 3H13v3.5M4 9l3 3' } },
+  ],
+  table: [
+    { tag: 'path', attrs: { d: 'M8 2l5 3v6l-5 3-5-3V5z' } },
+    { tag: 'path', attrs: { d: 'M3 5l5 3 5-3M8 8v6' } },
+  ],
+  sliders: [
+    { tag: 'path', attrs: { d: 'M8 1.8L13.5 8 8 14.2 2.5 8z' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '1.8' } },
+  ],
+  flame: [
+    { tag: 'path', attrs: { d: 'M8 2l5.2 4.5-2 7.5H4.8l-2-7.5z' } },
+  ],
+});
+return { THEME_PACK_LOL_ICONS };
+})();
+
+// --- src/themepacks/lol/events.js ---
+const { THEME_PACK_LOL_EVENTS } = (() => {
+const THEME_PACK_LOL_EVENTS = Object.freeze({
+  resetSoon5h: {
+    light: {
+      message: 'Sắp hồi chiêu thanh Mana 5g ({pool})',
+      detail: 'Hồi đầy Mana sau {time}',
+    },
+    full: {
+      message: 'Bùa Xanh sắp xuất hiện! Thanh Mana 5g ({pool}) chuẩn bị hồi đầy!',
+      detail: 'Còn {time} nữa sẽ hồi chiêu hoàn toàn.',
+    },
+    tone: 'info',
+    effectClass: 'tp-ev-soon',
+  },
+  resetDone5h: {
+    light: {
+      message: 'Hồi chiêu hoàn tất · Mana 5g ({pool}) đã đầy',
+      detail: 'Sẵn sàng vào giao tranh tổng',
+    },
+    full: {
+      message: 'HỒI CHIÊU HOÀN TẤT! Thanh Mana ({pool}) đã đầy 100%!',
+      detail: 'Anh Hùng đã sẵn sàng tung chuỗi combo quyết định!',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-burst',
+  },
+  resetDoneWeekly: {
+    light: {
+      message: 'Mùa giải tuần mới ({pool}) đã khởi tranh',
+      detail: 'Toàn bộ hạn mức Mana tuần đã hồi phục',
+    },
+    full: {
+      message: 'MÙA GIẢI MỚI BẮT ĐẦU! Hạn mức tuần ({pool}) đã mở khóa hoàn toàn!',
+      detail: 'Chúc Anh Hùng leo hạng thần tốc!',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-evolve',
+  },
+  quotaLow: {
+    light: {
+      message: 'Cảnh báo hết Mana ({pool} đã dùng {used}%)',
+      detail: 'Nên Biến về Bệ Đá Cổ chờ hồi phục',
+    },
+    full: {
+      message: 'HẾT MANA! ({pool} đã tiêu hao {used}%) — Không thể tung chiêu!',
+      detail: 'Khuyến nghị Biến về (B) hoặc chờ Bùa Xanh hồi phục.',
+    },
+    tone: 'warn',
+    effectClass: 'tp-ev-low',
+  },
+});
+return { THEME_PACK_LOL_EVENTS };
+})();
+
+// --- src/themepacks/dota-2/strings.js ---
+const { THEME_PACK_DOTA2_STRINGS } = (() => {
+const DOTA2_LIGHT = Object.freeze({
+  'app.title': 'Dota 2 HUD · Giám sát Mana & Rune',
+  'nav.overview': 'Chiến Trường',
+  'nav.consumption': 'Kho Báu',
+  'nav.steps': 'Combat Log',
+  'nav.settings': 'Thiết Lập',
+
+  'header.followLatest': 'Theo dõi trận mới nhất',
+  'header.followCurrentWindow': 'Theo dõi lane hiện tại',
+  'header.autoFollowBadge': 'Tự đồng bộ',
+  'header.lockedSession': 'Đã khóa trận ({id})',
+  'header.lockedMeta': 'Đã khóa',
+  'header.convMetaSteps': '{count} lượt cast',
+  'header.statusSyncing': 'Đang kết nối Coordinator',
+  'header.statusSynced': 'Game Coordinator sẵn sàng',
+  'header.statusRetrying': 'Đang kết nối lại',
+  'header.statusGenerating': 'Đang cast phép{suffix}',
+  'header.statusQuotaCached': 'Mana Pool (Cache)',
+  'header.statusQuotaOffline': 'Mất kết nối Coordinator',
+  'header.statusLive': 'Trận đấu đang diễn ra',
+  'header.scopeAll': 'Cả 5 Hero',
+  'header.scopeAllShort': 'Cả team',
+  'header.searchSessionPlaceholder': 'Tìm trận, dự án hoặc Match ID…',
+
+  'capsule.ariaMonitor': 'Dota 2 · Mana Pool & Cast Speed',
+  'capsule.ariaMulti': 'Hero đang tác chiến',
+  'capsule.multiZero': '0 đang farm',
+  'capsule.multiRunning': '{count} đang combat',
+  'capsule.multiRunningWithSubs': '{count} chính · {subs} illusion',
+  'capsule.multiRunningWithSwarm': '{count} chính · {subs} đội hình',
+  'capsule.tpsRunning': 'Đang cast',
+  'capsule.tpsIdle': 'Fountain',
+  'capsule.quotaLeft': 'Mana {pct}%',
+  'capsule.quotaUnknown': 'Mana --%',
+  'multi.title': 'Hero đang hoạt động',
+  'multi.pinned': 'Đã khóa',
+  'multi.loading': 'Đang tải Match...',
+  'multi.empty': 'Không có Hero nào đang combat',
+  'multi.allIdle': 'Cả team đang hồi Mana tại Fountain',
+  'multi.hereTag': 'Lane này',
+
+  'module.metrics': 'Chỉ số Hero',
+  'module.context': 'Hành Trang (Inventory)',
+  'module.quotas': 'Mana Pool & Chu kỳ Rune',
+  'module.live_tasks': 'Kỹ năng đang Channel',
+
+  'capMetric.context': 'Ô Hành Trang (%)',
+  'capMetric.tps': 'Tốc độ Cast (TPS)',
+  'capMetric.ttft': 'Cast Point (TTFT)',
+  'capMetric.avg_tps': 'Tốc cast TB',
+  'capMetric.cost': 'Gold mỗi lượt ($)',
+  'capMetric.session_cost': 'Net Worth tiêu hao ($)',
+  'capMetric.cache_hit': 'Mana Regen (%)',
+  'capMetric.session_tokens': 'Tổng Damage',
+  'capMetric.quota_auto': 'Mana Pool thấp nhất',
+  'capMetric.gemini_5h': 'Mana Gemini 5g',
+  'capMetric.gemini_weekly': 'Battle Pass Gemini Tuần',
+  'capMetric.argon_weekly': 'Battle Pass Argon Tuần',
+  'capMetric.claude_5h': 'Mana Claude 5g',
+  'capMetric.claude_weekly': 'Battle Pass Claude Tuần',
+
+  'ovMetric.tps': 'Tốc độ Cast',
+  'ovMetric.ttft': 'Cast Point',
+  'ovMetric.avg_tps': 'Tốc cast TB',
+  'ovMetric.step_cost': 'Gold Bước',
+  'ovMetric.session_cost': 'Tổng Gold',
+  'ovMetric.cache_hit': 'Mana Regen',
+  'ovMetric.session_tokens': 'Tổng Damage',
+  'ovMetric.context_usage': 'Hành Trang',
+  'ovMetric.quota_tightest': 'Mana thấp nhất',
+  'ovMetric.subInOutTokens': 'Thu {inTok} · Gây {outTok}',
+  'ovMetric.subQuotaPending': 'Đang đồng bộ Mana Pool',
+
+  'ctx.followActive': 'Theo Hero ({badge})',
+  'ctx.ch.assistant': 'Courier / Support',
+  'ctx.ch.toolResults': 'Observer Ward',
+  'ctx.ch.userInput': 'Lệnh Captain',
+  'ctx.ch.subagent': 'Illusion / Clone',
+  'ctx.ch.checkpoint': 'TP Scroll',
+  'ctx.ch.systemPrompt': 'Luật Ancient',
+  'ctx.ch.systemTools': 'Item Cơ bản',
+  'ctx.ch.mcpTools': 'Neutral Items',
+  'ctx.ch.skills': 'Talent Tree',
+  'ctx.ch.userRules': 'Aghanim Scepter',
+
+  'fmt.resetUnknown': 'Chưa rõ giờ spawn Rune',
+  'fmt.resetSoon': 'Rune sắp xuất hiện',
+  'fmt.resetUnder1m': 'Spawn Rune sau <1p',
+  'fmt.resetDaysHours': 'Tái sinh sau {d}n {h}g',
+  'fmt.resetHoursMins': 'Spawn Rune sau {h}g {m}p',
+  'fmt.resetMins': 'Spawn Rune sau {m}p',
+  'fmt.mainAgent': 'Carry chính',
+  'fmt.mainBadge': 'Pos 1',
+  'fmt.subAgent': 'Illusion',
+  'fmt.swarmAgent': 'Team',
+  'fmt.activePool': 'Mana Pool đang dùng',
+  'fmt.weekTag': 'Tuần',
+  'fmt.weeklyQuota': 'Chu kỳ Aegis tuần',
+
+  'quota.weeklyShort': 'Aegis tuần',
+  'quota.weeklyPool': 'Aegis tuần ({pool})',
+  'quota.loading': 'Đang đo Mana Pool...',
+  'quota.failed': 'Mất tín hiệu Mana (--%)',
+  'quota.usedAndLeft': '{reset} · Đã dùng {used}%',
+  'quota.remainingAndReset': '{reset} · Còn {remaining}%',
+  'quota.legendActual': 'Mana đã cast',
+  'quota.legendRemaining': 'Mana còn lại',
+  'quota.legendReserved': 'Đang channel',
+  'quota.footTokensCustom': 'Damage tuần: {tok} ({cost})',
+  'quota.footTokensCycle': 'Damage chu kỳ: {tok} ({cost})',
+  'quota.footCredits': 'Shards: {credits}',
+  'quota.footCallsCustom': 'Lượt cast tuần: {calls}',
+  'quota.footCallsCycle': 'Lượt cast chu kỳ: {calls}',
+
+  'live.currentSession': 'Trận đấu hiện tại',
+  'live.thinking': 'Đang phân tích Draft',
+  'live.generating': 'Đang cast Ultimate',
+  'live.running': 'Đang combat',
+  'live.waiting': 'Đang chờ Rune',
+  'live.killed': 'Đã Buyback / Dừng',
+  'live.done': 'GG WP',
+  'live.act.run_command': 'Kích hoạt Item',
+  'live.act.read_file': 'Cắm Ward soi Tệp',
+  'live.act.edit_file': 'Ghép Item Mới',
+  'live.act.write_file': 'Tạo Blueprint',
+  'live.act.grep_search': 'Dùng Dust quét mã',
+  'live.act.thinking': 'Đang tính toán pha Smoke Gank...',
+  'live.act.compacting': 'Courier đang sắp xếp Hành Trang',
+  'live.act.responding': 'Đang tung Ultimate!',
+  'live.act.done': 'GG WP · Hoàn tất',
+  'live.act.awaitingApproval': 'Chờ Captain bấm Ready · {label}',
+
+  'cons.overviewTitle': 'Tổng quan Net Worth',
+  'cons.totalTokens': 'Tổng Damage',
+  'cons.estCost': 'Tổng Gold Tiêu hao',
+  'cons.cacheHitRate': 'Hiệu suất Regen',
+  'cons.callsCount': '{calls} lượt cast',
+  'cons.trendTitle': 'Biểu đồ Net Worth',
+  'steps.title': 'Combat Log Chi Tiết',
+  'steps.searchPlaceholder': 'Lọc #lượt, hero, skill hoặc lỗi…',
+});
+
+const DOTA2_FULL = Object.freeze({
+  ...DOTA2_LIGHT,
+  'app.title': 'Dota 2 Announcer · Ancient HUD',
+  'header.statusSyncing': 'Đang tìm kiếm Game Coordinator...',
+  'header.statusSynced': 'Trận đấu bắt đầu! Hãy bảo vệ Ancient!',
+  'header.statusGenerating': 'Đang tung chuỗi phép Ultimate{suffix}',
+  'header.statusLive': 'Roshan đang thức giấc!',
+  'module.metrics': 'HERO STATS · Chiến Trường Ancient',
+  'module.context': 'INVENTORY · Hành Trang & Stash',
+  'module.quotas': 'ANNOUNCER · Mana Pool & Rune',
+  'module.live_tasks': 'LIVE COMBAT · Kỹ năng Đang Cast',
+  'fmt.resetSoon': 'Arcane Rune sắp xuất hiện!',
+  'fmt.resetMins': 'Rune hồi Mana sau {m}p!',
+  'live.act.thinking': 'Đang kêu gọi Smoke Gank Roshan...',
+  'live.act.awaitingApproval': 'YOUR GAME IS READY! Xác nhận · {label}',
+  'multi.empty': 'Chiến trường đang yên ắng chờ đợt creep tiếp theo...',
+  'cons.overviewTitle': 'Post-Game Summary · Net Worth & Damage',
+  'steps.title': 'Combat Log · Nhật ký Giao Tranh',
+});
+
+const THEME_PACK_DOTA2_STRINGS = Object.freeze({
+  light: DOTA2_LIGHT,
+  full: DOTA2_FULL,
+});
+return { THEME_PACK_DOTA2_STRINGS };
+})();
+
+// --- src/themepacks/dota-2/icons.js ---
+const { THEME_PACK_DOTA2_ICONS } = (() => {
+const THEME_PACK_DOTA2_ICONS = Object.freeze({
+  pulse: [
+    { tag: 'path', attrs: { d: 'M8 1.5l5.5 2.5v4.5c0 3.2-2.4 5.2-5.5 6-3.1-.8-5.5-2.8-5.5-6V4z' } },
+    { tag: 'path', attrs: { d: 'M8 4.8L10.5 8 8 11.2 5.5 8z' } },
+  ],
+  bolt: [
+    { tag: 'path', attrs: { d: 'M8 1.5l4.2 6.5L8 14.5 3.8 8z' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '1.3', fill: 'currentColor', stroke: 'none' } },
+  ],
+  'chart-bar': [
+    { tag: 'rect', attrs: { x: '2.2', y: '2.2', width: '11.6', height: '11.6', rx: '1.5' } },
+    { tag: 'path', attrs: { d: 'M4.5 11.5L11.5 4.5M4.5 5.5h2M9.5 10.5h2' } },
+  ],
+  table: [
+    { tag: 'path', attrs: { d: 'M2.5 3h11v10h-11zM2.5 6.5h11M6.5 6.5V13' } },
+  ],
+  sliders: [
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '5.5' } },
+    { tag: 'path', attrs: { d: 'M5 11L11 5M5 5.5h1.5M9.5 10.5H11' } },
+  ],
+  flame: [
+    { tag: 'path', attrs: { d: 'M8 1.8c2.6 2.6 4.5 4.9 4.5 7.7a4.5 4.5 0 1 1-9 0c0-2.8 1.9-5.1 4.5-7.7z' } },
+    { tag: 'path', attrs: { d: 'M8 7v4.2' } },
+  ],
+});
+return { THEME_PACK_DOTA2_ICONS };
+})();
+
+// --- src/themepacks/dota-2/events.js ---
+const { THEME_PACK_DOTA2_EVENTS } = (() => {
+const THEME_PACK_DOTA2_EVENTS = Object.freeze({
+  resetSoon5h: {
+    light: {
+      message: 'Arcane Rune 5g ({pool}) sắp xuất hiện',
+      detail: 'Hồi đầy Mana Pool sau {time}',
+    },
+    full: {
+      message: 'RUNE SẮP SPAWN! Chuẩn bị nhặt Arcane Rune ({pool})!',
+      detail: 'Còn {time} nữa sẽ hồi đầy 100% Mana Pool.',
+    },
+    tone: 'info',
+    effectClass: 'tp-ev-soon',
+  },
+  resetDone5h: {
+    light: {
+      message: 'Đã nhặt Rune · Mana Pool 5g ({pool}) đã đầy',
+      detail: 'Sẵn sàng giao tranh bảo vệ Ancient',
+    },
+    full: {
+      message: 'RUNE ĐÃ NHẬN! Mana Pool ({pool}) đã hồi đầy 100%!',
+      detail: 'RAMPAGE! Hero đã sẵn sàng tung toàn lực!',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-burst',
+  },
+  resetDoneWeekly: {
+    light: {
+      message: 'Aegis tuần mới ({pool}) đã tái sinh',
+      detail: 'Toàn bộ hạn mức tuần đã được khôi phục',
+    },
+    full: {
+      message: 'AEGIS OF THE IMMORTAL! Chu kỳ tuần mới ({pool}) đã tái sinh!',
+      detail: 'Roshan đã rơi Aegis — toàn bộ giới hạn tuần về 100%!',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-evolve',
+  },
+  quotaLow: {
+    light: {
+      message: 'Hết Mana ({pool} đã dùng {used}%)',
+      detail: 'Nên dùng Clarity hoặc về Fountain hồi phục',
+    },
+    full: {
+      message: 'NOT ENOUGH MANA! ({pool} đã tiêu {used}%)!',
+      detail: 'Hãy về Fountain hoặc chờ Arcane Rune xuất hiện.',
+    },
+    tone: 'warn',
+    effectClass: 'tp-ev-low',
+  },
+});
+return { THEME_PACK_DOTA2_EVENTS };
+})();
+
+// --- src/themepacks/tu-tien/strings.js ---
+const { THEME_PACK_TUTIEN_STRINGS } = (() => {
+const TUTIEN_LIGHT = Object.freeze({
+  'app.title': 'Thiên Cơ Các · Giám sát Linh Khí',
+  'nav.overview': 'Thiên Cơ',
+  'nav.consumption': 'Đan Phổ',
+  'nav.steps': 'Công Pháp',
+  'nav.settings': 'Động Phủ',
+
+  'header.followLatest': 'Theo dõi phân thân mới nhất',
+  'header.followCurrentWindow': 'Theo dõi động phủ hiện tại',
+  'header.autoFollowBadge': 'Tự cảm ứng',
+  'header.lockedSession': 'Đã khóa trận pháp ({id})',
+  'header.lockedMeta': 'Đã khóa',
+  'header.convMetaSteps': '{count} chiêu thức',
+  'header.statusSyncing': 'Đang cảm ứng thiên địa',
+  'header.statusSynced': 'Linh mạch thông suốt',
+  'header.statusRetrying': 'Đang nối lại thần thức',
+  'header.statusGenerating': 'Đang vận công pháp{suffix}',
+  'header.statusQuotaCached': 'Linh lực (Ngọc Giản)',
+  'header.statusQuotaOffline': 'Đứt đoạn thần thức',
+  'header.statusLive': 'Kiếm Linh hộ pháp',
+  'header.scopeAll': 'Toàn bộ Phân thân',
+  'header.scopeAllShort': 'Toàn tông',
+  'header.searchSessionPlaceholder': 'Tìm phân thân, tông môn hoặc ấn ký…',
+
+  'capsule.ariaMonitor': 'Thiên Cơ · Linh Lực & Tốc độ Vận công',
+  'capsule.ariaMulti': 'Phân thân đang tu luyện',
+  'capsule.multiZero': '0 đang vận công',
+  'capsule.multiRunning': '{count} đang vận công',
+  'capsule.multiRunningWithSubs': '{count} bản tôn · {subs} phân thân',
+  'capsule.multiRunningWithSwarm': '{count} bản tôn · {subs} kiếm trận',
+  'capsule.tpsRunning': 'Đang vận công',
+  'capsule.tpsIdle': 'Tĩnh tọa',
+  'capsule.quotaLeft': 'Linh lực {pct}%',
+  'capsule.quotaUnknown': 'Linh lực --%',
+  'multi.title': 'Phân thân đang tu luyện',
+  'multi.pinned': 'Đã khóa',
+  'multi.loading': 'Đang dò xét linh mạch...',
+  'multi.empty': 'Không có phân thân nào đang vận công',
+  'multi.allIdle': 'Toàn bộ đang tĩnh tọa dưỡng thần',
+  'multi.hereTag': 'Động phủ này',
+
+  'module.metrics': 'Thông số Tu Vi',
+  'module.context': 'Thức Hải (Context)',
+  'module.quotas': 'Linh Lực & Lôi Kiếp',
+  'module.live_tasks': 'Công pháp đang thi triển',
+
+  'capMetric.context': 'Dung lượng Thức Hải (%)',
+  'capMetric.tps': 'Tốc độ Vận công (TPS)',
+  'capMetric.ttft': 'Khởi chiêu Thần thức (TTFT)',
+  'capMetric.avg_tps': 'Tốc độ TB',
+  'capMetric.cost': 'Tiêu hao Linh thạch ($)',
+  'capMetric.session_cost': 'Tổng Linh thạch ($)',
+  'capMetric.cache_hit': 'Hồi Linh Khí (%)',
+  'capMetric.session_tokens': 'Tổng Linh Khí phiên',
+  'capMetric.quota_auto': 'Linh lực thấp nhất',
+  'capMetric.gemini_5h': 'Chu thiên Gemini 5g',
+  'capMetric.gemini_weekly': 'Linh mạch Gemini Tuần',
+  'capMetric.argon_weekly': 'Linh mạch Argon Tuần',
+  'capMetric.claude_5h': 'Chu thiên Claude 5g',
+  'capMetric.claude_weekly': 'Linh mạch Claude Tuần',
+
+  'ovMetric.tps': 'Tốc độ Vận công',
+  'ovMetric.ttft': 'Khởi chiêu',
+  'ovMetric.avg_tps': 'Vận công TB',
+  'ovMetric.step_cost': 'Linh thạch Bước',
+  'ovMetric.session_cost': 'Tổng Linh thạch',
+  'ovMetric.cache_hit': 'Tụ Linh Trận',
+  'ovMetric.session_tokens': 'Tổng Linh Khí',
+  'ovMetric.context_usage': 'Thức Hải',
+  'ovMetric.quota_tightest': 'Linh lực thấp nhất',
+  'ovMetric.subInOutTokens': 'Hấp nạp {inTok} · Phóng thích {outTok}',
+  'ovMetric.subQuotaPending': 'Đang cảm ứng linh mạch',
+
+  'ctx.followActive': 'Theo Phân thân ({badge})',
+  'ctx.ch.assistant': 'Kiếm Linh / Hộ Pháp',
+  'ctx.ch.toolResults': 'Thần Thức Quét',
+  'ctx.ch.userInput': 'Pháp Chỉ Bản Tôn',
+  'ctx.ch.subagent': 'Phân thân',
+  'ctx.ch.checkpoint': 'Ngưng Thần (Nén)',
+  'ctx.ch.systemPrompt': 'Thiên Đạo Quy Tắc',
+  'ctx.ch.systemTools': 'Pháp Bảo Nội Tại',
+  'ctx.ch.mcpTools': 'Linh Bảo Ngoại Giới',
+  'ctx.ch.skills': 'Bí Tịch Công Pháp',
+  'ctx.ch.userRules': 'Tông Môn Giới Luật',
+
+  'fmt.resetUnknown': 'Chưa rõ ngày độ kiếp',
+  'fmt.resetSoon': 'Lôi kiếp sắp giáng',
+  'fmt.resetUnder1m': 'Độ kiếp sau <1p',
+  'fmt.resetDaysHours': 'Hồi linh mạch sau {d}n {h}g',
+  'fmt.resetHoursMins': 'Độ kiếp sau {h}g {m}p',
+  'fmt.resetMins': 'Độ kiếp sau {m}p',
+  'fmt.mainAgent': 'Bản Tôn',
+  'fmt.mainBadge': 'Bản Tôn',
+  'fmt.subAgent': 'Phân thân',
+  'fmt.swarmAgent': 'Kiếm trận',
+  'fmt.activePool': 'Linh mạch đang vận',
+  'fmt.weekTag': 'Tuần',
+  'fmt.weeklyQuota': 'Linh mạch tuần',
+
+  'quota.weeklyShort': 'Linh mạch tuần',
+  'quota.weeklyPool': 'Linh mạch tuần ({pool})',
+  'quota.loading': 'Đang vận thần thức dò linh lực...',
+  'quota.failed': 'Linh mạch bị phong ấn (--%)',
+  'quota.usedAndLeft': '{reset} · Đã tiêu {used}%',
+  'quota.remainingAndReset': '{reset} · Linh lực còn {remaining}%',
+  'quota.legendActual': 'Linh lực đã hao',
+  'quota.legendRemaining': 'Linh lực còn lại',
+  'quota.legendReserved': 'Đang tụ linh',
+  'quota.footTokensCustom': 'Linh khí tuần: {tok} ({cost})',
+  'quota.footTokensCycle': 'Linh khí chu thiên: {tok} ({cost})',
+  'quota.footCredits': 'Tiên Ngọc: {credits}',
+  'quota.footCallsCustom': 'Lượt xuất chiêu tuần: {calls}',
+  'quota.footCallsCycle': 'Lượt xuất chiêu chu thiên: {calls}',
+
+  'live.currentSession': 'Động phủ tu luyện hiện tại',
+  'live.thinking': 'Đang lĩnh ngộ thiên cơ',
+  'live.generating': 'Đang thi triển thần thông',
+  'live.running': 'Đang vận công',
+  'live.waiting': 'Đang tĩnh tọa',
+  'live.killed': 'Đã thu công',
+  'live.done': 'Viên mãn',
+  'live.act.run_command': 'Thi triển Pháp Quyết',
+  'live.act.read_file': 'Đọc Ngọc Giản',
+  'live.act.edit_file': 'Cải tạo Trận Pháp',
+  'live.act.write_file': 'Khắc họa Phù Lục',
+  'live.act.grep_search': 'Quét Thần Thức',
+  'live.act.thinking': 'Đang tham ngộ đại đạo...',
+  'live.act.compacting': 'Đang Ngưng Thần nén Thức Hải',
+  'live.act.responding': 'Đang truyền âm nhập mật',
+  'live.act.done': 'Công pháp viên mãn',
+  'live.act.awaitingApproval': 'Thỉnh Bản Tôn hạ pháp chỉ · {label}',
+
+  'cons.overviewTitle': 'Đan Phổ · Tổng quan Linh Khí',
+  'cons.totalTokens': 'Tổng Linh Khí',
+  'cons.estCost': 'Tiêu hao Linh Thạch',
+  'cons.cacheHitRate': 'Hiệu suất Tụ Linh',
+  'cons.callsCount': '{calls} chiêu thức',
+  'cons.trendTitle': 'Thiên Tượng Linh Khí',
+  'steps.title': 'Công Pháp Lục',
+  'steps.searchPlaceholder': 'Lọc #chiêu, cảnh giới, pháp quyết hoặc tâm ma…',
+});
+
+const TUTIEN_FULL = Object.freeze({
+  ...TUTIEN_LIGHT,
+  'app.title': 'Thiên Đạo Bảng · Giám sát Linh Khí & Độ Kiếp',
+  'header.statusSyncing': 'Kiếm Linh: Đang cảm ứng thiên địa linh khí...',
+  'header.statusSynced': 'Kiếm Linh: Linh mạch đại thông, thần thức thanh minh!',
+  'header.statusGenerating': 'Đang thi triển vô thượng thần thông{suffix}',
+  'header.statusLive': 'Hộ Pháp Kiếm Linh đang trấn giữ động phủ',
+  'module.metrics': 'Thiên Cơ · Thông số Tu Vi',
+  'module.context': 'Thức Hải · Không gian Nguyên Thần',
+  'module.quotas': 'Thiên Kiếp · Linh Lực & Độ Kiếp',
+  'module.live_tasks': 'Thần Thông Đang Khai Triển',
+  'fmt.resetSoon': 'Lôi kiếp sắp giáng, chuẩn bị độ kiếp!',
+  'fmt.resetMins': 'Sắp độ kiếp thành công sau {m}p!',
+  'live.act.thinking': 'Kiếm Linh đang đẩy diễn thiên cơ...',
+  'live.act.awaitingApproval': 'Khởi bẩm Đạo Hữu, thỉnh hạ pháp chỉ · {label}',
+  'multi.empty': 'Động phủ yên tĩnh, chưa có phân thân xuất quan',
+  'cons.overviewTitle': 'Đan Phổ Tông Môn · Tổng kết Linh Khí',
+  'steps.title': 'Ngọc Giản Ghi Chép · Công Pháp Lục',
+});
+
+const THEME_PACK_TUTIEN_STRINGS = Object.freeze({
+  light: TUTIEN_LIGHT,
+  full: TUTIEN_FULL,
+});
+return { THEME_PACK_TUTIEN_STRINGS };
+})();
+
+// --- src/themepacks/tu-tien/icons.js ---
+const { THEME_PACK_TUTIEN_ICONS } = (() => {
+const THEME_PACK_TUTIEN_ICONS = Object.freeze({
+  pulse: [
+    { tag: 'path', attrs: { d: 'M8 2c2 2.5 2 5.5 0 8-2-2.5-2-5.5 0-8z' } },
+    { tag: 'path', attrs: { d: 'M8 10c2.6-.5 4.8-2.2 5.5-4.5-2.3.2-4.3 1.5-5.5 4.5z' } },
+    { tag: 'path', attrs: { d: 'M8 10C5.4 9.5 3.2 7.8 2.5 5.5c2.3.2 4.3 1.5 5.5 4.5z' } },
+    { tag: 'path', attrs: { d: 'M4 13h8' } },
+  ],
+  bolt: [
+    { tag: 'path', attrs: { d: 'M9.5 1.5L4 8.2h3.8L6.5 14.5 12.2 7.6H8.4z' } },
+  ],
+  'chart-bar': [
+    { tag: 'path', attrs: { d: 'M8 1.8v10.4M5.2 9.5h5.6M6.5 13.8h3' } },
+  ],
+  table: [
+    { tag: 'rect', attrs: { x: '3', y: '2', width: '10', height: '12', rx: '1.5' } },
+    { tag: 'path', attrs: { d: 'M5.5 5.2h5M5.5 8h5M5.5 10.8h3.5' } },
+  ],
+  sliders: [
+    { tag: 'circle', attrs: { cx: '8', cy: '8', r: '5.8' } },
+    { tag: 'path', attrs: { d: 'M8 2.2a2.9 2.9 0 0 1 0 5.8 2.9 2.9 0 0 0 0 5.8' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '5.1', r: '0.8', fill: 'currentColor', stroke: 'none' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '10.9', r: '0.8', fill: 'currentColor', stroke: 'none' } },
+  ],
+  flame: [
+    { tag: 'path', attrs: { d: 'M8 1.6c2.5 3 4.4 5.2 4.4 8a4.4 4.4 0 1 1-8.8 0c0-2.8 1.9-5 4.4-8z' } },
+    { tag: 'circle', attrs: { cx: '8', cy: '10', r: '1.6' } },
+  ],
+});
+return { THEME_PACK_TUTIEN_ICONS };
+})();
+
+// --- src/themepacks/tu-tien/events.js ---
+const { THEME_PACK_TUTIEN_EVENTS } = (() => {
+const THEME_PACK_TUTIEN_EVENTS = Object.freeze({
+  resetSoon5h: {
+    light: {
+      message: 'Sắp độ kiếp thành công · Chu thiên 5g ({pool})',
+      detail: 'Lôi kiếp sắp qua, linh lực hồi đầy sau {time}',
+    },
+    full: {
+      message: 'THIÊN KIẾP SẮP QUA! Đạo hữu chuẩn bị độ kiếp thành công ({pool})!',
+      detail: 'Chỉ còn {time} nữa linh lực sẽ đại viên mãn!',
+    },
+    tone: 'info',
+    effectClass: 'tp-ev-soon',
+  },
+  resetDone5h: {
+    light: {
+      message: 'Độ kiếp thành công · Linh lực 5g ({pool}) đại viên mãn',
+      detail: 'Có thể tiếp tục vận công thi triển thần thông',
+    },
+    full: {
+      message: 'ĐỘ KIẾP THÀNH CÔNG! Linh lực ({pool}) đã đạt cảnh giới Đại Viên Mãn!',
+      detail: 'Chúc mừng Đạo Hữu xuất quan, thần thức sung mãn 100%!',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-burst',
+  },
+  resetDoneWeekly: {
+    light: {
+      message: 'Linh mạch tuần ({pool}) đã hồi phục hoàn toàn',
+      detail: 'Đột phá cảnh giới, khai mở chu kỳ tu luyện mới',
+    },
+    full: {
+      message: 'ĐỘT PHÁ ĐẠI CẢNH GIỚI! Linh mạch tuần ({pool}) đã hồi phục viên mãn!',
+      detail: 'Thiên địa linh khí hội tụ, vạn pháp quy tông!',
+    },
+    tone: 'ok',
+    effectClass: 'tp-ev-evolve',
+  },
+  quotaLow: {
+    light: {
+      message: 'Linh lực ({pool}) sắp cạn kiệt (đã hao {used}%)',
+      detail: 'Nên tĩnh tọa điều tức chờ hồi phục',
+    },
+    full: {
+      message: 'CẢNH BÁO TÂM MA! Linh lực ({pool}) đã tiêu hao {used}%, sắp khô kiệt!',
+      detail: 'Khuyến nghị Đạo Hữu thu công tĩnh tọa, tránh tẩu hỏa nhập ma.',
+    },
+    tone: 'warn',
+    effectClass: 'tp-ev-low',
+  },
+});
+return { THEME_PACK_TUTIEN_EVENTS };
+})();
+
+// --- src/themepacks/registry.js ---
+const { THEME_PACK_REGISTRY, getActiveThemePackState, setActiveThemePackState, resolveThemePackString, resolveThemePackIcon, resolveThemePackEvent } = (() => {
+const THEME_PACK_REGISTRY = Object.freeze({
+  default: Object.freeze({
+    id: 'default',
+    labelKey: 'settings.gen.themePackDefault',
+    strings: null,
+    icons: null,
+    events: null,
+  }),
+  'tensei-slime': Object.freeze({
+    id: 'tensei-slime',
+    labelKey: 'settings.gen.themePackSlime',
+    strings: THEME_PACK_SLIME_STRINGS,
+    icons: THEME_PACK_SLIME_ICONS,
+    events: THEME_PACK_SLIME_EVENTS,
+  }),
+  'arknights-endfield': Object.freeze({
+    id: 'arknights-endfield',
+    labelKey: 'settings.gen.themePackEndfield',
+    strings: THEME_PACK_ENDFIELD_STRINGS,
+    icons: THEME_PACK_ENDFIELD_ICONS,
+    events: THEME_PACK_ENDFIELD_EVENTS,
+  }),
+  'honkai-star-rail': Object.freeze({
+    id: 'honkai-star-rail',
+    labelKey: 'settings.gen.themePackHsr',
+    strings: THEME_PACK_HSR_STRINGS,
+    icons: THEME_PACK_HSR_ICONS,
+    events: THEME_PACK_HSR_EVENTS,
+  }),
+  lol: Object.freeze({
+    id: 'lol',
+    labelKey: 'settings.gen.themePackLol',
+    strings: THEME_PACK_LOL_STRINGS,
+    icons: THEME_PACK_LOL_ICONS,
+    events: THEME_PACK_LOL_EVENTS,
+  }),
+  'dota-2': Object.freeze({
+    id: 'dota-2',
+    labelKey: 'settings.gen.themePackDota2',
+    strings: THEME_PACK_DOTA2_STRINGS,
+    icons: THEME_PACK_DOTA2_ICONS,
+    events: THEME_PACK_DOTA2_EVENTS,
+  }),
+  'tu-tien': Object.freeze({
+    id: 'tu-tien',
+    labelKey: 'settings.gen.themePackTuTien',
+    strings: THEME_PACK_TUTIEN_STRINGS,
+    icons: THEME_PACK_TUTIEN_ICONS,
+    events: THEME_PACK_TUTIEN_EVENTS,
+  }),
+});
+
+let activeThemePackId = DEFAULT_THEME_PACK;
+let activeThemePackTone = DEFAULT_THEME_PACK_TONE;
+let activeThemePackReducedMotion = false;
+
+function getActiveThemePackState() {
+  return {
+    packId: activeThemePackId,
+    tone: activeThemePackTone,
+    reducedMotion: activeThemePackReducedMotion,
+  };
+}
+
+function setActiveThemePackState(
+  packId,
+  tone = activeThemePackTone,
+  reducedMotion = activeThemePackReducedMotion
+) {
+  const nextPack = normalizeThemePack(packId);
+  const nextTone = normalizeThemePackTone(tone);
+  const nextReduced = normalizeThemePackReducedMotion(reducedMotion);
+  const changed =
+    nextPack !== activeThemePackId ||
+    nextTone !== activeThemePackTone ||
+    nextReduced !== activeThemePackReducedMotion;
+  activeThemePackId = nextPack;
+  activeThemePackTone = nextTone;
+  activeThemePackReducedMotion = nextReduced;
+  return changed;
+}
+
+function resolveThemePackString(key) {
+  if (!key || activeThemePackId === 'default') return null;
+  const pack = THEME_PACK_REGISTRY[activeThemePackId];
+  if (!pack || !pack.strings) return null;
+  const toneDict = pack.strings[activeThemePackTone] || pack.strings.light;
+  if (toneDict && Object.prototype.hasOwnProperty.call(toneDict, key)) {
+    return toneDict[key];
+  }
+  return null;
+}
+
+function resolveThemePackIcon(name) {
+  if (!name || activeThemePackId === 'default') return null;
+  const pack = THEME_PACK_REGISTRY[activeThemePackId];
+  if (!pack || !pack.icons) return null;
+  return pack.icons[name] || null;
+}
+
+function resolveThemePackEvent(eventKey, vars = undefined) {
+  if (!eventKey || activeThemePackId === 'default') return null;
+  const pack = THEME_PACK_REGISTRY[activeThemePackId];
+  const ev = pack?.events?.[eventKey];
+  if (!ev) return null;
+  const copy = ev[activeThemePackTone] || ev.light;
+  if (!copy) return null;
+  const interpolate = (str) => {
+    if (!vars || typeof str !== 'string') return str || '';
+    return str.replace(/\{(\w+)\}/g, (_, k) =>
+      vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : ''
+    );
+  };
+  return {
+    message: interpolate(copy.message),
+    detail: interpolate(copy.detail),
+    tone: ev.tone || 'info',
+    effectClass: ev.effectClass || '',
+  };
+}
+return { THEME_PACK_REGISTRY, getActiveThemePackState, setActiveThemePackState, resolveThemePackString, resolveThemePackIcon, resolveThemePackEvent };
+})();
+
 // --- src/icons/svgRegistry.js ---
 const { SVG_ICON_DEFS } = (() => {
 const SVG_ICON_DEFS = Object.freeze({
@@ -1393,7 +3166,7 @@ return { SVG_ICON_DEFS };
 })();
 
 // --- src/icons/SvgIcon.js ---
-const { SVG_NS, createSvgIcon, patchSvgIcon } = (() => {
+const { SVG_NS, createSvgIcon, patchSvgIcon, refreshAllSvgIcons } = (() => {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function createSvgIcon(name, { size = 14, className = '' } = {}) {
@@ -1417,14 +3190,18 @@ function createSvgIcon(name, { size = 14, className = '' } = {}) {
 }
 
 function patchSvgIcon(svgEl, name) {
-  if (!svgEl || svgEl.dataset?.iconName === name) return false;
+  const activePack = getActiveThemePackState().packId;
+  if (!svgEl || (svgEl.dataset?.iconName === name && svgEl.dataset?.iconPack === activePack)) {
+    return false;
+  }
   if (svgEl.dataset) {
     svgEl.dataset.iconName = name;
+    svgEl.dataset.iconPack = activePack;
   }
   while (svgEl.firstChild) {
     svgEl.removeChild(svgEl.firstChild);
   }
-  const shapes = SVG_ICON_DEFS[name] || SVG_ICON_DEFS.dot;
+  const shapes = resolveThemePackIcon(name) || SVG_ICON_DEFS[name] || SVG_ICON_DEFS.dot;
   for (const shape of shapes) {
     const child = document.createElementNS(SVG_NS, shape.tag);
     for (const [k, v] of Object.entries(shape.attrs)) {
@@ -1434,7 +3211,20 @@ function patchSvgIcon(svgEl, name) {
   }
   return true;
 }
-return { SVG_NS, createSvgIcon, patchSvgIcon };
+
+function refreshAllSvgIcons(root = typeof document !== 'undefined' ? document : null) {
+  if (!root || typeof root.querySelectorAll !== 'function') return 0;
+  let updated = 0;
+  const nodes = root.querySelectorAll('svg.svg-icon[data-icon-name]');
+  for (const svgEl of nodes) {
+    const name = svgEl.dataset?.iconName;
+    if (name && patchSvgIcon(svgEl, name)) {
+      updated += 1;
+    }
+  }
+  return updated;
+}
+return { SVG_NS, createSvgIcon, patchSvgIcon, refreshAllSvgIcons };
 })();
 
 // --- src/core/reactive.js ---
@@ -2305,6 +4095,19 @@ const I18N_MESSAGES_ZH_CN = Object.freeze({
   'settings.gen.modernUi': '现代化 UI',
   'settings.gen.modernUiOff': '关闭',
   'settings.gen.modernUiOn': '开启',
+  'settings.gen.themePack': 'Theme Pack',
+  'settings.gen.themePackDefault': 'Default',
+  'settings.gen.themePackSlime': 'Tensei Slime (Ciel)',
+  'settings.gen.themePackEndfield': 'Arknights: Endfield (Talos-II)',
+  'settings.gen.themePackHsr': 'Honkai: Star Rail (Astral Express)',
+  'settings.gen.themePackLol': 'League of Legends (Hextech)',
+  'settings.gen.themePackDota2': 'Dota 2 (Aegis & Rune)',
+  'settings.gen.themePackTuTien': 'Xianxia Cultivation (Tu Tien)',
+  'settings.gen.themePackTone': 'Roleplay Tone',
+  'settings.gen.themePackToneLight': 'Light (Terms)',
+  'settings.gen.themePackToneFull': 'Full (Voice)',
+  'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.themePackPreviewBtn': 'Preview Effect',
   'settings.gen.updateTitle': '版本更新',
   'settings.gen.updateMode': '更新方式',
   'settings.gen.updateManual': '仅提示新版本，手动更新',
@@ -4071,6 +5874,19 @@ const I18N_MESSAGES_ZH_TW = Object.freeze({
   "report.mdHeaderTopSteps": "| 步驟 | 時間 | 模型 | 速率 | 首字延遲 | 上下文 | 費用 |",
   "report.mdHeaderProjects": "| 專案 | 工作階段數 | 呼叫次數 | 總 Token | 快取命中率 | 預估費用 |",
   "report.mdHeaderSessions": "| 工作階段 | 呼叫次數 | 總 Token | 快取命中率 | 預估費用 |",
+  'settings.gen.themePack': 'Theme Pack',
+  'settings.gen.themePackDefault': 'Default',
+  'settings.gen.themePackSlime': 'Tensei Slime (Ciel)',
+  'settings.gen.themePackEndfield': 'Arknights: Endfield (Talos-II)',
+  'settings.gen.themePackHsr': 'Honkai: Star Rail (Astral Express)',
+  'settings.gen.themePackLol': 'League of Legends (Hextech)',
+  'settings.gen.themePackDota2': 'Dota 2 (Aegis & Rune)',
+  'settings.gen.themePackTuTien': 'Xianxia Cultivation (Tu Tien)',
+  'settings.gen.themePackTone': 'Roleplay Tone',
+  'settings.gen.themePackToneLight': 'Light (Terms)',
+  'settings.gen.themePackToneFull': 'Full (Voice)',
+  'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_ZH_TW };
 })();
@@ -4826,6 +6642,19 @@ const I18N_MESSAGES_EN_US = Object.freeze({
   'settings.gen.modernUi': 'Modern UI',
   'settings.gen.modernUiOff': 'Off',
   'settings.gen.modernUiOn': 'On',
+  'settings.gen.themePack': 'Theme Pack',
+  'settings.gen.themePackDefault': 'Default',
+  'settings.gen.themePackSlime': 'Tensei Slime (Ciel)',
+  'settings.gen.themePackEndfield': 'Arknights: Endfield (Talos-II)',
+  'settings.gen.themePackHsr': 'Honkai: Star Rail (Astral Express)',
+  'settings.gen.themePackLol': 'League of Legends (Hextech)',
+  'settings.gen.themePackDota2': 'Dota 2 (Aegis & Rune)',
+  'settings.gen.themePackTuTien': 'Xianxia Cultivation (Tu Tien)',
+  'settings.gen.themePackTone': 'Roleplay Tone',
+  'settings.gen.themePackToneLight': 'Light (Terms)',
+  'settings.gen.themePackToneFull': 'Full (Voice)',
+  'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.themePackPreviewBtn': 'Preview Effect',
   'settings.gen.updateTitle': 'Updates & Pricing',
   'settings.gen.updateMode': 'Update Policy',
   'settings.gen.updateManual': 'Notify only, update manually',
@@ -6592,6 +8421,19 @@ const I18N_MESSAGES_JA_JP = Object.freeze({
   "report.mdHeaderTopSteps": "| ステップ | 時刻 | モデル | 速度 | TTFT | コンテキスト | コスト |",
   "report.mdHeaderProjects": "| プロジェクト | セッション数 | 呼び出し回数 | トークン数 | キャッシュヒット率 | 推定コスト |",
   "report.mdHeaderSessions": "| セッション | 呼び出し回数 | トークン数 | キャッシュヒット率 | 推定コスト |",
+  'settings.gen.themePack': 'Theme Pack',
+  'settings.gen.themePackDefault': 'Default',
+  'settings.gen.themePackSlime': 'Tensei Slime (Ciel)',
+  'settings.gen.themePackEndfield': 'Arknights: Endfield (Talos-II)',
+  'settings.gen.themePackHsr': 'Honkai: Star Rail (Astral Express)',
+  'settings.gen.themePackLol': 'League of Legends (Hextech)',
+  'settings.gen.themePackDota2': 'Dota 2 (Aegis & Rune)',
+  'settings.gen.themePackTuTien': 'Xianxia Cultivation (Tu Tien)',
+  'settings.gen.themePackTone': 'Roleplay Tone',
+  'settings.gen.themePackToneLight': 'Light (Terms)',
+  'settings.gen.themePackToneFull': 'Full (Voice)',
+  'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_JA_JP };
 })();
@@ -7840,6 +9682,19 @@ const I18N_MESSAGES_KO_KR = Object.freeze({
   "report.mdHeaderTopSteps": "| 스텝 | 시간 | 모델 | 속도 | TTFT | 컨텍스트 | 비용 |",
   "report.mdHeaderProjects": "| 프로젝트 | 세션 수 | 호출 수 | 토큰 | 캐시 적중 | 예상 비용 |",
   "report.mdHeaderSessions": "| 세션 | 호출 수 | 토큰 | 캐시 적중 | 예상 비용 |",
+  'settings.gen.themePack': 'Theme Pack',
+  'settings.gen.themePackDefault': 'Default',
+  'settings.gen.themePackSlime': 'Tensei Slime (Ciel)',
+  'settings.gen.themePackEndfield': 'Arknights: Endfield (Talos-II)',
+  'settings.gen.themePackHsr': 'Honkai: Star Rail (Astral Express)',
+  'settings.gen.themePackLol': 'League of Legends (Hextech)',
+  'settings.gen.themePackDota2': 'Dota 2 (Aegis & Rune)',
+  'settings.gen.themePackTuTien': 'Xianxia Cultivation (Tu Tien)',
+  'settings.gen.themePackTone': 'Roleplay Tone',
+  'settings.gen.themePackToneLight': 'Light (Terms)',
+  'settings.gen.themePackToneFull': 'Full (Voice)',
+  'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_KO_KR };
 })();
@@ -9088,6 +10943,19 @@ const I18N_MESSAGES_DE_DE = Object.freeze({
   "report.mdHeaderTopSteps": "| Schritt | Zeit | Modell | Tempo | TTFT | Kontext | Kosten |",
   "report.mdHeaderProjects": "| Projekt | Sitzungen | Aufrufe | Tokens | Cache-Treffer | Gesch. Kosten |",
   "report.mdHeaderSessions": "| Sitzung | Aufrufe | Tokens | Cache-Treffer | Gesch. Kosten |",
+  'settings.gen.themePack': 'Theme Pack',
+  'settings.gen.themePackDefault': 'Default',
+  'settings.gen.themePackSlime': 'Tensei Slime (Ciel)',
+  'settings.gen.themePackEndfield': 'Arknights: Endfield (Talos-II)',
+  'settings.gen.themePackHsr': 'Honkai: Star Rail (Astral Express)',
+  'settings.gen.themePackLol': 'League of Legends (Hextech)',
+  'settings.gen.themePackDota2': 'Dota 2 (Aegis & Rune)',
+  'settings.gen.themePackTuTien': 'Xianxia Cultivation (Tu Tien)',
+  'settings.gen.themePackTone': 'Roleplay Tone',
+  'settings.gen.themePackToneLight': 'Light (Terms)',
+  'settings.gen.themePackToneFull': 'Full (Voice)',
+  'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_DE_DE };
 })();
@@ -10336,6 +12204,19 @@ const I18N_MESSAGES_FR_FR = Object.freeze({
   "report.mdHeaderTopSteps": "| Étape | Heure | Modèle | Vitesse | TTFT | Contexte | Coût |",
   "report.mdHeaderProjects": "| Projet | Sessions | Appels | Tokens | Taux cache | Coût est. |",
   "report.mdHeaderSessions": "| Session | Appels | Tokens | Taux cache | Coût est. |",
+  'settings.gen.themePack': 'Theme Pack',
+  'settings.gen.themePackDefault': 'Default',
+  'settings.gen.themePackSlime': 'Tensei Slime (Ciel)',
+  'settings.gen.themePackEndfield': 'Arknights: Endfield (Talos-II)',
+  'settings.gen.themePackHsr': 'Honkai: Star Rail (Astral Express)',
+  'settings.gen.themePackLol': 'League of Legends (Hextech)',
+  'settings.gen.themePackDota2': 'Dota 2 (Aegis & Rune)',
+  'settings.gen.themePackTuTien': 'Xianxia Cultivation (Tu Tien)',
+  'settings.gen.themePackTone': 'Roleplay Tone',
+  'settings.gen.themePackToneLight': 'Light (Terms)',
+  'settings.gen.themePackToneFull': 'Full (Voice)',
+  'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_FR_FR };
 })();
@@ -11091,6 +12972,19 @@ const I18N_MESSAGES_VI_VN = Object.freeze({
   'settings.gen.modernUi': 'Giao diện hiện đại',
   'settings.gen.modernUiOff': 'Tắt',
   'settings.gen.modernUiOn': 'Bật',
+  'settings.gen.themePack': 'Gói chủ đề (Theme Pack)',
+  'settings.gen.themePackDefault': 'Mặc định',
+  'settings.gen.themePackSlime': 'Tensei Slime (Ciel)',
+  'settings.gen.themePackEndfield': 'Arknights: Endfield (Talos-II)',
+  'settings.gen.themePackHsr': 'Honkai: Star Rail (Đội Tàu Astral)',
+  'settings.gen.themePackLol': 'Liên Minh Huyền Thoại (Hextech)',
+  'settings.gen.themePackDota2': 'Dota 2 (Aegis & Rune)',
+  'settings.gen.themePackTuTien': 'Tu Tiên (Độ Kiếp · Linh Khí)',
+  'settings.gen.themePackTone': 'Mức độ nhập vai',
+  'settings.gen.themePackToneLight': 'Nhẹ (Thuật ngữ)',
+  'settings.gen.themePackToneFull': 'Đậm (Giọng nhân vật)',
+  'settings.gen.themePackReducedMotion': 'Giảm hiệu ứng gói chủ đề',
+  'settings.gen.themePackPreviewBtn': 'Thử hiệu ứng',
   'settings.gen.updateTitle': 'Cập nhật & Bảng giá',
   'settings.gen.updateMode': 'Chính sách cập nhật',
   'settings.gen.updateManual': 'Chỉ thông báo, tự cập nhật',
@@ -11614,7 +13508,7 @@ return { I18N_MESSAGES_VI_VN };
 })();
 
 // --- src/i18n/index.js ---
-const { I18N_DICTIONARIES, normalizeI18nLanguage, detectHostSystemLocale, i18nStore, setI18nLanguage, getEffectiveLocale, isEnglishLocale, syncDocumentLocale, tForLocale, t } = (() => {
+const { I18N_DICTIONARIES, normalizeI18nLanguage, detectHostSystemLocale, i18nStore, getI18nRenderKey, setI18nThemePack, setI18nLanguage, getEffectiveLocale, isEnglishLocale, syncDocumentLocale, tForLocale, t } = (() => {
 const I18N_DICTIONARIES = Object.freeze({
   'zh-CN': I18N_MESSAGES_ZH_CN,
   'zh-TW': I18N_MESSAGES_ZH_TW,
@@ -11644,7 +13538,25 @@ function detectHostSystemLocale() {
 const i18nStore = createReactiveStore({
   language: 'auto',
   locale: detectHostSystemLocale(),
+  themePack: 'default',
+  themePackTone: 'full',
 });
+
+function getI18nRenderKey(st = i18nStore.getState()) {
+  return `${st.locale || 'en-US'}|${st.themePack || 'default'}|${st.themePackTone || 'full'}`;
+}
+
+function setI18nThemePack(rawPack, rawTone, rawReducedMotion = false) {
+  const themePack = normalizeThemePack(rawPack);
+  const themePackTone = normalizeThemePackTone(rawTone);
+  const reducedMotion = normalizeThemePackReducedMotion(rawReducedMotion);
+  setActiveThemePackState(themePack, themePackTone, reducedMotion);
+  const cur = i18nStore.getState();
+  if (cur.themePack !== themePack || cur.themePackTone !== themePackTone) {
+    i18nStore.setState({ themePack, themePackTone });
+  }
+  return { themePack, themePackTone, reducedMotion };
+}
 
 function setI18nLanguage(rawLang) {
   const language = normalizeI18nLanguage(rawLang);
@@ -11687,7 +13599,9 @@ function tForLocale(rawLocale, key, vars = undefined) {
       ? resolveLocaleFromLanguageTag(rawLocale, getEffectiveLocale())
       : getEffectiveLocale();
   const dict = I18N_DICTIONARIES[locale] || I18N_MESSAGES_EN_US;
-  const template = dict[key] ?? I18N_MESSAGES_EN_US[key] ?? I18N_MESSAGES_ZH_CN[key] ?? key;
+  const packOverride = resolveThemePackString(key);
+  const template =
+    packOverride ?? dict[key] ?? I18N_MESSAGES_EN_US[key] ?? I18N_MESSAGES_ZH_CN[key] ?? key;
   if (!vars || typeof template !== 'string') return template;
   return template.replace(/\{(\w+)\}/g, (_, k) =>
     vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : ''
@@ -11697,7 +13611,7 @@ function tForLocale(rawLocale, key, vars = undefined) {
 function t(key, vars = undefined) {
   return tForLocale(getEffectiveLocale(), key, vars);
 }
-return { I18N_DICTIONARIES, normalizeI18nLanguage, detectHostSystemLocale, i18nStore, setI18nLanguage, getEffectiveLocale, isEnglishLocale, syncDocumentLocale, tForLocale, t };
+return { I18N_DICTIONARIES, normalizeI18nLanguage, detectHostSystemLocale, i18nStore, getI18nRenderKey, setI18nThemePack, setI18nLanguage, getEffectiveLocale, isEnglishLocale, syncDocumentLocale, tForLocale, t };
 })();
 
 // --- src/core/appearance.js ---
@@ -12488,6 +14402,20 @@ function applyAppearanceToRoot(
     setAttrIfChanged(targetEl, 'data-modern-ui', 'true');
   } else {
     removeAttrIfPresent(targetEl, 'data-modern-ui');
+  }
+
+  const themePackKey = normalizeThemePack(settings?.themePack);
+  if (themePackKey && themePackKey !== 'default') {
+    setAttrIfChanged(targetEl, 'data-theme-pack', themePackKey);
+  } else {
+    removeAttrIfPresent(targetEl, 'data-theme-pack');
+  }
+
+  const reducedMotion = normalizeThemePackReducedMotion(settings?.themePackReducedMotion);
+  if (reducedMotion) {
+    setAttrIfChanged(targetEl, 'data-theme-pack-reduced-motion', 'true');
+  } else {
+    removeAttrIfPresent(targetEl, 'data-theme-pack-reduced-motion');
   }
 
   if (includeFontScale) {
@@ -18704,6 +20632,9 @@ function isEquivalentTelemetry(prev, next) {
     return false;
   }
   if ((pSet?.themeAccent ?? 'host') !== (nSet?.themeAccent ?? 'host')) return false;
+  if ((pSet?.themePack ?? DEFAULT_THEME_PACK) !== (nSet?.themePack ?? DEFAULT_THEME_PACK)) return false;
+  if ((pSet?.themePackTone ?? DEFAULT_THEME_PACK_TONE) !== (nSet?.themePackTone ?? DEFAULT_THEME_PACK_TONE)) return false;
+  if (Boolean(pSet?.themePackReducedMotion) !== Boolean(nSet?.themePackReducedMotion)) return false;
   if ((pSet?.fontScale ?? 'md') !== (nSet?.fontScale ?? 'md')) return false;
   if (resolveSettingsModernUi(pSet) !== resolveSettingsModernUi(nSet)) return false;
   if ((prev.hostPlatform || '') !== (next.hostPlatform || '')) return false;
@@ -20093,6 +22024,17 @@ async function saveSettingsPatch(patch) {
   }
   if (Object.prototype.hasOwnProperty.call(safePatch, 'themeAccent')) {
     safePatch.themeAccent = normalizeClientThemeAccent(safePatch.themeAccent);
+  }
+  if (Object.prototype.hasOwnProperty.call(safePatch, 'themePack')) {
+    safePatch.themePack = normalizeThemePack(safePatch.themePack);
+  }
+  if (Object.prototype.hasOwnProperty.call(safePatch, 'themePackTone')) {
+    safePatch.themePackTone = normalizeThemePackTone(safePatch.themePackTone);
+  }
+  if (Object.prototype.hasOwnProperty.call(safePatch, 'themePackReducedMotion')) {
+    safePatch.themePackReducedMotion = normalizeThemePackReducedMotion(
+      safePatch.themePackReducedMotion
+    );
   }
   if (Object.prototype.hasOwnProperty.call(safePatch, 'fontScale')) {
     safePatch.fontScale = normalizeClientFontScale(safePatch.fontScale);
@@ -31145,6 +33087,12 @@ function syncQuotaWindowMeter({
     'tone-warn': usedVal >= 70 && usedVal < 85,
     'tone-danger': usedVal >= 85,
   });
+
+  const resetMs = resetTime ? Date.parse(String(resetTime)) : NaN;
+  const remMs = Number.isFinite(resetMs) ? resetMs - Date.now() : NaN;
+  const isResetSoon = Boolean(hasData && Number.isFinite(remMs) && remMs > 0 && remMs <= 10 * 60 * 1000);
+  patchClasses(trackEl, { 'is-reset-soon': isResetSoon });
+  patchClasses(metaEl, { 'is-reset-soon': isResetSoon });
 }
 
 function syncPoolQuotaRow(refs, item, idx, rowEl) {
@@ -42775,6 +44723,380 @@ const HostI18nCard = defineComponent({
 return { HostI18nCard };
 })();
 
+// --- src/themepacks/eventTracker.js ---
+const { triggerThemePackBurstEffect, processQuotaThemePackEvents, triggerThemePackPreviewEvent } = (() => {
+const RESET_SOON_5H_MS = 10 * 60 * 1000;
+const LOW_QUOTA_USED_PCT = 85;
+
+const lastPoolSnapshot = new Map();
+const emittedCooldown = new Map();
+let burstTimer = null;
+
+function parseResetMs(raw) {
+  if (!raw) return 0;
+  const n = typeof raw === 'number' ? raw : Date.parse(String(raw));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function formatShortWait(ms) {
+  const mins = Math.max(1, Math.ceil(ms / 60000));
+  if (mins >= 60) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m > 0 ? `${h}g ${m}p` : `${h}g`;
+  }
+  return `${mins}p`;
+}
+
+function triggerThemePackBurstEffect(doc = typeof document !== 'undefined' ? document : null) {
+  const { packId, reducedMotion } = getActiveThemePackState();
+  if (packId === 'default' || reducedMotion || !doc?.documentElement) return;
+  const root = doc.documentElement;
+  root.classList.remove('tp-burst-active');
+  void root.offsetWidth;
+  root.classList.add('tp-burst-active');
+  if (burstTimer) clearTimeout(burstTimer);
+  burstTimer = setTimeout(() => {
+    burstTimer = null;
+    root.classList.remove('tp-burst-active');
+  }, 1500);
+}
+
+function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = false) {
+  const now = Date.now();
+  const prev = emittedCooldown.get(cooldownKey) || 0;
+  if (now - prev < cooldownMs) return false;
+  const resolved = resolveThemePackEvent(eventKey, vars);
+  if (!resolved) return false;
+  emittedCooldown.set(cooldownKey, now);
+  showUiToast({
+    message: resolved.message,
+    detail: resolved.detail,
+    tone: resolved.tone,
+    durationMs: 5600,
+  });
+  if (withBurst) {
+    triggerThemePackBurstEffect();
+  }
+  return true;
+}
+
+function processQuotaThemePackEvents(quotas) {
+  const { packId } = getActiveThemePackState();
+  if (packId === 'default' || !quotas || !Array.isArray(quotas.pools)) return;
+  const now = Date.now();
+
+  for (const pool of quotas.pools) {
+    const poolKey = String(pool?.poolKey || pool?.family || pool?.poolLabel || 'Pool');
+    const poolLabel = String(pool?.poolLabel || pool?.family || poolKey);
+    const used5h = Number(pool?.usedPct);
+    const reset5hMs = parseResetMs(pool?.resetTime);
+    const usedWk = Number(pool?.weeklyUsedPct ?? pool?.weekly?.usedPct);
+    const resetWkMs = parseResetMs(pool?.weeklyResetTime ?? pool?.weekly?.resetTime);
+
+    const prev = lastPoolSnapshot.get(poolKey);
+    if (prev) {
+
+      const reset5hJumped = prev.reset5hMs > 0 && reset5hMs > prev.reset5hMs + 60 * 1000;
+      const usage5hReset = Number.isFinite(prev.used5h) && Number.isFinite(used5h) && prev.used5h - used5h >= 15;
+      if (reset5hJumped || (usage5hReset && prev.reset5hMs > 0 && prev.reset5hMs <= now + 120000)) {
+        emitEventOnce(`done5h:${poolKey}`, 10 * 60 * 1000, 'resetDone5h', { pool: poolLabel }, true);
+      }
+
+      const resetWkJumped = prev.resetWkMs > 0 && resetWkMs > prev.resetWkMs + 5 * 60 * 1000;
+      if (resetWkJumped) {
+        emitEventOnce(`doneWk:${poolKey}`, 30 * 60 * 1000, 'resetDoneWeekly', { pool: poolLabel }, true);
+      }
+
+      const rem5hMs = reset5hMs - now;
+      if (rem5hMs > 0 && rem5hMs <= RESET_SOON_5H_MS && Number.isFinite(used5h) && used5h >= 10) {
+        emitEventOnce(
+          `soon5h:${poolKey}:${reset5hMs}`,
+          20 * 60 * 1000,
+          'resetSoon5h',
+          { pool: poolLabel, time: formatShortWait(rem5hMs) },
+          false
+        );
+      }
+
+      if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT && prev.used5h < LOW_QUOTA_USED_PCT) {
+        emitEventOnce(
+          `low5h:${poolKey}`,
+          15 * 60 * 1000,
+          'quotaLow',
+          { pool: poolLabel, used: Math.round(used5h) },
+          false
+        );
+      }
+    }
+
+    lastPoolSnapshot.set(poolKey, {
+      used5h: Number.isFinite(used5h) ? used5h : 0,
+      reset5hMs,
+      usedWk: Number.isFinite(usedWk) ? usedWk : 0,
+      resetWkMs,
+    });
+  }
+}
+
+function triggerThemePackPreviewEvent(eventKey = 'resetDone5h') {
+  const resolved = resolveThemePackEvent(eventKey, {
+    pool: 'Gemini 5g',
+    time: '5p',
+    used: 92,
+  });
+  if (!resolved) return false;
+  showUiToast({
+    message: resolved.message,
+    detail: resolved.detail,
+    tone: resolved.tone,
+    durationMs: 4800,
+  });
+  triggerThemePackBurstEffect();
+  return true;
+}
+return { triggerThemePackBurstEffect, processQuotaThemePackEvents, triggerThemePackPreviewEvent };
+})();
+
+// --- src/themepacks/interactiveFx.js ---
+const { mountThemePackInteractiveFx } = (() => {
+const MASCOT_VOICES = Object.freeze({
+  'tensei-slime': {
+    title: 'Ciel · Bấm để tương tác',
+    subtitleLight: 'Tensei Slime · Ciel',
+    subtitleFull: 'Manas: Ciel · Tempest HUD',
+    light: [
+      'Ciel: Mật độ ma tố hiện đang ổn định.',
+      'Ciel: Dạ dày Hư Vô vẫn còn đủ không gian.',
+      'Rimuru: Mọi tiến trình đang vận hành trơn tru!',
+      'Ciel: Sẵn sàng hỗ trợ chủ nhân thi triển kỹ năng.',
+    ],
+    full: [
+      'Thông báo: Manas Ciel xác nhận mật độ ma tố hoàn toàn ổn định.',
+      'Ciel: Đã kích hoạt Gia Tốc Tư Duy, tối ưu hóa tốc độ suy luận cho chủ nhân.',
+      'Rimuru: Cứ giao phần tính toán ma tố cho Ciel lo nhé!',
+      'Giải đáp: Mọi phân thân và kỹ năng đều nằm trong tầm kiểm soát của chủ nhân.',
+    ],
+  },
+  'arknights-endfield': {
+    title: 'PRTS-EF Drone · Bấm để quét lưới',
+    subtitleLight: 'Arknights: Endfield · AIC',
+    subtitleFull: 'PRTS-EF // Talos-II Telemetry',
+    light: [
+      'Lưới năng lượng Talos-II đang vận hành ổn định.',
+      'Tín hiệu từ các phân khu AIC hoàn toàn thông suốt.',
+      'Đang giám sát hiệu suất xử lý theo thời gian thực.',
+    ],
+    full: [
+      '[PRTS-EF] Báo cáo Endministrator: Công suất lưới AIC đạt chuẩn tối ưu.',
+      '[AIC] Không phát hiện bất thường trên các phân khu đang vận hành.',
+      '[ENDFIELD] Sẵn sàng điều phối tác vụ tiếp theo theo chỉ lệnh.',
+    ],
+  },
+  'honkai-star-rail': {
+    title: 'Pom-Pom · Bấm để trò chuyện',
+    subtitleLight: 'Đội Tàu Astral · Pom-Pom',
+    subtitleFull: 'Trưởng Tàu Pom-Pom · Astral Express',
+    light: [
+      'Pom-Pom: Đường ray sao hôm nay rất thông thoáng!',
+      'Pom-Pom: Nhớ kiểm tra Sức mạnh Khai Phá trước khi Bước Nhảy nhé!',
+      'Pom-Pom: Toa ngắm cảnh luôn có trà nóng chờ Nhà Khai Phá.',
+    ],
+    full: [
+      'Pom-Pom thông báo: Đội Tàu Astral đang vận hành ở hiệu suất cao nhất!',
+      'Nhà Khai Phá ơi, hành trình này có thể dẫn chúng ta tới những vì sao!',
+      'Pom-Pom vừa lau dọn Khoang Dữ Liệu sạch bong kin kít rồi đó!',
+    ],
+  },
+  lol: {
+    title: 'Poro Hextech · Bấm để tương tác',
+    subtitleLight: 'Liên Minh Huyền Thoại · Hextech',
+    subtitleFull: 'Summoner\'s Rift · Poro Hextech',
+    light: [
+      'Poro Hextech: Thanh Mana vẫn còn rất ổn định!',
+      'Đã cắm mắt kiểm soát tầm nhìn toàn bản đồ.',
+      'Sẵn sàng tung chuỗi combo quyết định!',
+    ],
+    full: [
+      'Chào mừng đến với Summoner\'s Rift! Poro đã sẵn sàng cổ vũ!',
+      'Kỹ năng đã sẵn sàng — hãy kêu gọi một pha giao tranh tổng mãn nhãn!',
+      'Anh Hùng đang giữ nhịp farm cực mượt, tiếp tục phát huy!',
+    ],
+  },
+  'dota-2': {
+    title: 'Courier Roshan · Bấm để gọi tiếp tế',
+    subtitleLight: 'Dota 2 · Ancient HUD',
+    subtitleFull: 'Dota 2 Announcer · Courier',
+    light: [
+      'Courier đang túc trực sẵn sàng giao tiếp tế!',
+      'Mana Pool đang ổn định, có thể tiếp tục combat.',
+      'Đừng quên kiểm tra thời điểm Arcane Rune xuất hiện.',
+    ],
+    full: [
+      'Courier đang trên đường mang Clarity và tangos tới cho bạn!',
+      'Roshan đang theo dõi — hãy giữ Mana Pool sẵn sàng cho pha Smoke Gank!',
+      'GG WP! Nhịp độ cast phép của Hero đang đạt phong độ đỉnh cao!',
+    ],
+  },
+  'tu-tien': {
+    title: 'Linh Hồ · Bấm để cảm ứng linh khí',
+    subtitleLight: 'Tu Tiên · Thiên Cơ Các',
+    subtitleFull: 'Kiếm Linh Hộ Pháp · Động Phủ',
+    light: [
+      'Linh mạch động phủ đang vận chuyển vô cùng thuận lợi.',
+      'Thức Hải thanh minh, thích hợp tiếp tục tham ngộ công pháp.',
+      'Linh khí thiên địa đang tụ về không ngừng.',
+    ],
+    full: [
+      'Khởi bẩm Đạo Hữu: Linh lực chu thiên ổn định, sắp tới thời cơ đột phá!',
+      'Kiếm Linh hộ pháp xác nhận không có tâm ma quấy nhiễu, cứ yên tâm tu luyện!',
+      'Thiên địa linh khí hội tụ, chúc Đạo Hữu sớm ngày độ kiếp thành công!',
+    ],
+  },
+});
+
+let voiceLineIdx = 0;
+
+function pickMascotLine(packId, tone) {
+  const cfg = MASCOT_VOICES[packId];
+  if (!cfg) return null;
+  const pool = cfg[tone] || cfg.light;
+  const msg = pool[voiceLineIdx % pool.length];
+  voiceLineIdx += 1;
+  return {
+    message: msg,
+    detail: tone === 'full' ? cfg.subtitleFull : cfg.subtitleLight,
+  };
+}
+
+function mountThemePackInteractiveFx(targetHost, { isShadowHost = false } = {}) {
+  if (!targetHost || typeof document === 'undefined') {
+    return { sync() {}, destroy() {} };
+  }
+  const doc = targetHost.ownerDocument || document;
+
+  const fxLayer = doc.createElement('div');
+  fxLayer.className = 'tp-fx-layer';
+  fxLayer.setAttribute('aria-hidden', 'true');
+
+  const mascotBtn = doc.createElement('button');
+  mascotBtn.type = 'button';
+  mascotBtn.className = 'tp-mascot-companion';
+  mascotBtn.title = 'Ciel · Bấm để tương tác';
+  mascotBtn.setAttribute('aria-label', 'Theme Pack Mascot');
+  mascotBtn.hidden = true;
+
+  const mascotRing = doc.createElement('span');
+  mascotRing.className = 'tp-mascot-ring';
+  const mascotAvatar = doc.createElement('span');
+  mascotAvatar.className = 'tp-mascot-avatar';
+  mascotBtn.appendChild(mascotRing);
+  mascotBtn.appendChild(mascotAvatar);
+
+  targetHost.appendChild(fxLayer);
+  targetHost.appendChild(mascotBtn);
+
+  function spawnClickBurst(clientX, clientY) {
+    const { packId, reducedMotion } = getActiveThemePackState();
+    if (packId === 'default' || reducedMotion) return;
+
+    let x = clientX;
+    let y = clientY;
+    if (isShadowHost && typeof targetHost.getBoundingClientRect === 'function') {
+      const rect = targetHost.getBoundingClientRect();
+      x = clientX - rect.left;
+      y = clientY - rect.top;
+    }
+
+    const burst = doc.createElement('span');
+    burst.className = 'tp-click-burst';
+    burst.style.left = `${Math.round(x)}px`;
+    burst.style.top = `${Math.round(y)}px`;
+
+    const ring = doc.createElement('span');
+    ring.className = 'tp-click-ring';
+    burst.appendChild(ring);
+
+    const sparkCount = 6;
+    for (let i = 0; i < sparkCount; i += 1) {
+      const spark = doc.createElement('span');
+      spark.className = 'tp-click-spark';
+      const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() * 0.45 - 0.22);
+      const dist = 16 + Math.round(Math.random() * 14);
+      spark.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+      spark.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist)}px`);
+      burst.appendChild(spark);
+    }
+
+    fxLayer.appendChild(burst);
+    setTimeout(() => {
+      burst.remove();
+    }, 580);
+  }
+
+  const onPointerDown = (e) => {
+    if (!e || (typeof e.button === 'number' && e.button !== 0)) return;
+    if (typeof e.clientX !== 'number' || typeof e.clientY !== 'number') return;
+    spawnClickBurst(e.clientX, e.clientY);
+  };
+
+  let jumpTimer = null;
+  const onMascotClick = (e) => {
+    e?.stopPropagation?.();
+    const { packId, tone, reducedMotion } = getActiveThemePackState();
+    if (packId === 'default') return;
+    if (!reducedMotion) {
+      mascotBtn.classList.remove('is-jumping');
+      void mascotBtn.offsetWidth;
+      mascotBtn.classList.add('is-jumping');
+      if (jumpTimer) clearTimeout(jumpTimer);
+      jumpTimer = setTimeout(() => {
+        jumpTimer = null;
+        mascotBtn.classList.remove('is-jumping');
+      }, 620);
+      if (typeof e?.clientX === 'number' && typeof e?.clientY === 'number') {
+        spawnClickBurst(e.clientX, e.clientY);
+      }
+    }
+    const line = pickMascotLine(packId, tone);
+    if (line) {
+      showUiToast({
+        message: line.message,
+        detail: line.detail,
+        tone: 'info',
+        durationMs: 4200,
+      });
+    }
+  };
+
+  targetHost.addEventListener('pointerdown', onPointerDown, true);
+  mascotBtn.addEventListener('click', onMascotClick);
+
+  function sync() {
+    const { packId } = getActiveThemePackState();
+    mascotBtn.hidden = packId === 'default';
+    const cfg = MASCOT_VOICES[packId];
+    if (cfg?.title) {
+      mascotBtn.title = cfg.title;
+    }
+  }
+
+  sync();
+
+  return {
+    sync,
+    destroy() {
+      if (jumpTimer) clearTimeout(jumpTimer);
+      targetHost.removeEventListener('pointerdown', onPointerDown, true);
+      mascotBtn.removeEventListener('click', onMascotClick);
+      fxLayer.remove();
+      mascotBtn.remove();
+    },
+  };
+}
+return { mountThemePackInteractiveFx };
+})();
+
 // --- src/views/settings/SettingsGeneralTab.js ---
 const { SettingsGeneralTab } = (() => {
 function getLanguageOptions() {
@@ -42845,6 +45167,25 @@ function getFontScaleOptions() {
   ];
 }
 
+function getThemePackOptions() {
+  return [
+    { value: 'default', label: t('settings.gen.themePackDefault') },
+    { value: 'tensei-slime', label: t('settings.gen.themePackSlime') },
+    { value: 'arknights-endfield', label: t('settings.gen.themePackEndfield') },
+    { value: 'honkai-star-rail', label: t('settings.gen.themePackHsr') },
+    { value: 'lol', label: t('settings.gen.themePackLol') },
+    { value: 'dota-2', label: t('settings.gen.themePackDota2') },
+    { value: 'tu-tien', label: t('settings.gen.themePackTuTien') },
+  ];
+}
+
+function getThemePackToneOptions() {
+  return [
+    { value: 'light', label: t('settings.gen.themePackToneLight') },
+    { value: 'full', label: t('settings.gen.themePackToneFull') },
+  ];
+}
+
 function getUpdateModeOptions() {
   return [
     { value: 'manual', label: t('settings.gen.updateManual') },
@@ -42872,6 +45213,9 @@ const SettingsGeneralTab = defineComponent({
     let draftLanguage = 'auto';
     let draftDisplayCurrency = DEFAULT_DISPLAY_CURRENCY;
     let draftThemeAccent = 'host';
+    let draftThemePack = DEFAULT_THEME_PACK;
+    let draftThemePackTone = DEFAULT_THEME_PACK_TONE;
+    let draftThemePackReducedMotion = false;
     let draftFontScale = 'md';
     let draftModernUi = true;
     let draftPluginUpdateMode = 'manual';
@@ -42942,6 +45286,18 @@ const SettingsGeneralTab = defineComponent({
     const modernUiLabelEl = h('span', {
       className: 'form-label',
       text: t('settings.gen.modernUi'),
+    });
+    const themePackLabelEl = h('span', {
+      className: 'form-label',
+      text: t('settings.gen.themePack'),
+    });
+    const themePackToneLabelEl = h('span', {
+      className: 'form-label',
+      text: t('settings.gen.themePackTone'),
+    });
+    const themePackReducedLabelEl = h('span', {
+      className: 'form-label',
+      text: t('settings.gen.themePackReducedMotion'),
     });
 
     const languageSwitch = CustomSelect({
@@ -43136,6 +45492,141 @@ const SettingsGeneralTab = defineComponent({
       },
     });
 
+    const themePackSelect = CustomSelect({
+      ariaLabel: t('settings.gen.themePack'),
+      icon: 'flame',
+      modelValue: draftThemePack,
+      options: getThemePackOptions(),
+      onUpdateModelValue: async (val) => {
+        const nextPack = normalizeThemePack(val);
+        draftThemePack = nextPack;
+        themePackSelect.setValue(nextPack);
+        setI18nThemePack(nextPack, draftThemePackTone, draftThemePackReducedMotion);
+        syncThemePackRows();
+        if (!isWindowOverlayMode() && typeof document !== 'undefined' && document.documentElement) {
+          applyAppearanceToRoot(
+            document.documentElement,
+            {
+              ...(latestSettings || {}),
+              themePack: nextPack,
+              themePackTone: draftThemePackTone,
+              themePackReducedMotion: draftThemePackReducedMotion,
+            },
+            { includeFontScale: true }
+          );
+          refreshAllSvgIcons(document);
+        }
+        const saveToken = ++appearanceSaveSeq;
+        showAppearanceFeedback(t('settings.saving'), 0);
+        try {
+          await saveSettingsPatch({ themePack: nextPack });
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saved'), 1500);
+          }
+          props.onLayoutChange?.();
+        } catch {
+          if (latestSettings) renderSettings(latestSettings);
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saveFailed'), 2500);
+          }
+        }
+      },
+    });
+
+    const themePackToneSwitch = SegmentedControl({
+      ariaLabel: t('settings.gen.themePackTone'),
+      modelValue: draftThemePackTone,
+      options: getThemePackToneOptions(),
+      onUpdateModelValue: async (val) => {
+        const nextTone = normalizeThemePackTone(val);
+        draftThemePackTone = nextTone;
+        themePackToneSwitch.setValue(nextTone);
+        setI18nThemePack(draftThemePack, nextTone, draftThemePackReducedMotion);
+        const saveToken = ++appearanceSaveSeq;
+        showAppearanceFeedback(t('settings.saving'), 0);
+        try {
+          await saveSettingsPatch({ themePackTone: nextTone });
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saved'), 1500);
+          }
+        } catch {
+          if (latestSettings) renderSettings(latestSettings);
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saveFailed'), 2500);
+          }
+        }
+      },
+    });
+
+    const themePackReducedSwitch = ToggleSwitch({
+      ariaLabelKey: 'settings.gen.themePackReducedMotion',
+      preset: 'modernUi',
+      modelValue: 'off',
+      onUpdateModelValue: async (val) => {
+        const nextReduced = val === 'on';
+        draftThemePackReducedMotion = nextReduced;
+        themePackReducedSwitch.setValue(nextReduced ? 'on' : 'off');
+        setI18nThemePack(draftThemePack, draftThemePackTone, nextReduced);
+        if (!isWindowOverlayMode() && typeof document !== 'undefined' && document.documentElement) {
+          applyAppearanceToRoot(
+            document.documentElement,
+            {
+              ...(latestSettings || {}),
+              themePack: draftThemePack,
+              themePackTone: draftThemePackTone,
+              themePackReducedMotion: nextReduced,
+            },
+            { includeFontScale: true }
+          );
+        }
+        const saveToken = ++appearanceSaveSeq;
+        showAppearanceFeedback(t('settings.saving'), 0);
+        try {
+          await saveSettingsPatch({ themePackReducedMotion: nextReduced });
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saved'), 1500);
+          }
+        } catch {
+          if (latestSettings) renderSettings(latestSettings);
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saveFailed'), 2500);
+          }
+        }
+      },
+    });
+
+    const themePackPreviewBtnText = h('span', { text: t('settings.gen.themePackPreviewBtn') });
+    const themePackPreviewBtn = h(
+      'button',
+      {
+        type: 'button',
+        className: 'btn-secondary',
+        onClick: () => {
+          triggerThemePackPreviewEvent('resetDone5h');
+        },
+      },
+      [createSvgIcon('bolt', { size: 12 }), themePackPreviewBtnText]
+    );
+
+    const themePackToneRow = h('div', { className: 'form-row', hidden: true }, [
+      themePackToneLabelEl,
+      h('div', { className: 'currency-control-row' }, [
+        themePackToneSwitch.el,
+        themePackPreviewBtn,
+      ]),
+    ]);
+    const themePackReducedRow = h('div', { className: 'form-row', hidden: true }, [
+      themePackReducedLabelEl,
+      themePackReducedSwitch.el,
+    ]);
+
+    function syncThemePackRows() {
+      const isCustomPack = draftThemePack !== 'default';
+      patchAttr(themePackToneRow, 'hidden', !isCustomPack);
+      patchAttr(themePackReducedRow, 'hidden', !isCustomPack);
+    }
+    syncThemePackRows();
+
     const appearancePanel = h('section', { className: 'panel' }, [
       h('div', { className: 'panel-header' }, [
         h('span', { className: 'panel-title' }, [
@@ -43151,6 +45642,9 @@ const SettingsGeneralTab = defineComponent({
         currencyHintEl,
       ]),
       h('div', { className: 'form-row' }, [accentLabelEl, themeColorPicker.el]),
+      h('div', { className: 'form-row' }, [themePackLabelEl, themePackSelect.el]),
+      themePackToneRow,
+      themePackReducedRow,
       h('div', { className: 'form-row' }, [fontLabelEl, fontScaleSwitch.el]),
       h('div', { className: 'form-row' }, [modernUiLabelEl, modernUiSwitch.el]),
     ]);
@@ -43321,6 +45815,11 @@ const SettingsGeneralTab = defineComponent({
       draftLanguage = normalizeI18nLanguage(settings.language);
       draftDisplayCurrency = normalizeClientDisplayCurrency(settings.displayCurrency);
       draftThemeAccent = normalizeClientThemeAccent(settings.themeAccent);
+      draftThemePack = normalizeThemePack(settings.themePack);
+      draftThemePackTone = normalizeThemePackTone(settings.themePackTone);
+      draftThemePackReducedMotion = normalizeThemePackReducedMotion(
+        settings.themePackReducedMotion
+      );
       draftFontScale = normalizeClientFontScale(settings.fontScale);
       draftModernUi = resolveSettingsModernUi(settings);
       draftPluginUpdateMode = normalizeClientUpdateMode(
@@ -43335,6 +45834,20 @@ const SettingsGeneralTab = defineComponent({
       });
       syncCurrencyControls();
       themeColorPicker.refs.setValue(draftThemeAccent);
+      themePackSelect.setProps({
+        ariaLabel: t('settings.gen.themePack'),
+        modelValue: draftThemePack,
+        options: getThemePackOptions(),
+      });
+      themePackToneSwitch.setProps({
+        ariaLabel: t('settings.gen.themePackTone'),
+        modelValue: draftThemePackTone,
+        options: getThemePackToneOptions(),
+      });
+      themePackReducedSwitch.setProps({
+        modelValue: draftThemePackReducedMotion ? 'on' : 'off',
+      });
+      syncThemePackRows();
       fontScaleSwitch.setProps({
         modelValue: draftFontScale,
         options: getFontScaleOptions(),
@@ -43408,6 +45921,10 @@ const SettingsGeneralTab = defineComponent({
       patchText(langLabelEl, t('settings.gen.language'));
       patchText(currencyLabelEl, t('settings.gen.currencyLabel'));
       patchText(accentLabelEl, t('settings.gen.themeAccent'));
+      patchText(themePackLabelEl, t('settings.gen.themePack'));
+      patchText(themePackToneLabelEl, t('settings.gen.themePackTone'));
+      patchText(themePackReducedLabelEl, t('settings.gen.themePackReducedMotion'));
+      patchText(themePackPreviewBtnText, t('settings.gen.themePackPreviewBtn'));
       patchText(fontLabelEl, t('settings.gen.fontScale'));
       patchText(modernUiLabelEl, t('settings.gen.modernUi'));
       patchText(updateTitleEl, t('settings.gen.updateTitle'));
@@ -43424,6 +45941,19 @@ const SettingsGeneralTab = defineComponent({
       });
       syncCurrencyControls();
       themeColorPicker.refs.refreshLabels();
+      themePackSelect.setProps({
+        ariaLabel: t('settings.gen.themePack'),
+        modelValue: draftThemePack,
+        options: getThemePackOptions(),
+      });
+      themePackToneSwitch.setProps({
+        ariaLabel: t('settings.gen.themePackTone'),
+        modelValue: draftThemePackTone,
+        options: getThemePackToneOptions(),
+      });
+      themePackReducedSwitch.setProps({
+        modelValue: draftThemePackReducedMotion ? 'on' : 'off',
+      });
       fontScaleSwitch.setProps({
         modelValue: draftFontScale,
         options: getFontScaleOptions(),
@@ -43449,6 +45979,9 @@ const SettingsGeneralTab = defineComponent({
       languageSwitch.destroy();
       currencySelect.destroy();
       themeColorPicker.destroy();
+      themePackSelect.destroy();
+      themePackToneSwitch.destroy();
+      themePackReducedSwitch.destroy();
       fontScaleSwitch.destroy();
       modernUiSwitch.destroy();
       autoUpdateSelect.destroy();
@@ -49167,7 +51700,7 @@ const LiveOverviewView = defineComponent({
     );
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         if (getVisibleMonitorView() !== 'overview') {
           isDirty = true;
@@ -50873,7 +53406,7 @@ const ConsumptionView = defineComponent({
     }
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         syncStaticLocaleLabels();
         if (getVisibleMonitorView() === 'consumption' && latestSlice) {
@@ -52667,7 +55200,7 @@ const StepsDetailView = defineComponent({
     );
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         refreshStaticLocaleLabels();
         if (getVisibleMonitorView() === 'steps' && latestSlice) {
@@ -52955,7 +55488,7 @@ const SettingsView = defineComponent({
     );
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         syncAccountTabVisibility(telemetryStore.getState().telemetry?.settings, {
           forceNavRefresh: true,
@@ -53335,7 +55868,7 @@ const App = defineComponent({
     syncToastState(uiStore.getState().toast);
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         syncStepsBadge();
         globalBridgeNotice.refs.refreshLabels();
@@ -54898,6 +57431,7 @@ function mountWindowOverlay() {
   portalShadow.appendChild(multiPanelEl);
   portalShadow.appendChild(hoverTipEl);
   portalShadow.appendChild(popoverEl);
+  const overlayInteractiveFx = mountThemePackInteractiveFx(popoverEl, { isShadowHost: true });
   syncPortalAppearance(initialSettings);
   (document.body || document.documentElement).appendChild(portalHost);
 
@@ -55869,7 +58403,15 @@ function mountWindowOverlay() {
     const telemetry = telSt.telemetry;
 
     setI18nLanguage(telemetry?.settings?.language);
+    setI18nThemePack(
+      telemetry?.settings?.themePack,
+      telemetry?.settings?.themePackTone,
+      telemetry?.settings?.themePackReducedMotion
+    );
     syncPortalAppearance(telemetry?.settings);
+    refreshAllSvgIcons(capsuleHost);
+    refreshAllSvgIcons(portalHost);
+    overlayInteractiveFx.sync();
     syncCapsuleOsAttr();
 
     const showMulti = telemetry?.settings?.showTopbarMultiSession !== false;
@@ -56057,7 +58599,7 @@ function mountWindowOverlay() {
   );
 
   const unsubI18n = i18nStore.subscribe(
-    (st) => st.locale,
+      (st) => getI18nRenderKey(st),
     () => {
       patchAttr(multiBtn, 'aria-label', t('capsule.ariaMulti'));
       patchAttr(capsuleBtn, 'aria-label', t('capsule.ariaMonitor'));
@@ -56497,6 +59039,7 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
   if (!mountTarget) return null;
   const appInstance = App();
   mountTarget.appendChild(appInstance.el);
+  const interactiveFx = mountThemePackInteractiveFx(mountTarget, { isShadowHost: false });
 
   let syncingAppearance = false;
   let lastReportedNativeThemeSig = '';
@@ -56525,6 +59068,11 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
     syncingAppearance = true;
     try {
       setI18nLanguage(settings?.language);
+      setI18nThemePack(
+        settings?.themePack,
+        settings?.themePackTone,
+        settings?.themePackReducedMotion
+      );
       syncDocumentLocale(typeof document !== 'undefined' ? document : null);
       if (typeof document !== 'undefined' && document.documentElement) {
         const isStandalone = document.documentElement.getAttribute?.('data-standalone') === 'true';
@@ -56539,6 +59087,8 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
           includeFontScale: true,
           fallbackHostTheme: hostTheme || null,
         });
+        refreshAllSvgIcons(document);
+        interactiveFx.sync();
         if (fallbackRes.mode === 'native' && fallbackRes.snapshot && !isStandalone) {
           scheduleNativeHostThemeCache(fallbackRes.snapshot);
         }
@@ -56552,8 +59102,16 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
   syncDocAppearance(initialTel?.settings, initialTel?.hostTheme);
 
   const unsubDocLocale = i18nStore.subscribe(
-    (st) => st.locale,
-    () => syncDocumentLocale(typeof document !== 'undefined' ? document : null)
+    (st) => getI18nRenderKey(st),
+    () => {
+      syncDocumentLocale(typeof document !== 'undefined' ? document : null);
+      refreshAllSvgIcons(typeof document !== 'undefined' ? document : null);
+      interactiveFx.sync();
+    }
+  );
+  const unsubQuotaEvents = telemetryStore.subscribe(
+    (st) => st.telemetry?.quotas,
+    (quotas) => processQuotaThemePackEvents(quotas)
   );
   const unsubAppearance = telemetryStore.subscribe(
     (st) => st.telemetry?.settings,
@@ -56615,6 +59173,8 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
       hostThemeObserver?.disconnect?.();
       colorSchemeMql?.removeEventListener?.('change', onHostThemeChange);
       unsubDocLocale();
+      unsubQuotaEvents();
+      interactiveFx.destroy();
       unsubAppearance();
       unsubHostTheme();
       stopPolling();

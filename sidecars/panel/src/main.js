@@ -12,8 +12,17 @@ import { App } from './App.js';
 import { mountWindowOverlay } from './components/layout/WindowOverlayShell.js';
 import { applyAppearanceToRoot, syncHostThemeFallback } from './core/appearance.js';
 import { callSidecarApi, isWindowOverlayMode } from './core/httpClient.js';
-import { i18nStore, setI18nLanguage, syncDocumentLocale } from './i18n/index.js';
+import { refreshAllSvgIcons } from './icons/SvgIcon.js';
+import {
+  getI18nRenderKey,
+  i18nStore,
+  setI18nLanguage,
+  setI18nThemePack,
+  syncDocumentLocale,
+} from './i18n/index.js';
 import { startAsyncTelemetryLoop, telemetryStore } from './store/telemetryStore.js';
+import { processQuotaThemePackEvents } from './themepacks/eventTracker.js';
+import { mountThemePackInteractiveFx } from './themepacks/interactiveFx.js';
 
 function isTitleNode(node) {
   return String(node?.tagName || '').toUpperCase() === 'TITLE';
@@ -40,6 +49,7 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
   if (!mountTarget) return null;
   const appInstance = App();
   mountTarget.appendChild(appInstance.el);
+  const interactiveFx = mountThemePackInteractiveFx(mountTarget, { isShadowHost: false });
 
   let syncingAppearance = false;
   let lastReportedNativeThemeSig = '';
@@ -68,6 +78,11 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
     syncingAppearance = true;
     try {
       setI18nLanguage(settings?.language);
+      setI18nThemePack(
+        settings?.themePack,
+        settings?.themePackTone,
+        settings?.themePackReducedMotion
+      );
       syncDocumentLocale(typeof document !== 'undefined' ? document : null);
       if (typeof document !== 'undefined' && document.documentElement) {
         const isStandalone = document.documentElement.getAttribute?.('data-standalone') === 'true';
@@ -82,6 +97,8 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
           includeFontScale: true,
           fallbackHostTheme: hostTheme || null,
         });
+        refreshAllSvgIcons(document);
+        interactiveFx.sync();
         if (fallbackRes.mode === 'native' && fallbackRes.snapshot && !isStandalone) {
           scheduleNativeHostThemeCache(fallbackRes.snapshot);
         }
@@ -95,8 +112,16 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
   syncDocAppearance(initialTel?.settings, initialTel?.hostTheme);
 
   const unsubDocLocale = i18nStore.subscribe(
-    (st) => st.locale,
-    () => syncDocumentLocale(typeof document !== 'undefined' ? document : null)
+    (st) => getI18nRenderKey(st),
+    () => {
+      syncDocumentLocale(typeof document !== 'undefined' ? document : null);
+      refreshAllSvgIcons(typeof document !== 'undefined' ? document : null);
+      interactiveFx.sync();
+    }
+  );
+  const unsubQuotaEvents = telemetryStore.subscribe(
+    (st) => st.telemetry?.quotas,
+    (quotas) => processQuotaThemePackEvents(quotas)
   );
   const unsubAppearance = telemetryStore.subscribe(
     (st) => st.telemetry?.settings,
@@ -158,6 +183,8 @@ async function bootstrapApp(mountTarget = document.getElementById('app-root')) {
       hostThemeObserver?.disconnect?.();
       colorSchemeMql?.removeEventListener?.('change', onHostThemeChange);
       unsubDocLocale();
+      unsubQuotaEvents();
+      interactiveFx.destroy();
       unsubAppearance();
       unsubHostTheme();
       stopPolling();

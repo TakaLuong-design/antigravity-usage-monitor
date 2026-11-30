@@ -1,0 +1,202 @@
+/**
+ * @fileoverview Shared Theme Pack visual framing & interactive FX rules.
+ * Applied to any non-default `[data-theme-pack]` using per-pack tokens:
+ * `--tp-c1` (primary), `--tp-c2` (secondary), `--tp-c3` (highlight/alert),
+ * `--tp-glow`, `--tp-mascot-img`, `--tp-emblem-img`.
+ */
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .app-shell::before,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .wm-popover::before,
+[data-theme-pack]:not([data-theme-pack='default']) .wm-popover::before {
+  content: '';
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--tp-c1) 0%, var(--tp-c2) 55%, var(--tp-c3) 100%);
+  box-shadow: 0 0 10px var(--tp-glow);
+  flex-shrink: 0;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .panel,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .panel,
+[data-theme-pack]:not([data-theme-pack='default']) .panel {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    var(--surface-panel) 0%,
+    color-mix(in srgb, var(--surface-panel) 88%, var(--tp-c1) 12%) 100%
+  );
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--tp-c1) 24%, transparent),
+    0 4px 16px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .panel::before,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .panel::before,
+[data-theme-pack]:not([data-theme-pack='default']) .panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--tp-c1) 2px, transparent 2px) 0 0,
+    linear-gradient(to bottom, var(--tp-c1) 2px, transparent 2px) 0 0,
+    linear-gradient(to left, var(--tp-c2) 2px, transparent 2px) 100% 0,
+    linear-gradient(to bottom, var(--tp-c2) 2px, transparent 2px) 100% 0,
+    linear-gradient(to right, var(--tp-c2) 2px, transparent 2px) 0 100%,
+    linear-gradient(to top, var(--tp-c2) 2px, transparent 2px) 0 100%,
+    linear-gradient(to left, var(--tp-c3) 2px, transparent 2px) 100% 100%,
+    linear-gradient(to top, var(--tp-c3) 2px, transparent 2px) 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 9px 9px;
+  opacity: 0.72;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .panel-title,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .panel-title,
+[data-theme-pack]:not([data-theme-pack='default']) .panel-title {
+  color: var(--tp-title-color, var(--tp-c1));
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .panel-title .svg-icon,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .panel-title .svg-icon,
+[data-theme-pack]:not([data-theme-pack='default']) .panel-title .svg-icon {
+  color: var(--tp-c1);
+  filter: drop-shadow(0 0 5px var(--tp-glow));
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .top-pill-nav,
+[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav .nav-item.is-active,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .top-pill-nav .nav-item.is-active,
+[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav .nav-item.is-active {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tp-c1) 28%, transparent),
+    color-mix(in srgb, var(--tp-c2) 24%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--tp-c1) 55%, transparent);
+  color: var(--text-primary);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tp-c1) 24%, transparent);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .matrix-cell,
+[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell {
+  background: var(--surface-subtle);
+  border-color: var(--border-hairline);
+  transition: transform 140ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell:hover,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .matrix-cell:hover,
+[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell:hover {
+  border-color: color-mix(in srgb, var(--tp-c1) 60%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tp-c1) 22%, transparent);
+}
+
+:host([data-theme-pack]:not([data-theme-pack='default'])) .wm-capsule,
+[data-theme-pack]:not([data-theme-pack='default']) .wm-capsule {
+  background: linear-gradient(135deg, var(--surface-bg), var(--surface-panel));
+  border-color: color-mix(in srgb, var(--tp-c1) 58%, transparent);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--tp-c1) 25%, transparent);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .progress-fill,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .progress-fill,
+[data-theme-pack]:not([data-theme-pack='default']) .progress-fill {
+  background: linear-gradient(90deg, var(--tp-c1) 0%, var(--tp-c2) 65%, var(--tp-c3) 100%);
+  box-shadow: 0 0 10px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .progress-fill.tone-danger,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .progress-fill.tone-danger,
+[data-theme-pack]:not([data-theme-pack='default']) .progress-fill.tone-danger {
+  background: linear-gradient(90deg, #e11d48 0%, #f43f5e 65%, var(--tp-c2) 100%);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .app-toast,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .app-toast,
+[data-theme-pack]:not([data-theme-pack='default']) .app-toast {
+  background: linear-gradient(135deg, var(--surface-bg), var(--surface-panel));
+  border: 1px solid color-mix(in srgb, var(--tp-c1) 60%, transparent);
+  border-left: 3px solid var(--tp-c3);
+  color: var(--text-primary);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 16px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .app-toast::before,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .app-toast::before,
+[data-theme-pack]:not([data-theme-pack='default']) .app-toast::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-image: var(--tp-emblem-img, var(--tp-ciel-emblem-img));
+  background-size: cover;
+  background-position: center;
+  border: 1px solid color-mix(in srgb, var(--tp-c3) 80%, transparent);
+  box-shadow: 0 0 10px var(--tp-glow);
+}
+
+/* Interactive Click Ring & Sparks styled with pack palette */
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-click-ring,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-click-ring {
+  border-color: var(--tp-c1);
+  box-shadow: 0 0 10px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-click-spark,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-click-spark {
+  background: radial-gradient(circle, #ffffff 0%, var(--tp-c1) 55%, var(--tp-c2) 100%);
+  box-shadow: 0 0 6px var(--tp-c1);
+}
+
+/* Mascot companion using pack artwork & palette */
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-ring,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-ring {
+  border-color: color-mix(in srgb, var(--tp-c1) 76%, transparent);
+  box-shadow: 0 0 12px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-avatar,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-avatar {
+  background-image: var(--tp-mascot-img, var(--tp-slime-mascot-img));
+  border-color: color-mix(in srgb, var(--tp-c1) 85%, #ffffff 15%);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-companion:hover,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion:hover {
+  filter: drop-shadow(0 0 10px var(--tp-glow));
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-companion:hover .tp-mascot-ring,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion:hover .tp-mascot-ring {
+  border-color: var(--tp-c3);
+}
+
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-fx-layer,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion {
+  position: absolute;
+}
+
+/* Reduced motion across all custom theme packs */
+[data-theme-pack][data-theme-pack-reduced-motion='true'] *,
+[data-theme-pack][data-theme-pack-reduced-motion='true'] *::before,
+[data-theme-pack][data-theme-pack-reduced-motion='true'] *::after,
+:host([data-theme-pack][data-theme-pack-reduced-motion='true']) * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

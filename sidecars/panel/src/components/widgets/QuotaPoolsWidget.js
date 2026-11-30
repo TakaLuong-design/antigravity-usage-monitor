@@ -228,6 +228,12 @@ function syncQuotaWindowMeter({
     'tone-warn': usedVal >= 70 && usedVal < 85,
     'tone-danger': usedVal >= 85,
   });
+
+  const resetMs = resetTime ? Date.parse(String(resetTime)) : NaN;
+  const remMs = Number.isFinite(resetMs) ? resetMs - Date.now() : NaN;
+  const isResetSoon = Boolean(hasData && Number.isFinite(remMs) && remMs > 0 && remMs <= 10 * 60 * 1000);
+  patchClasses(trackEl, { 'is-reset-soon': isResetSoon });
+  patchClasses(metaEl, { 'is-reset-soon': isResetSoon });
 }
 
 /**

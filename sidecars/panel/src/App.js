@@ -8,7 +8,7 @@ import { defineComponent } from './core/component.js';
 import { h, patchAttr, patchClasses, patchText } from './core/domPatch.js';
 import { isWindowOverlayMode } from './core/httpClient.js';
 import { createSvgIcon } from './icons/SvgIcon.js';
-import { i18nStore, t } from './i18n/index.js';
+import { getI18nRenderKey, i18nStore, t } from './i18n/index.js';
 import { isContextWindowFeatureActive } from '../shared/settings-normalization.mjs';
 import {
   fetchTelemetry,
@@ -353,7 +353,7 @@ export const App = defineComponent({
     syncToastState(uiStore.getState().toast);
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         syncStepsBadge();
         globalBridgeNotice.refs.refreshLabels();

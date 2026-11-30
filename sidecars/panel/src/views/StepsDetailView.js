@@ -46,7 +46,7 @@ import {
 } from '../core/fileExportClient.js';
 import { createSvgIcon, patchSvgIcon } from '../icons/SvgIcon.js';
 import { ActionMenu } from '../components/ui/ActionMenu.js';
-import { getEffectiveLocale, i18nStore, t } from '../i18n/index.js';
+import { getEffectiveLocale, getI18nRenderKey, i18nStore, t } from '../i18n/index.js';
 import {
   formatAgentLabel,
   getDefaultCtxInspectorAgentId,
@@ -1820,7 +1820,7 @@ export const StepsDetailView = defineComponent({
     );
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         refreshStaticLocaleLabels();
         if (getVisibleMonitorView() === 'steps' && latestSlice) {

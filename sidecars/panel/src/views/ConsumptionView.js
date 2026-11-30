@@ -46,7 +46,7 @@ import {
   copyTextWithFeedback,
   exportBinaryFileWithFeedback,
 } from '../core/fileExportClient.js';
-import { getEffectiveLocale, i18nStore, t } from '../i18n/index.js';
+import { getEffectiveLocale, getI18nRenderKey, i18nStore, t } from '../i18n/index.js';
 import { createSvgIcon } from '../icons/SvgIcon.js';
 import { ActionMenu } from '../components/ui/ActionMenu.js';
 import {
@@ -1754,7 +1754,7 @@ export const ConsumptionView = defineComponent({
     }
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         syncStaticLocaleLabels();
         if (getVisibleMonitorView() === 'consumption' && latestSlice) {

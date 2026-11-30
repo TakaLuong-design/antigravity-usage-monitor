@@ -14,13 +14,22 @@ import {
 import { h, patchAttr, patchClasses, patchText } from '../../core/domPatch.js';
 import { formatFxRateCaption } from '../../core/formatters.js';
 import { isWindowOverlayMode } from '../../core/httpClient.js';
-import { createSvgIcon } from '../../icons/SvgIcon.js';
+import { createSvgIcon, refreshAllSvgIcons } from '../../icons/SvgIcon.js';
 import {
   getEffectiveLocale,
   normalizeI18nLanguage,
   setI18nLanguage,
+  setI18nThemePack,
   t,
 } from '../../i18n/index.js';
+import {
+  DEFAULT_THEME_PACK,
+  DEFAULT_THEME_PACK_TONE,
+  normalizeThemePack,
+  normalizeThemePackReducedMotion,
+  normalizeThemePackTone,
+} from '../../../shared/settings-normalization.mjs';
+import { triggerThemePackPreviewEvent } from '../../themepacks/eventTracker.js';
 import {
   CURRENCY_CATALOG,
   DEFAULT_DISPLAY_CURRENCY,
@@ -109,6 +118,25 @@ function getFontScaleOptions() {
   ];
 }
 
+function getThemePackOptions() {
+  return [
+    { value: 'default', label: t('settings.gen.themePackDefault') },
+    { value: 'tensei-slime', label: t('settings.gen.themePackSlime') },
+    { value: 'arknights-endfield', label: t('settings.gen.themePackEndfield') },
+    { value: 'honkai-star-rail', label: t('settings.gen.themePackHsr') },
+    { value: 'lol', label: t('settings.gen.themePackLol') },
+    { value: 'dota-2', label: t('settings.gen.themePackDota2') },
+    { value: 'tu-tien', label: t('settings.gen.themePackTuTien') },
+  ];
+}
+
+function getThemePackToneOptions() {
+  return [
+    { value: 'light', label: t('settings.gen.themePackToneLight') },
+    { value: 'full', label: t('settings.gen.themePackToneFull') },
+  ];
+}
+
 function getUpdateModeOptions() {
   return [
     { value: 'manual', label: t('settings.gen.updateManual') },
@@ -136,6 +164,9 @@ export const SettingsGeneralTab = defineComponent({
     let draftLanguage = 'auto';
     let draftDisplayCurrency = DEFAULT_DISPLAY_CURRENCY;
     let draftThemeAccent = 'host';
+    let draftThemePack = DEFAULT_THEME_PACK;
+    let draftThemePackTone = DEFAULT_THEME_PACK_TONE;
+    let draftThemePackReducedMotion = false;
     let draftFontScale = 'md';
     let draftModernUi = true;
     let draftPluginUpdateMode = 'manual';
@@ -207,6 +238,18 @@ export const SettingsGeneralTab = defineComponent({
     const modernUiLabelEl = h('span', {
       className: 'form-label',
       text: t('settings.gen.modernUi'),
+    });
+    const themePackLabelEl = h('span', {
+      className: 'form-label',
+      text: t('settings.gen.themePack'),
+    });
+    const themePackToneLabelEl = h('span', {
+      className: 'form-label',
+      text: t('settings.gen.themePackTone'),
+    });
+    const themePackReducedLabelEl = h('span', {
+      className: 'form-label',
+      text: t('settings.gen.themePackReducedMotion'),
     });
 
     const languageSwitch = CustomSelect({
@@ -401,6 +444,141 @@ export const SettingsGeneralTab = defineComponent({
       },
     });
 
+    const themePackSelect = CustomSelect({
+      ariaLabel: t('settings.gen.themePack'),
+      icon: 'flame',
+      modelValue: draftThemePack,
+      options: getThemePackOptions(),
+      onUpdateModelValue: async (val) => {
+        const nextPack = normalizeThemePack(val);
+        draftThemePack = nextPack;
+        themePackSelect.setValue(nextPack);
+        setI18nThemePack(nextPack, draftThemePackTone, draftThemePackReducedMotion);
+        syncThemePackRows();
+        if (!isWindowOverlayMode() && typeof document !== 'undefined' && document.documentElement) {
+          applyAppearanceToRoot(
+            document.documentElement,
+            {
+              ...(latestSettings || {}),
+              themePack: nextPack,
+              themePackTone: draftThemePackTone,
+              themePackReducedMotion: draftThemePackReducedMotion,
+            },
+            { includeFontScale: true }
+          );
+          refreshAllSvgIcons(document);
+        }
+        const saveToken = ++appearanceSaveSeq;
+        showAppearanceFeedback(t('settings.saving'), 0);
+        try {
+          await saveSettingsPatch({ themePack: nextPack });
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saved'), 1500);
+          }
+          props.onLayoutChange?.();
+        } catch {
+          if (latestSettings) renderSettings(latestSettings);
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saveFailed'), 2500);
+          }
+        }
+      },
+    });
+
+    const themePackToneSwitch = SegmentedControl({
+      ariaLabel: t('settings.gen.themePackTone'),
+      modelValue: draftThemePackTone,
+      options: getThemePackToneOptions(),
+      onUpdateModelValue: async (val) => {
+        const nextTone = normalizeThemePackTone(val);
+        draftThemePackTone = nextTone;
+        themePackToneSwitch.setValue(nextTone);
+        setI18nThemePack(draftThemePack, nextTone, draftThemePackReducedMotion);
+        const saveToken = ++appearanceSaveSeq;
+        showAppearanceFeedback(t('settings.saving'), 0);
+        try {
+          await saveSettingsPatch({ themePackTone: nextTone });
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saved'), 1500);
+          }
+        } catch {
+          if (latestSettings) renderSettings(latestSettings);
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saveFailed'), 2500);
+          }
+        }
+      },
+    });
+
+    const themePackReducedSwitch = ToggleSwitch({
+      ariaLabelKey: 'settings.gen.themePackReducedMotion',
+      preset: 'modernUi',
+      modelValue: 'off',
+      onUpdateModelValue: async (val) => {
+        const nextReduced = val === 'on';
+        draftThemePackReducedMotion = nextReduced;
+        themePackReducedSwitch.setValue(nextReduced ? 'on' : 'off');
+        setI18nThemePack(draftThemePack, draftThemePackTone, nextReduced);
+        if (!isWindowOverlayMode() && typeof document !== 'undefined' && document.documentElement) {
+          applyAppearanceToRoot(
+            document.documentElement,
+            {
+              ...(latestSettings || {}),
+              themePack: draftThemePack,
+              themePackTone: draftThemePackTone,
+              themePackReducedMotion: nextReduced,
+            },
+            { includeFontScale: true }
+          );
+        }
+        const saveToken = ++appearanceSaveSeq;
+        showAppearanceFeedback(t('settings.saving'), 0);
+        try {
+          await saveSettingsPatch({ themePackReducedMotion: nextReduced });
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saved'), 1500);
+          }
+        } catch {
+          if (latestSettings) renderSettings(latestSettings);
+          if (saveToken === appearanceSaveSeq) {
+            showAppearanceFeedback(t('settings.saveFailed'), 2500);
+          }
+        }
+      },
+    });
+
+    const themePackPreviewBtnText = h('span', { text: t('settings.gen.themePackPreviewBtn') });
+    const themePackPreviewBtn = h(
+      'button',
+      {
+        type: 'button',
+        className: 'btn-secondary',
+        onClick: () => {
+          triggerThemePackPreviewEvent('resetDone5h');
+        },
+      },
+      [createSvgIcon('bolt', { size: 12 }), themePackPreviewBtnText]
+    );
+
+    const themePackToneRow = h('div', { className: 'form-row', hidden: true }, [
+      themePackToneLabelEl,
+      h('div', { className: 'currency-control-row' }, [
+        themePackToneSwitch.el,
+        themePackPreviewBtn,
+      ]),
+    ]);
+    const themePackReducedRow = h('div', { className: 'form-row', hidden: true }, [
+      themePackReducedLabelEl,
+      themePackReducedSwitch.el,
+    ]);
+
+    function syncThemePackRows() {
+      const isCustomPack = draftThemePack !== 'default';
+      patchAttr(themePackToneRow, 'hidden', !isCustomPack);
+      patchAttr(themePackReducedRow, 'hidden', !isCustomPack);
+    }
+    syncThemePackRows();
+
     const appearancePanel = h('section', { className: 'panel' }, [
       h('div', { className: 'panel-header' }, [
         h('span', { className: 'panel-title' }, [
@@ -416,6 +594,9 @@ export const SettingsGeneralTab = defineComponent({
         currencyHintEl,
       ]),
       h('div', { className: 'form-row' }, [accentLabelEl, themeColorPicker.el]),
+      h('div', { className: 'form-row' }, [themePackLabelEl, themePackSelect.el]),
+      themePackToneRow,
+      themePackReducedRow,
       h('div', { className: 'form-row' }, [fontLabelEl, fontScaleSwitch.el]),
       h('div', { className: 'form-row' }, [modernUiLabelEl, modernUiSwitch.el]),
     ]);
@@ -587,6 +768,11 @@ export const SettingsGeneralTab = defineComponent({
       draftLanguage = normalizeI18nLanguage(settings.language);
       draftDisplayCurrency = normalizeClientDisplayCurrency(settings.displayCurrency);
       draftThemeAccent = normalizeClientThemeAccent(settings.themeAccent);
+      draftThemePack = normalizeThemePack(settings.themePack);
+      draftThemePackTone = normalizeThemePackTone(settings.themePackTone);
+      draftThemePackReducedMotion = normalizeThemePackReducedMotion(
+        settings.themePackReducedMotion
+      );
       draftFontScale = normalizeClientFontScale(settings.fontScale);
       draftModernUi = resolveSettingsModernUi(settings);
       draftPluginUpdateMode = normalizeClientUpdateMode(
@@ -601,6 +787,20 @@ export const SettingsGeneralTab = defineComponent({
       });
       syncCurrencyControls();
       themeColorPicker.refs.setValue(draftThemeAccent);
+      themePackSelect.setProps({
+        ariaLabel: t('settings.gen.themePack'),
+        modelValue: draftThemePack,
+        options: getThemePackOptions(),
+      });
+      themePackToneSwitch.setProps({
+        ariaLabel: t('settings.gen.themePackTone'),
+        modelValue: draftThemePackTone,
+        options: getThemePackToneOptions(),
+      });
+      themePackReducedSwitch.setProps({
+        modelValue: draftThemePackReducedMotion ? 'on' : 'off',
+      });
+      syncThemePackRows();
       fontScaleSwitch.setProps({
         modelValue: draftFontScale,
         options: getFontScaleOptions(),
@@ -674,6 +874,10 @@ export const SettingsGeneralTab = defineComponent({
       patchText(langLabelEl, t('settings.gen.language'));
       patchText(currencyLabelEl, t('settings.gen.currencyLabel'));
       patchText(accentLabelEl, t('settings.gen.themeAccent'));
+      patchText(themePackLabelEl, t('settings.gen.themePack'));
+      patchText(themePackToneLabelEl, t('settings.gen.themePackTone'));
+      patchText(themePackReducedLabelEl, t('settings.gen.themePackReducedMotion'));
+      patchText(themePackPreviewBtnText, t('settings.gen.themePackPreviewBtn'));
       patchText(fontLabelEl, t('settings.gen.fontScale'));
       patchText(modernUiLabelEl, t('settings.gen.modernUi'));
       patchText(updateTitleEl, t('settings.gen.updateTitle'));
@@ -690,6 +894,19 @@ export const SettingsGeneralTab = defineComponent({
       });
       syncCurrencyControls();
       themeColorPicker.refs.refreshLabels();
+      themePackSelect.setProps({
+        ariaLabel: t('settings.gen.themePack'),
+        modelValue: draftThemePack,
+        options: getThemePackOptions(),
+      });
+      themePackToneSwitch.setProps({
+        ariaLabel: t('settings.gen.themePackTone'),
+        modelValue: draftThemePackTone,
+        options: getThemePackToneOptions(),
+      });
+      themePackReducedSwitch.setProps({
+        modelValue: draftThemePackReducedMotion ? 'on' : 'off',
+      });
       fontScaleSwitch.setProps({
         modelValue: draftFontScale,
         options: getFontScaleOptions(),
@@ -715,6 +932,9 @@ export const SettingsGeneralTab = defineComponent({
       languageSwitch.destroy();
       currencySelect.destroy();
       themeColorPicker.destroy();
+      themePackSelect.destroy();
+      themePackToneSwitch.destroy();
+      themePackReducedSwitch.destroy();
       fontScaleSwitch.destroy();
       modernUiSwitch.destroy();
       autoUpdateSelect.destroy();

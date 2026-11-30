@@ -24,6 +24,19 @@ export const THEME_ACCENT_KEYS = Object.freeze([
   'rose',
 ]);
 
+export const THEME_PACK_KEYS = Object.freeze([
+  'default',
+  'tensei-slime',
+  'arknights-endfield',
+  'honkai-star-rail',
+  'lol',
+  'dota-2',
+  'tu-tien',
+]);
+export const THEME_PACK_TONE_KEYS = Object.freeze(['light', 'full']);
+export const DEFAULT_THEME_PACK = 'default';
+export const DEFAULT_THEME_PACK_TONE = 'full';
+
 export const FONT_SCALE_KEYS = Object.freeze(['sm', 'md', 'lg', 'xl']);
 
 export const TOPBAR_SLOT_KEYS = Object.freeze([
@@ -231,6 +244,22 @@ export function normalizeLanguageSetting(lang) {
 export function normalizeThemeAccent(accent) {
   const clean = String(accent ?? '').trim().toLowerCase();
   return THEME_ACCENT_KEYS.includes(clean) ? /** @type {any} */ (clean) : 'host';
+}
+
+export function normalizeThemePack(pack) {
+  const clean = String(pack ?? '').trim().toLowerCase();
+  return THEME_PACK_KEYS.includes(clean) ? /** @type {any} */ (clean) : DEFAULT_THEME_PACK;
+}
+
+export function normalizeThemePackTone(tone) {
+  const clean = String(tone ?? '').trim().toLowerCase();
+  return THEME_PACK_TONE_KEYS.includes(clean)
+    ? /** @type {any} */ (clean)
+    : DEFAULT_THEME_PACK_TONE;
+}
+
+export function normalizeThemePackReducedMotion(raw) {
+  return raw === true || raw === 'true' || raw === 1;
 }
 
 /**

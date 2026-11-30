@@ -1,0 +1,56 @@
+/**
+ * @fileoverview League of Legends (Piltover Hextech Teal & Ornate Gold) palette & atmosphere.
+ */
+
+:root[data-theme-pack='lol'],
+:host([data-theme-pack='lol']),
+[data-theme-pack='lol'] {
+  --tp-c1: #0ac8b9;
+  --tp-c2: #d4af37;
+  --tp-c3: #f5c84c;
+  --tp-glow: rgba(10, 200, 185, 0.42);
+  --tp-title-color: #f0e6d2;
+
+  --surface-bg: #06131c;
+  --surface-panel: rgba(9, 24, 36, 0.92);
+  --surface-subtle: rgba(14, 35, 50, 0.85);
+  --surface-track: rgba(10, 200, 185, 0.15);
+  --surface-hover: rgba(212, 175, 55, 0.14);
+  --surface-active: rgba(10, 200, 185, 0.22);
+
+  --border-hairline: rgba(200, 170, 110, 0.34);
+  --border-strong: rgba(240, 230, 210, 0.55);
+
+  --text-primary: #f0e6d2;
+  --text-secondary: #a09b8c;
+  --text-muted: #6c6a61;
+
+  --user-accent-primary: #0ac8b9;
+  --user-accent-contrast: #06131c;
+  --accent-primary: #0ac8b9;
+  --accent-primary-soft: rgba(10, 200, 185, 0.18);
+  --accent-primary-border: rgba(200, 170, 110, 0.55);
+}
+
+:root[data-theme-pack='lol'][data-color-scheme='light'],
+:host([data-theme-pack='lol'][data-color-scheme='light']),
+[data-theme-pack='lol'][data-color-scheme='light'] {
+  --tp-title-color: #785a28;
+  --surface-bg: #f2f7f7;
+  --surface-panel: rgba(252, 254, 254, 0.94);
+  --surface-subtle: rgba(226, 242, 240, 0.88);
+  --border-hairline: rgba(120, 90, 40, 0.3);
+  --text-primary: #0a1e29;
+  --text-secondary: #3b5563;
+  --user-accent-primary: #0397ab;
+  --accent-primary: #0397ab;
+}
+
+:root[data-theme-pack='lol'] body,
+:host([data-theme-pack='lol']) .wm-popover,
+[data-theme-pack='lol'] .app-shell {
+  background-color: var(--surface-bg);
+  background-image:
+    radial-gradient(circle at 14% 10%, rgba(10, 200, 185, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 86% 88%, rgba(212, 175, 55, 0.15) 0%, transparent 46%);
+}

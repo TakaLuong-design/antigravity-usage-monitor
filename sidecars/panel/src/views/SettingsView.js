@@ -6,7 +6,7 @@
 
 import { defineComponent } from '../core/component.js';
 import { h, patchAttr, patchClasses } from '../core/domPatch.js';
-import { i18nStore, t } from '../i18n/index.js';
+import { getI18nRenderKey, i18nStore, t } from '../i18n/index.js';
 import { isRiskyFeaturesGateOpen } from '../../shared/settings-normalization.mjs';
 import { telemetryStore } from '../store/telemetryStore.js';
 import { getVisibleMonitorView, uiStore } from '../store/uiStore.js';
@@ -239,7 +239,7 @@ export const SettingsView = defineComponent({
     );
 
     const unsubI18n = i18nStore.subscribe(
-      (st) => st.locale,
+      (st) => getI18nRenderKey(st),
       () => {
         syncAccountTabVisibility(telemetryStore.getState().telemetry?.settings, {
           forceNavRefresh: true,

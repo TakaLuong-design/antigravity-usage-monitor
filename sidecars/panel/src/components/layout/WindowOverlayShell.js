@@ -33,8 +33,9 @@ import {
   patchText,
 } from '../../core/domPatch.js';
 import { deliverCdpBridgeResponses, getWindowBridgeConfig } from '../../core/httpClient.js';
-import { i18nStore, setI18nLanguage, t } from '../../i18n/index.js';
-import { createSvgIcon, patchSvgIcon } from '../../icons/SvgIcon.js';
+import { getI18nRenderKey, i18nStore, setI18nLanguage, setI18nThemePack, t } from '../../i18n/index.js';
+import { createSvgIcon, patchSvgIcon, refreshAllSvgIcons } from '../../icons/SvgIcon.js';
+import { mountThemePackInteractiveFx } from '../../themepacks/interactiveFx.js';
 import {
   buildCapsuleSlotContext,
   createCapsuleSlotNode,
@@ -688,6 +689,7 @@ export function mountWindowOverlay() {
   portalShadow.appendChild(multiPanelEl);
   portalShadow.appendChild(hoverTipEl);
   portalShadow.appendChild(popoverEl);
+  const overlayInteractiveFx = mountThemePackInteractiveFx(popoverEl, { isShadowHost: true });
   syncPortalAppearance(initialSettings);
   (document.body || document.documentElement).appendChild(portalHost);
 
@@ -1661,7 +1663,15 @@ export function mountWindowOverlay() {
     const telemetry = telSt.telemetry;
 
     setI18nLanguage(telemetry?.settings?.language);
+    setI18nThemePack(
+      telemetry?.settings?.themePack,
+      telemetry?.settings?.themePackTone,
+      telemetry?.settings?.themePackReducedMotion
+    );
     syncPortalAppearance(telemetry?.settings);
+    refreshAllSvgIcons(capsuleHost);
+    refreshAllSvgIcons(portalHost);
+    overlayInteractiveFx.sync();
     syncCapsuleOsAttr();
 
     const showMulti = telemetry?.settings?.showTopbarMultiSession !== false;
@@ -1850,7 +1860,7 @@ export function mountWindowOverlay() {
   );
 
   const unsubI18n = i18nStore.subscribe(
-    (st) => st.locale,
+      (st) => getI18nRenderKey(st),
     () => {
       patchAttr(multiBtn, 'aria-label', t('capsule.ariaMulti'));
       patchAttr(capsuleBtn, 'aria-label', t('capsule.ariaMonitor'));

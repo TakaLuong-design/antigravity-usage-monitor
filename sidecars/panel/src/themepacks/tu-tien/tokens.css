@@ -1,0 +1,57 @@
+/**
+ * @fileoverview Tu Tiên (Spiritual Jade, Celestial Gold & Tribulation Violet) palette & atmosphere.
+ */
+
+:root[data-theme-pack='tu-tien'],
+:host([data-theme-pack='tu-tien']),
+[data-theme-pack='tu-tien'] {
+  --tp-c1: #34d399;
+  --tp-c2: #fbbf24;
+  --tp-c3: #a855f7;
+  --tp-glow: rgba(52, 211, 153, 0.42);
+  --tp-title-color: #a7f3d0;
+
+  --surface-bg: #081412;
+  --surface-panel: rgba(12, 29, 26, 0.9);
+  --surface-subtle: rgba(18, 42, 37, 0.84);
+  --surface-track: rgba(52, 211, 153, 0.15);
+  --surface-hover: rgba(251, 191, 36, 0.13);
+  --surface-active: rgba(52, 211, 153, 0.22);
+
+  --border-hairline: rgba(52, 211, 153, 0.3);
+  --border-strong: rgba(251, 191, 36, 0.54);
+
+  --text-primary: #ecfdf5;
+  --text-secondary: #99d5c0;
+  --text-muted: #5c9684;
+
+  --user-accent-primary: #10b981;
+  --user-accent-contrast: #061411;
+  --accent-primary: #34d399;
+  --accent-primary-soft: rgba(52, 211, 153, 0.18);
+  --accent-primary-border: rgba(52, 211, 153, 0.5);
+}
+
+:root[data-theme-pack='tu-tien'][data-color-scheme='light'],
+:host([data-theme-pack='tu-tien'][data-color-scheme='light']),
+[data-theme-pack='tu-tien'][data-color-scheme='light'] {
+  --tp-title-color: #065f46;
+  --surface-bg: #eefaf6;
+  --surface-panel: rgba(250, 255, 253, 0.94);
+  --surface-subtle: rgba(220, 245, 236, 0.88);
+  --border-hairline: rgba(6, 95, 70, 0.26);
+  --text-primary: #062820;
+  --text-secondary: #266050;
+  --user-accent-primary: #059669;
+  --accent-primary: #059669;
+}
+
+:root[data-theme-pack='tu-tien'] body,
+:host([data-theme-pack='tu-tien']) .wm-popover,
+[data-theme-pack='tu-tien'] .app-shell {
+  background-color: var(--surface-bg);
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(52, 211, 153, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 86% 14%, rgba(168, 85, 247, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 84% 88%, rgba(251, 191, 36, 0.13) 0%, transparent 44%);
+}

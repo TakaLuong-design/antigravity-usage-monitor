@@ -6,8 +6,15 @@
 import { createReactiveStore } from '../core/reactive.js';
 import {
   normalizeLanguageSetting,
+  normalizeThemePack,
+  normalizeThemePackReducedMotion,
+  normalizeThemePackTone,
   resolveLocaleFromLanguageTag,
 } from '../../shared/settings-normalization.mjs';
+import {
+  resolveThemePackString,
+  setActiveThemePackState,
+} from '../themepacks/registry.js';
 import { I18N_MESSAGES_ZH_CN } from './zh-CN.js';
 import { I18N_MESSAGES_ZH_TW } from './zh-TW.js';
 import { I18N_MESSAGES_EN_US } from './en-US.js';
@@ -46,7 +53,25 @@ export function detectHostSystemLocale() {
 export const i18nStore = createReactiveStore({
   language: 'auto',
   locale: detectHostSystemLocale(),
+  themePack: 'default',
+  themePackTone: 'full',
 });
+
+export function getI18nRenderKey(st = i18nStore.getState()) {
+  return `${st.locale || 'en-US'}|${st.themePack || 'default'}|${st.themePackTone || 'full'}`;
+}
+
+export function setI18nThemePack(rawPack, rawTone, rawReducedMotion = false) {
+  const themePack = normalizeThemePack(rawPack);
+  const themePackTone = normalizeThemePackTone(rawTone);
+  const reducedMotion = normalizeThemePackReducedMotion(rawReducedMotion);
+  setActiveThemePackState(themePack, themePackTone, reducedMotion);
+  const cur = i18nStore.getState();
+  if (cur.themePack !== themePack || cur.themePackTone !== themePackTone) {
+    i18nStore.setState({ themePack, themePackTone });
+  }
+  return { themePack, themePackTone, reducedMotion };
+}
 
 export function setI18nLanguage(rawLang) {
   const language = normalizeI18nLanguage(rawLang);
@@ -104,7 +129,9 @@ export function tForLocale(rawLocale, key, vars = undefined) {
       ? resolveLocaleFromLanguageTag(rawLocale, getEffectiveLocale())
       : getEffectiveLocale();
   const dict = I18N_DICTIONARIES[locale] || I18N_MESSAGES_EN_US;
-  const template = dict[key] ?? I18N_MESSAGES_EN_US[key] ?? I18N_MESSAGES_ZH_CN[key] ?? key;
+  const packOverride = resolveThemePackString(key);
+  const template =
+    packOverride ?? dict[key] ?? I18N_MESSAGES_EN_US[key] ?? I18N_MESSAGES_ZH_CN[key] ?? key;
   if (!vars || typeof template !== 'string') return template;
   return template.replace(/\{(\w+)\}/g, (_, k) =>
     vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : ''
