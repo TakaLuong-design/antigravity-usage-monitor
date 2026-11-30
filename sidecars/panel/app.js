@@ -45126,6 +45126,7 @@ function mountThemePackInteractiveFx(targetHost, { isShadowHost = false } = {}) 
 
     const burst = doc.createElement('span');
     burst.className = 'tp-click-burst';
+    burst.dataset.fxPack = packId;
     burst.style.left = `${Math.round(x)}px`;
     burst.style.top = `${Math.round(y)}px`;
 
@@ -45133,21 +45134,39 @@ function mountThemePackInteractiveFx(targetHost, { isShadowHost = false } = {}) 
     ring.className = 'tp-click-ring';
     burst.appendChild(ring);
 
-    const sparkCount = 6;
+    const sparkCount =
+      packId === 'honkai-star-rail' ? 8 : packId === 'arknights-endfield' ? 4 : 6;
     for (let i = 0; i < sparkCount; i += 1) {
       const spark = doc.createElement('span');
       spark.className = 'tp-click-spark';
-      const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() * 0.45 - 0.22);
-      const dist = 16 + Math.round(Math.random() * 14);
+      let angle;
+      let dist;
+      if (packId === 'arknights-endfield') {
+
+        angle = Math.PI / 4 + (Math.PI / 2) * i;
+        dist = 24;
+      } else if (packId === 'dota-2') {
+
+        angle = -Math.PI / 2 + ((i - (sparkCount - 1) / 2) * 0.55) + (Math.random() * 0.2 - 0.1);
+        dist = 20 + Math.round(Math.random() * 18);
+      } else if (packId === 'honkai-star-rail') {
+
+        angle = (Math.PI * 2 * i) / sparkCount;
+        dist = i % 2 === 0 ? 28 : 16;
+      } else {
+        angle = (Math.PI * 2 * i) / sparkCount + (Math.random() * 0.4 - 0.2);
+        dist = 16 + Math.round(Math.random() * 14);
+      }
       spark.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
       spark.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist)}px`);
+      spark.style.setProperty('--rot', `${Math.round((angle * 180) / Math.PI)}deg`);
       burst.appendChild(spark);
     }
 
     fxLayer.appendChild(burst);
     setTimeout(() => {
       burst.remove();
-    }, 580);
+    }, 620);
   }
 
   const onPointerDown = (e) => {

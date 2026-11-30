@@ -10426,6 +10426,200 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
   }
 }
 
+/* --- src/themepacks/shared-theme-fx.css --- */
+:root[data-theme-pack]:not([data-theme-pack='default']) .app-shell::before,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .wm-popover::before,
+[data-theme-pack]:not([data-theme-pack='default']) .wm-popover::before {
+  content: '';
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--tp-c1) 0%, var(--tp-c2) 55%, var(--tp-c3) 100%);
+  box-shadow: 0 0 10px var(--tp-glow);
+  flex-shrink: 0;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .panel,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .panel,
+[data-theme-pack]:not([data-theme-pack='default']) .panel {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    var(--surface-panel) 0%,
+    color-mix(in srgb, var(--surface-panel) 88%, var(--tp-c1) 12%) 100%
+  );
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--tp-c1) 24%, transparent),
+    0 4px 16px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .panel::before,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .panel::before,
+[data-theme-pack]:not([data-theme-pack='default']) .panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--tp-c1) 2px, transparent 2px) 0 0,
+    linear-gradient(to bottom, var(--tp-c1) 2px, transparent 2px) 0 0,
+    linear-gradient(to left, var(--tp-c2) 2px, transparent 2px) 100% 0,
+    linear-gradient(to bottom, var(--tp-c2) 2px, transparent 2px) 100% 0,
+    linear-gradient(to right, var(--tp-c2) 2px, transparent 2px) 0 100%,
+    linear-gradient(to top, var(--tp-c2) 2px, transparent 2px) 0 100%,
+    linear-gradient(to left, var(--tp-c3) 2px, transparent 2px) 100% 100%,
+    linear-gradient(to top, var(--tp-c3) 2px, transparent 2px) 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 9px 9px;
+  opacity: 0.72;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .panel-title,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .panel-title,
+[data-theme-pack]:not([data-theme-pack='default']) .panel-title {
+  color: var(--tp-title-color, var(--tp-c1));
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .panel-title .svg-icon,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .panel-title .svg-icon,
+[data-theme-pack]:not([data-theme-pack='default']) .panel-title .svg-icon {
+  color: var(--tp-c1);
+  filter: drop-shadow(0 0 5px var(--tp-glow));
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .top-pill-nav,
+[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav .nav-item.is-active,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .top-pill-nav .nav-item.is-active,
+[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav .nav-item.is-active {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tp-c1) 28%, transparent),
+    color-mix(in srgb, var(--tp-c2) 24%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--tp-c1) 55%, transparent);
+  color: var(--text-primary);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tp-c1) 24%, transparent);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .matrix-cell,
+[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell {
+  background: var(--surface-subtle);
+  border-color: var(--border-hairline);
+  transition: transform 140ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell:hover,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .matrix-cell:hover,
+[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell:hover {
+  border-color: color-mix(in srgb, var(--tp-c1) 60%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tp-c1) 22%, transparent);
+}
+
+:host([data-theme-pack]:not([data-theme-pack='default'])) .wm-capsule,
+[data-theme-pack]:not([data-theme-pack='default']) .wm-capsule {
+  background: linear-gradient(135deg, var(--surface-bg), var(--surface-panel));
+  border-color: color-mix(in srgb, var(--tp-c1) 58%, transparent);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--tp-c1) 25%, transparent);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .progress-fill,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .progress-fill,
+[data-theme-pack]:not([data-theme-pack='default']) .progress-fill {
+  background: linear-gradient(90deg, var(--tp-c1) 0%, var(--tp-c2) 65%, var(--tp-c3) 100%);
+  box-shadow: 0 0 10px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .progress-fill.tone-danger,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .progress-fill.tone-danger,
+[data-theme-pack]:not([data-theme-pack='default']) .progress-fill.tone-danger {
+  background: linear-gradient(90deg, #e11d48 0%, #f43f5e 65%, var(--tp-c2) 100%);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .app-toast,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .app-toast,
+[data-theme-pack]:not([data-theme-pack='default']) .app-toast {
+  background: linear-gradient(135deg, var(--surface-bg), var(--surface-panel));
+  border: 1px solid color-mix(in srgb, var(--tp-c1) 60%, transparent);
+  border-left: 3px solid var(--tp-c3);
+  color: var(--text-primary);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 16px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .app-toast::before,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .app-toast::before,
+[data-theme-pack]:not([data-theme-pack='default']) .app-toast::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-image: var(--tp-emblem-img);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid color-mix(in srgb, var(--tp-c3) 80%, transparent);
+  box-shadow: 0 0 10px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-click-ring,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-click-ring {
+  border-color: var(--tp-c1);
+  box-shadow: 0 0 10px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-click-spark,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-click-spark {
+  background: radial-gradient(circle, #ffffff 0%, var(--tp-c1) 55%, var(--tp-c2) 100%);
+  box-shadow: 0 0 6px var(--tp-c1);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-ring,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-ring {
+  border-color: color-mix(in srgb, var(--tp-c1) 76%, transparent);
+  box-shadow: 0 0 12px var(--tp-glow);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-avatar,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-avatar {
+  background-image: var(--tp-mascot-img);
+  border-color: color-mix(in srgb, var(--tp-c1) 85%, #ffffff 15%);
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-companion:hover,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion:hover {
+  filter: drop-shadow(0 0 10px var(--tp-glow));
+}
+
+:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-companion:hover .tp-mascot-ring,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion:hover .tp-mascot-ring {
+  border-color: var(--tp-c3);
+}
+
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-fx-layer,
+:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion {
+  position: absolute;
+}
+
+[data-theme-pack][data-theme-pack-reduced-motion='true'] *,
+[data-theme-pack][data-theme-pack-reduced-motion='true'] *::before,
+[data-theme-pack][data-theme-pack-reduced-motion='true'] *::after,
+:host([data-theme-pack][data-theme-pack-reduced-motion='true']) * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
 /* --- src/themepacks/tensei-slime/assets.css --- */
 :root[data-theme-pack='tensei-slime'],
 :host([data-theme-pack='tensei-slime']),
@@ -11003,6 +11197,110 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
     radial-gradient(circle at 10% 90%, rgba(34, 211, 238, 0.12) 0%, transparent 45%);
 }
 
+@keyframes tpEndfieldHexLock {
+  0% {
+    width: 44px;
+    height: 44px;
+    opacity: 0.95;
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.1);
+  }
+  45% {
+    width: 24px;
+    height: 24px;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+  }
+  100% {
+    width: 52px;
+    height: 52px;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-15deg) scale(1.15);
+  }
+}
+
+@keyframes tpEndfieldDroneIdle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes tpEndfieldDroneScan {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.1) rotate(-12deg);
+    filter: drop-shadow(0 0 14px #facc15);
+  }
+  55% {
+    transform: scale(0.95) rotate(12deg);
+    filter: drop-shadow(0 0 14px #22d3ee);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes tpEndfieldStripeFlow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 28px 0;
+  }
+}
+
+:root[data-theme-pack='arknights-endfield'] .tp-click-ring,
+:host([data-theme-pack='arknights-endfield']) .tp-click-ring {
+  border-radius: 3px;
+  border: 2px solid #facc15;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.7), inset 0 0 6px rgba(34, 211, 238, 0.5);
+  animation: tpEndfieldHexLock 480ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+:root[data-theme-pack='arknights-endfield'] .tp-click-spark,
+:host([data-theme-pack='arknights-endfield']) .tp-click-spark {
+  width: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #facc15, #22d3ee);
+  box-shadow: 0 0 6px #facc15;
+}
+
+:root[data-theme-pack='arknights-endfield'] .tp-mascot-companion,
+:host([data-theme-pack='arknights-endfield']) .tp-mascot-companion {
+  animation: tpEndfieldDroneIdle 2.6s ease-in-out infinite;
+}
+
+:root[data-theme-pack='arknights-endfield'] .tp-mascot-ring,
+:host([data-theme-pack='arknights-endfield']) .tp-mascot-ring {
+  border-radius: 8px;
+  border: 1.5px solid rgba(250, 204, 21, 0.8);
+  animation-duration: 9s;
+}
+
+:root[data-theme-pack='arknights-endfield'] .tp-mascot-companion.is-jumping,
+:host([data-theme-pack='arknights-endfield']) .tp-mascot-companion.is-jumping {
+  animation: tpEndfieldDroneScan 560ms ease-out 1;
+}
+
+:root[data-theme-pack='arknights-endfield'] .progress-track.is-reset-soon .progress-fill,
+:host([data-theme-pack='arknights-endfield']) .progress-track.is-reset-soon .progress-fill {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #facc15 0px,
+    #facc15 7px,
+    #f97316 7px,
+    #f97316 14px
+  );
+  background-size: 28px 28px;
+  animation: tpEndfieldStripeFlow 0.8s linear infinite;
+}
+
 /* --- src/themepacks/honkai-star-rail/assets.css --- */
 :root[data-theme-pack='honkai-star-rail'],
 :host([data-theme-pack='honkai-star-rail']),
@@ -11068,6 +11366,83 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
     radial-gradient(circle at 14% 86%, rgba(192, 132, 252, 0.16) 0%, transparent 46%);
 }
 
+@keyframes tpHsrWarpStar {
+  0% {
+    width: 8px;
+    height: 8px;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.7);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.25);
+  }
+  100% {
+    width: 48px;
+    height: 48px;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(90deg) scale(1.4);
+  }
+}
+
+@keyframes tpHsrTrainSway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+
+@keyframes tpHsrWarpJump {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  30% {
+    transform: scale(0.78) translateY(2px);
+    filter: brightness(1.6) drop-shadow(0 0 18px #fbbf24);
+  }
+  65% {
+    transform: scale(1.16) translateY(-10px);
+    filter: brightness(1.3) drop-shadow(0 0 16px #c084fc);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+:root[data-theme-pack='honkai-star-rail'] .tp-click-ring,
+:host([data-theme-pack='honkai-star-rail']) .tp-click-ring {
+  border: none;
+  border-radius: 0;
+  background: radial-gradient(circle, rgba(253, 230, 138, 0.95) 0%, rgba(192, 132, 252, 0.55) 55%, transparent 75%);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  animation: tpHsrWarpStar 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+:root[data-theme-pack='honkai-star-rail'] .tp-click-spark,
+:host([data-theme-pack='honkai-star-rail']) .tp-click-spark {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
+  background: #fde68a;
+  box-shadow: 0 0 8px #fbbf24;
+}
+
+:root[data-theme-pack='honkai-star-rail'] .tp-mascot-companion,
+:host([data-theme-pack='honkai-star-rail']) .tp-mascot-companion {
+  animation: tpHsrTrainSway 2.8s ease-in-out infinite;
+}
+
+:root[data-theme-pack='honkai-star-rail'] .tp-mascot-companion.is-jumping,
+:host([data-theme-pack='honkai-star-rail']) .tp-mascot-companion.is-jumping {
+  animation: tpHsrWarpJump 620ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
 /* --- src/themepacks/lol/assets.css --- */
 :root[data-theme-pack='lol'],
 :host([data-theme-pack='lol']),
@@ -11130,6 +11505,64 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
     radial-gradient(circle at 86% 88%, rgba(212, 175, 55, 0.15) 0%, transparent 46%);
 }
 
+@keyframes tpLolHextechDiamond {
+  0% {
+    width: 10px;
+    height: 10px;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  100% {
+    width: 42px;
+    height: 42px;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(135deg);
+  }
+}
+
+@keyframes tpLolPoroSpin {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  45% {
+    transform: translateY(-13px) rotate(180deg) scale(1.12);
+    filter: drop-shadow(0 0 14px #0ac8b9);
+  }
+  100% {
+    transform: translateY(0) rotate(360deg) scale(1);
+  }
+}
+
+:root[data-theme-pack='lol'] .tp-click-ring,
+:host([data-theme-pack='lol']) .tp-click-ring {
+  border-radius: 2px;
+  border: 2px solid #d4af37;
+  box-shadow: 0 0 12px rgba(10, 200, 185, 0.75);
+  animation: tpLolHextechDiamond 480ms cubic-bezier(0.18, 0.9, 0.3, 1) forwards;
+}
+
+:root[data-theme-pack='lol'] .tp-click-spark,
+:host([data-theme-pack='lol']) .tp-click-spark {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  background: linear-gradient(135deg, #0ac8b9, #f5c84c);
+  box-shadow: 0 0 7px #0ac8b9;
+}
+
+:root[data-theme-pack='lol'] .tp-mascot-ring,
+:host([data-theme-pack='lol']) .tp-mascot-ring {
+  border-radius: 4px;
+  border: 1.5px solid rgba(212, 175, 55, 0.82);
+  transform: rotate(45deg);
+}
+
+:root[data-theme-pack='lol'] .tp-mascot-companion.is-jumping,
+:host([data-theme-pack='lol']) .tp-mascot-companion.is-jumping {
+  animation: tpLolPoroSpin 600ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
 /* --- src/themepacks/dota-2/assets.css --- */
 :root[data-theme-pack='dota-2'],
 :host([data-theme-pack='dota-2']),
@@ -11190,6 +11623,85 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
   background-image:
     radial-gradient(circle at 84% 12%, rgba(239, 68, 68, 0.18) 0%, transparent 42%),
     radial-gradient(circle at 12% 88%, rgba(245, 158, 11, 0.14) 0%, transparent 46%);
+}
+
+@keyframes tpDotaShockwave {
+  0% {
+    width: 8px;
+    height: 8px;
+    opacity: 1;
+    border-width: 3px;
+  }
+  100% {
+    width: 50px;
+    height: 50px;
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+@keyframes tpDotaWarDrum {
+  0%,
+  80%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.06);
+  }
+  26% {
+    transform: scale(0.98);
+  }
+  38% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes tpDotaSlam {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  28% {
+    transform: translateY(-10px) scale(1.12);
+    filter: drop-shadow(0 0 14px #f59e0b);
+  }
+  58% {
+    transform: translateY(3px) scale(1.18, 0.85);
+    filter: drop-shadow(0 0 18px #ef4444);
+  }
+  78% {
+    transform: translateY(-2px) scale(0.97, 1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+:root[data-theme-pack='dota-2'] .tp-click-ring,
+:host([data-theme-pack='dota-2']) .tp-click-ring {
+  border-radius: 50%;
+  border: 3px solid #ef4444;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.85), inset 0 0 8px rgba(239, 68, 68, 0.6);
+  animation: tpDotaShockwave 440ms cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+}
+
+:root[data-theme-pack='dota-2'] .tp-click-spark,
+:host([data-theme-pack='dota-2']) .tp-click-spark {
+  width: 4px;
+  height: 7px;
+  border-radius: 50% 50% 40% 40%;
+  background: linear-gradient(180deg, #fde047 0%, #f97316 55%, #ef4444 100%);
+  box-shadow: 0 0 8px #f97316;
+}
+
+:root[data-theme-pack='dota-2'] .tp-mascot-companion,
+:host([data-theme-pack='dota-2']) .tp-mascot-companion {
+  animation: tpDotaWarDrum 2.4s ease-in-out infinite;
+}
+
+:root[data-theme-pack='dota-2'] .tp-mascot-companion.is-jumping,
+:host([data-theme-pack='dota-2']) .tp-mascot-companion.is-jumping {
+  animation: tpDotaSlam 560ms ease-out 1;
 }
 
 /* --- src/themepacks/tu-tien/assets.css --- */
@@ -11255,196 +11767,93 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
     radial-gradient(circle at 84% 88%, rgba(251, 191, 36, 0.13) 0%, transparent 44%);
 }
 
-/* --- src/themepacks/shared-theme-fx.css --- */
-:root[data-theme-pack]:not([data-theme-pack='default']) .app-shell::before,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .wm-popover::before,
-[data-theme-pack]:not([data-theme-pack='default']) .wm-popover::before {
-  content: '';
-  display: block;
-  height: 2px;
-  width: 100%;
-  background: linear-gradient(90deg, var(--tp-c1) 0%, var(--tp-c2) 55%, var(--tp-c3) 100%);
-  box-shadow: 0 0 10px var(--tp-glow);
-  flex-shrink: 0;
+@keyframes tpTuTienBaguaBurst {
+  0% {
+    width: 12px;
+    height: 12px;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    width: 52px;
+    height: 52px;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(180deg);
+  }
 }
 
-:root[data-theme-pack]:not([data-theme-pack='default']) .panel,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .panel,
-[data-theme-pack]:not([data-theme-pack='default']) .panel {
-  position: relative;
-  background: linear-gradient(
-    155deg,
-    var(--surface-panel) 0%,
-    color-mix(in srgb, var(--surface-panel) 88%, var(--tp-c1) 12%) 100%
-  );
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--tp-c1) 24%, transparent),
-    0 4px 16px rgba(0, 0, 0, 0.24);
-  overflow: hidden;
+@keyframes tpTuTienLevitate {
+  0%,
+  100% {
+    transform: translateY(0);
+    filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.35));
+  }
+  50% {
+    transform: translateY(-6px);
+    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.5));
+  }
 }
 
-:root[data-theme-pack]:not([data-theme-pack='default']) .panel::before,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .panel::before,
-[data-theme-pack]:not([data-theme-pack='default']) .panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, var(--tp-c1) 2px, transparent 2px) 0 0,
-    linear-gradient(to bottom, var(--tp-c1) 2px, transparent 2px) 0 0,
-    linear-gradient(to left, var(--tp-c2) 2px, transparent 2px) 100% 0,
-    linear-gradient(to bottom, var(--tp-c2) 2px, transparent 2px) 100% 0,
-    linear-gradient(to right, var(--tp-c2) 2px, transparent 2px) 0 100%,
-    linear-gradient(to top, var(--tp-c2) 2px, transparent 2px) 0 100%,
-    linear-gradient(to left, var(--tp-c3) 2px, transparent 2px) 100% 100%,
-    linear-gradient(to top, var(--tp-c3) 2px, transparent 2px) 100% 100%;
-  background-repeat: no-repeat;
-  background-size: 9px 9px;
-  opacity: 0.72;
+@keyframes tpTuTienAscend {
+  0% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+  35% {
+    transform: translateY(-14px) scale(1.1);
+    filter: brightness(1.5) drop-shadow(0 0 18px #a855f7);
+  }
+  70% {
+    transform: translateY(-6px) scale(1.05);
+    filter: brightness(1.3) drop-shadow(0 0 16px #34d399);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
 }
 
-:root[data-theme-pack]:not([data-theme-pack='default']) .panel-title,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .panel-title,
-[data-theme-pack]:not([data-theme-pack='default']) .panel-title {
-  color: var(--tp-title-color, var(--tp-c1));
-  letter-spacing: 0.02em;
+@keyframes tpTuTienThunderBar {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 0 10px rgba(52, 211, 153, 0.35);
+  }
+  40% {
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.9), 0 0 20px rgba(168, 85, 247, 0.7);
+  }
+  55% {
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.85), 0 0 16px rgba(251, 191, 36, 0.55);
+  }
 }
 
-:root[data-theme-pack]:not([data-theme-pack='default']) .panel-title .svg-icon,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .panel-title .svg-icon,
-[data-theme-pack]:not([data-theme-pack='default']) .panel-title .svg-icon {
-  color: var(--tp-c1);
-  filter: drop-shadow(0 0 5px var(--tp-glow));
+:root[data-theme-pack='tu-tien'] .tp-click-ring,
+:host([data-theme-pack='tu-tien']) .tp-click-ring {
+  border: 2px solid #34d399;
+  border-radius: 30%;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.8), inset 0 0 8px rgba(251, 191, 36, 0.5);
+  animation: tpTuTienBaguaBurst 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-:root[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .top-pill-nav,
-[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-hairline);
+:root[data-theme-pack='tu-tien'] .tp-click-spark,
+:host([data-theme-pack='tu-tien']) .tp-click-spark {
+  width: 3px;
+  height: 10px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fde68a 0%, #34d399 50%, #a855f7 100%);
+  box-shadow: 0 0 8px #a855f7;
 }
 
-:root[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav .nav-item.is-active,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .top-pill-nav .nav-item.is-active,
-[data-theme-pack]:not([data-theme-pack='default']) .top-pill-nav .nav-item.is-active {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--tp-c1) 28%, transparent),
-    color-mix(in srgb, var(--tp-c2) 24%, transparent)
-  );
-  border-color: color-mix(in srgb, var(--tp-c1) 55%, transparent);
-  color: var(--text-primary);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--tp-c1) 24%, transparent);
+:root[data-theme-pack='tu-tien'] .tp-mascot-companion,
+:host([data-theme-pack='tu-tien']) .tp-mascot-companion {
+  animation: tpTuTienLevitate 3.4s ease-in-out infinite;
 }
 
-:root[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .matrix-cell,
-[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell {
-  background: var(--surface-subtle);
-  border-color: var(--border-hairline);
-  transition: transform 140ms ease, border-color 180ms ease, box-shadow 180ms ease;
+:root[data-theme-pack='tu-tien'] .tp-mascot-companion.is-jumping,
+:host([data-theme-pack='tu-tien']) .tp-mascot-companion.is-jumping {
+  animation: tpTuTienAscend 640ms ease-out 1;
 }
 
-:root[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell:hover,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .matrix-cell:hover,
-[data-theme-pack]:not([data-theme-pack='default']) .matrix-cell:hover {
-  border-color: color-mix(in srgb, var(--tp-c1) 60%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--tp-c1) 22%, transparent);
-}
-
-:host([data-theme-pack]:not([data-theme-pack='default'])) .wm-capsule,
-[data-theme-pack]:not([data-theme-pack='default']) .wm-capsule {
-  background: linear-gradient(135deg, var(--surface-bg), var(--surface-panel));
-  border-color: color-mix(in srgb, var(--tp-c1) 58%, transparent);
-  box-shadow: 0 2px 12px color-mix(in srgb, var(--tp-c1) 25%, transparent);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .progress-fill,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .progress-fill,
-[data-theme-pack]:not([data-theme-pack='default']) .progress-fill {
-  background: linear-gradient(90deg, var(--tp-c1) 0%, var(--tp-c2) 65%, var(--tp-c3) 100%);
-  box-shadow: 0 0 10px var(--tp-glow);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .progress-fill.tone-danger,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .progress-fill.tone-danger,
-[data-theme-pack]:not([data-theme-pack='default']) .progress-fill.tone-danger {
-  background: linear-gradient(90deg, #e11d48 0%, #f43f5e 65%, var(--tp-c2) 100%);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .app-toast,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .app-toast,
-[data-theme-pack]:not([data-theme-pack='default']) .app-toast {
-  background: linear-gradient(135deg, var(--surface-bg), var(--surface-panel));
-  border: 1px solid color-mix(in srgb, var(--tp-c1) 60%, transparent);
-  border-left: 3px solid var(--tp-c3);
-  color: var(--text-primary);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 16px var(--tp-glow);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .app-toast::before,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .app-toast::before,
-[data-theme-pack]:not([data-theme-pack='default']) .app-toast::before {
-  content: '';
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background-image: var(--tp-emblem-img);
-  background-size: cover;
-  background-position: center;
-  border: 1px solid color-mix(in srgb, var(--tp-c3) 80%, transparent);
-  box-shadow: 0 0 10px var(--tp-glow);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .tp-click-ring,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-click-ring {
-  border-color: var(--tp-c1);
-  box-shadow: 0 0 10px var(--tp-glow);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .tp-click-spark,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-click-spark {
-  background: radial-gradient(circle, #ffffff 0%, var(--tp-c1) 55%, var(--tp-c2) 100%);
-  box-shadow: 0 0 6px var(--tp-c1);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-ring,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-ring {
-  border-color: color-mix(in srgb, var(--tp-c1) 76%, transparent);
-  box-shadow: 0 0 12px var(--tp-glow);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-avatar,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-avatar {
-  background-image: var(--tp-mascot-img);
-  border-color: color-mix(in srgb, var(--tp-c1) 85%, #ffffff 15%);
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-companion:hover,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion:hover {
-  filter: drop-shadow(0 0 10px var(--tp-glow));
-}
-
-:root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-companion:hover .tp-mascot-ring,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion:hover .tp-mascot-ring {
-  border-color: var(--tp-c3);
-}
-
-:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-fx-layer,
-:host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-companion {
-  position: absolute;
-}
-
-[data-theme-pack][data-theme-pack-reduced-motion='true'] *,
-[data-theme-pack][data-theme-pack-reduced-motion='true'] *::before,
-[data-theme-pack][data-theme-pack-reduced-motion='true'] *::after,
-:host([data-theme-pack][data-theme-pack-reduced-motion='true']) * {
-  animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
+:root[data-theme-pack='tu-tien'] .progress-track.is-reset-soon,
+:host([data-theme-pack='tu-tien']) .progress-track.is-reset-soon {
+  animation: tpTuTienThunderBar 1.4s ease-in-out infinite;
 }

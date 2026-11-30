@@ -582,6 +582,7 @@ export function buildBundle(panelDir = PANEL_DIR) {
     'src/styles/views-settings.css',
     'src/styles/overlay.css',
     'src/styles/modern-ui.css',
+    'src/themepacks/shared-theme-fx.css',
     'src/themepacks/tensei-slime/assets.css',
     'src/themepacks/tensei-slime/tokens.css',
     'src/themepacks/arknights-endfield/assets.css',
@@ -594,7 +595,6 @@ export function buildBundle(panelDir = PANEL_DIR) {
     'src/themepacks/dota-2/tokens.css',
     'src/themepacks/tu-tien/assets.css',
     'src/themepacks/tu-tien/tokens.css',
-    'src/themepacks/shared-theme-fx.css',
   ];
 
   const cssBundle =

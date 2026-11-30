@@ -55,3 +55,95 @@
     radial-gradient(circle at 86% 14%, rgba(168, 85, 247, 0.14) 0%, transparent 38%),
     radial-gradient(circle at 84% 88%, rgba(251, 191, 36, 0.13) 0%, transparent 44%);
 }
+
+/* Tu Tiên Signature FX: Octagonal Bagua Seal, Tribulation Thunder Sparks & Immortal Ascension */
+@keyframes tpTuTienBaguaBurst {
+  0% {
+    width: 12px;
+    height: 12px;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    width: 52px;
+    height: 52px;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(180deg);
+  }
+}
+
+@keyframes tpTuTienLevitate {
+  0%,
+  100% {
+    transform: translateY(0);
+    filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.35));
+  }
+  50% {
+    transform: translateY(-6px);
+    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.5));
+  }
+}
+
+@keyframes tpTuTienAscend {
+  0% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+  35% {
+    transform: translateY(-14px) scale(1.1);
+    filter: brightness(1.5) drop-shadow(0 0 18px #a855f7);
+  }
+  70% {
+    transform: translateY(-6px) scale(1.05);
+    filter: brightness(1.3) drop-shadow(0 0 16px #34d399);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes tpTuTienThunderBar {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 0 10px rgba(52, 211, 153, 0.35);
+  }
+  40% {
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.9), 0 0 20px rgba(168, 85, 247, 0.7);
+  }
+  55% {
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.85), 0 0 16px rgba(251, 191, 36, 0.55);
+  }
+}
+
+:root[data-theme-pack='tu-tien'] .tp-click-ring,
+:host([data-theme-pack='tu-tien']) .tp-click-ring {
+  border: 2px solid #34d399;
+  border-radius: 30%;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.8), inset 0 0 8px rgba(251, 191, 36, 0.5);
+  animation: tpTuTienBaguaBurst 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+:root[data-theme-pack='tu-tien'] .tp-click-spark,
+:host([data-theme-pack='tu-tien']) .tp-click-spark {
+  width: 3px;
+  height: 10px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fde68a 0%, #34d399 50%, #a855f7 100%);
+  box-shadow: 0 0 8px #a855f7;
+}
+
+:root[data-theme-pack='tu-tien'] .tp-mascot-companion,
+:host([data-theme-pack='tu-tien']) .tp-mascot-companion {
+  animation: tpTuTienLevitate 3.4s ease-in-out infinite;
+}
+
+:root[data-theme-pack='tu-tien'] .tp-mascot-companion.is-jumping,
+:host([data-theme-pack='tu-tien']) .tp-mascot-companion.is-jumping {
+  animation: tpTuTienAscend 640ms ease-out 1;
+}
+
+:root[data-theme-pack='tu-tien'] .progress-track.is-reset-soon,
+:host([data-theme-pack='tu-tien']) .progress-track.is-reset-soon {
+  animation: tpTuTienThunderBar 1.4s ease-in-out infinite;
+}

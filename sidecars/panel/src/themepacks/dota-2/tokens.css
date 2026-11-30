@@ -54,3 +54,83 @@
     radial-gradient(circle at 84% 12%, rgba(239, 68, 68, 0.18) 0%, transparent 42%),
     radial-gradient(circle at 12% 88%, rgba(245, 158, 11, 0.14) 0%, transparent 46%);
 }
+
+/* Dota 2 Signature FX: Molten Shockwave, Rising Embers, War-Drum Heartbeat & Slam */
+@keyframes tpDotaShockwave {
+  0% {
+    width: 8px;
+    height: 8px;
+    opacity: 1;
+    border-width: 3px;
+  }
+  100% {
+    width: 50px;
+    height: 50px;
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+@keyframes tpDotaWarDrum {
+  0%,
+  80%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.06);
+  }
+  26% {
+    transform: scale(0.98);
+  }
+  38% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes tpDotaSlam {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  28% {
+    transform: translateY(-10px) scale(1.12);
+    filter: drop-shadow(0 0 14px #f59e0b);
+  }
+  58% {
+    transform: translateY(3px) scale(1.18, 0.85);
+    filter: drop-shadow(0 0 18px #ef4444);
+  }
+  78% {
+    transform: translateY(-2px) scale(0.97, 1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+:root[data-theme-pack='dota-2'] .tp-click-ring,
+:host([data-theme-pack='dota-2']) .tp-click-ring {
+  border-radius: 50%;
+  border: 3px solid #ef4444;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.85), inset 0 0 8px rgba(239, 68, 68, 0.6);
+  animation: tpDotaShockwave 440ms cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+}
+
+:root[data-theme-pack='dota-2'] .tp-click-spark,
+:host([data-theme-pack='dota-2']) .tp-click-spark {
+  width: 4px;
+  height: 7px;
+  border-radius: 50% 50% 40% 40%;
+  background: linear-gradient(180deg, #fde047 0%, #f97316 55%, #ef4444 100%);
+  box-shadow: 0 0 8px #f97316;
+}
+
+:root[data-theme-pack='dota-2'] .tp-mascot-companion,
+:host([data-theme-pack='dota-2']) .tp-mascot-companion {
+  animation: tpDotaWarDrum 2.4s ease-in-out infinite;
+}
+
+:root[data-theme-pack='dota-2'] .tp-mascot-companion.is-jumping,
+:host([data-theme-pack='dota-2']) .tp-mascot-companion.is-jumping {
+  animation: tpDotaSlam 560ms ease-out 1;
+}
