@@ -261,3 +261,24 @@ test('Cảnh báo quota tuần (<= 20% còn lại) và Mascot AI 2 cơ chế + l
   clearMascotAiUsageLog();
   setMascotAiKey('');
 });
+
+test('listMascotAiModels tải danh sách model cho cả api-key và cli', async () => {
+  const { listMascotAiModels, setMascotAiKey } = await import('../backend/mascot-ai.mjs');
+  setMascotAiKey('AIzaTestKey1234567890');
+  const apiRes = await listMascotAiModels(
+    { mascotAi: { mode: 'api-key' } },
+    { listApiKey: async () => [{ id: 'gemini-4-hydrogen', displayName: 'Gemini 4 Hydrogen' }] }
+  );
+  const apiBody = JSON.parse(apiRes.body);
+  assert.equal(apiBody.ok, true);
+  assert.equal(apiBody.models[0].id, 'gemini-4-hydrogen');
+
+  const cliRes = await listMascotAiModels(
+    { mascotAi: { mode: 'cli' } },
+    { listCli: async () => [{ id: 'gemini-3.8-flash-n', displayName: 'Gemini 3.8 Flash' }] }
+  );
+  const cliBody = JSON.parse(cliRes.body);
+  assert.equal(cliBody.ok, true);
+  assert.equal(cliBody.models[0].id, 'gemini-3.8-flash-n');
+  setMascotAiKey('');
+});

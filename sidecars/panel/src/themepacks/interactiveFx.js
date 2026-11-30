@@ -303,72 +303,119 @@ function findLowestRemainingPool(quotas) {
 }
 
 const MASCOT_QUICK_QUESTIONS = Object.freeze([
-  { id: 'quota', label: 'Quota 5g & tuần?', question: 'Tình trạng quota 5 giờ và quota tuần hiện tại thế nào?' },
-  { id: 'reset', label: 'Bao lâu reset?', question: 'Còn bao lâu nữa thì reset quota 5 giờ?' },
-  { id: 'running', label: 'Đang chạy gì?', question: 'Hiện có bao nhiêu phiên đang chạy và đang xử lý tác vụ gì?' },
-  { id: 'advice', label: 'Khuyên dùng?', question: 'Với mức quota hiện tại nên dùng tiếp hay tiết kiệm?' },
+  {
+    id: 'burn',
+    label: 'Tốc độ hao quota?',
+    question:
+      'Phân tích pool nào đang tiêu hao nhanh nhất, tỉ lệ cache hit hiện tại có giúp tiết kiệm không và có nguy cơ cạn trước giờ reset không?',
+  },
+  {
+    id: 'tasks',
+    label: 'Tiến trình đang chạy?',
+    question:
+      'Tóm tắt tình hình các phiên và subagent/swarm đang chạy, có tiến trình nào đang chờ phản hồi không?',
+  },
+  {
+    id: 'context',
+    label: 'Tối ưu Context & Cache?',
+    question:
+      'Đánh giá mức dùng Context hiện tại có sắp phải nén chưa, tốc độ sinh và tỉ lệ Cache Hit ra sao, cần tối ưu gì không?',
+  },
+  {
+    id: 'route',
+    label: 'Nên chọn pool nào?',
+    question:
+      'So sánh độ dư giữa các pool (cả 5 giờ và tuần) để tư vấn nên dùng pool/model nào tiếp theo cho an toàn?',
+  },
 ]);
 
 function buildTelemetryFacts(telemetry, rawRunningList, extra = {}) {
+  const now = Date.now();
   const pools = Array.isArray(telemetry?.quotas?.pools)
     ? telemetry.quotas.pools.slice(0, 4).map((p) => {
         const used5h = Number(p?.usedPct);
         const usedWk = Number(p?.weeklyUsedPct ?? p?.weekly?.usedPct);
+        const resetMs = p?.resetTime ? Date.parse(String(p.resetTime)) : 0;
         return {
           label: String(p?.poolLabel || p?.family || p?.poolKey || 'Pool'),
           remainingPct: Number.isFinite(used5h) ? Math.max(0, Math.round(100 - used5h)) : undefined,
           weeklyRemainingPct: Number.isFinite(usedWk) ? Math.max(0, Math.round(100 - usedWk)) : undefined,
+          minutesToReset: Number.isFinite(resetMs) && resetMs > now ? Math.ceil((resetMs - now) / 60000) : undefined,
         };
       })
     : [];
   const lowest = findLowestRemainingPool(telemetry?.quotas);
   const workingText = resolveChatbarWorkingStatus(rawRunningList);
+  const activeConv = telemetry?.activeConversation || {};
+  const runningSubsCount = Array.isArray(rawRunningList)
+    ? rawRunningList.reduce((acc, item) => acc + Number(item?.runningSubagentCount || 0), 0)
+    : 0;
   return {
     event: extra.eventKey || 'status',
     pool: extra.pool || lowest?.poolLabel || pools[0]?.label || '',
     remainingPct: extra.remainingPct ?? lowest?.remaining ?? pools[0]?.remainingPct,
     weeklyRemainingPct: pools[0]?.weeklyRemainingPct,
     runningCount: Array.isArray(rawRunningList) ? rawRunningList.length : 0,
+    runningSubsCount,
     activity: workingText || '',
+    contextUsedPct: Number.isFinite(Number(activeConv.contextUsedPct))
+      ? Math.round(Number(activeConv.contextUsedPct))
+      : undefined,
+    cacheHitPct: Number.isFinite(Number(activeConv.cacheHitRate))
+      ? Math.round(Number(activeConv.cacheHitRate) * 100)
+      : Number.isFinite(Number(activeConv.cacheHitPct))
+        ? Math.round(Number(activeConv.cacheHitPct))
+        : undefined,
+    tps: Number.isFinite(Number(activeConv.latestTokPerSec))
+      ? Math.round(Number(activeConv.latestTokPerSec))
+      : undefined,
     pools,
   };
 }
 
 function buildLocalQuickAnswer(questionId, telemetry, rawRunningList) {
   const pools = Array.isArray(telemetry?.quotas?.pools) ? telemetry.quotas.pools : [];
-  if (questionId === 'quota' || questionId === 'advice') {
-    if (pools.length === 0) return 'Chưa có dữ liệu quota từ máy chủ.';
-    const parts = pools.slice(0, 3).map((p) => {
-      const lbl = String(p?.poolLabel || p?.family || p?.poolKey || 'Pool');
-      const u5 = Number(p?.usedPct);
-      const uw = Number(p?.weeklyUsedPct ?? p?.weekly?.usedPct);
-      const s5 = Number.isFinite(u5) ? `5g còn ${Math.max(0, Math.round(100 - u5))}%` : '';
-      const sw = Number.isFinite(uw) ? `Tuần còn ${Math.max(0, Math.round(100 - uw))}%` : '';
-      return `${lbl}: ${[s5, sw].filter(Boolean).join(', ')}`;
-    });
+  const activeConv = telemetry?.activeConversation || {};
+  if (questionId === 'burn') {
     const lowest = findLowestRemainingPool(telemetry?.quotas);
-    const tip = lowest ? ` (${lowest.poolLabel} sắp cạn, nên tiết kiệm.)` : ' (Mức dùng ổn định.)';
-    return parts.join(' | ') + tip;
-  }
-  if (questionId === 'reset') {
-    const now = Date.now();
-    const parts = [];
-    for (const p of pools.slice(0, 2)) {
-      const lbl = String(p?.poolLabel || p?.family || p?.poolKey || 'Pool');
-      const ms = p?.resetTime ? Date.parse(String(p.resetTime)) : 0;
-      if (Number.isFinite(ms) && ms > now) {
-        const mins = Math.max(1, Math.ceil((ms - now) / 60000));
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        parts.push(`${lbl}: ${h > 0 ? `${h}g ${m}p` : `${m}p`} nữa`);
-      }
+    const cache = Number(activeConv.cacheHitPct);
+    const cacheStr = Number.isFinite(cache) ? `Cache Hit hiện đạt ${Math.round(cache)}%.` : '';
+    if (lowest) {
+      return `${lowest.poolLabel} đang sát ngưỡng (còn ${lowest.remaining}%), nên giảm tác vụ nặng trước khi hồi. ${cacheStr}`.trim();
     }
-    return parts.length > 0 ? `Thời gian hồi 5g — ${parts.join(' · ')}` : 'Chưa rõ mốc reset tiếp theo.';
+    return `Các pool 5g và tuần chưa chạm ngưỡng cảnh báo (≤ 20%). ${cacheStr}`.trim();
+  }
+  if (questionId === 'context') {
+    const ctx = Number(activeConv.contextUsedPct);
+    const tps = Number(activeConv.latestTokPerSec);
+    const parts = [];
+    if (Number.isFinite(ctx)) {
+      parts.push(ctx >= 80 ? `Context đang cao (${Math.round(ctx)}%), sắp cần nén.` : `Context ở mức ${Math.round(ctx)}%.`);
+    }
+    if (Number.isFinite(tps) && tps > 0) parts.push(`Tốc độ ${Math.round(tps)} tok/s.`);
+    return parts.length > 0 ? parts.join(' ') : 'Chưa có mẫu Context/TPS mới ở phiên hiện tại.';
+  }
+  if (questionId === 'route') {
+    const ranked = pools
+      .map((p) => {
+        const u5 = Number(p?.usedPct);
+        const uw = Number(p?.weeklyUsedPct ?? p?.weekly?.usedPct);
+        const r5 = Number.isFinite(u5) ? Math.max(0, Math.round(100 - u5)) : 100;
+        const rw = Number.isFinite(uw) ? Math.max(0, Math.round(100 - uw)) : 100;
+        return { label: String(p?.poolLabel || p?.family || p?.poolKey || 'Pool'), r5, rw, score: Math.min(r5, rw) };
+      })
+      .sort((a, b) => b.score - a.score);
+    if (ranked.length === 0) return 'Chưa có dữ liệu các pool để so sánh.';
+    const best = ranked[0];
+    return `Pool dư dả nhất hiện tại: ${best.label} (5g còn ${best.r5}%, tuần còn ${best.rw}%).`;
   }
   const runCount = Array.isArray(rawRunningList) ? rawRunningList.length : 0;
+  const subCount = Array.isArray(rawRunningList)
+    ? rawRunningList.reduce((acc, item) => acc + Number(item?.runningSubagentCount || 0), 0)
+    : 0;
   const act = resolveChatbarWorkingStatus(rawRunningList);
-  if (runCount === 0) return 'Hiện tại không có phiên nào đang chạy.';
-  return act ? `Đang chạy ${runCount} phiên: ${act}.` : `Hiện có ${runCount} phiên đang hoạt động.`;
+  if (runCount === 0) return 'Hiện tại không có phiên hay tác vụ con nào đang chạy.';
+  return `Đang chạy ${runCount} phiên (${subCount} tác vụ con)${act ? `: ${act}` : ''}.`;
 }
 
 function resolveChatbarWorkingStatus(rawRunningList) {

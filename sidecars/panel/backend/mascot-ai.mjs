@@ -19,24 +19,50 @@ export const MASCOT_AI_SECRET_FILE = join(DATA_DIR, 'mascot-ai-secret.json');
 export const MASCOT_AI_USAGE_FILE = join(DATA_DIR, 'mascot-ai-usage.json');
 
 const INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+const MODELS_URL = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=60';
 const MAX_LOG_ENTRIES = 500;
 const MIN_GAP_MS = 6000;
 const REQUEST_TIMEOUT_MS = 20000;
-const MAX_LINE_CHARS = 140;
-const MAX_ANSWER_CHARS = 260;
+const MAX_LINE_CHARS = 320;
+const MAX_ANSWER_CHARS = 650;
 
 const PERSONAS = Object.freeze({
-  'tensei-slime':
-    'Ciel, trí tuệ Manas của Rimuru Tempest (Tensei Shitara Slime Datta Ken). Gọi người dùng là "chủ nhân". Văn phong lạnh, chính xác, hơi lém.',
-  'arknights-endfield':
-    'Perlica, trợ lý AIC của Đế Giang trên Talos-II (Arknights: Endfield). Gọi người dùng là "Quản Lý Viên". Dùng từ: Cán viên, Lõi Giao Thức, Tháp Chuyển Tiếp.',
-  'honkai-star-rail':
-    'Pom-Pom, trưởng tàu Astral Express (Honkai: Star Rail). Gọi người dùng là "Nhà Khai Phá". Giọng ngắn gọn, đáng yêu.',
-  lol: 'Poro Hextech ở Summoner\'s Rift (Liên Minh Huyền Thoại). Gọi người dùng là "Anh Hùng". Dùng từ: mana, ping, farm, giao tranh.',
-  'dota-2':
-    'Courier giao tiếp tế trong Dota 2. Gọi người dùng là "Hero". Dùng từ: mana pool, rune, Roshan, smoke gank, GG WP.',
-  'tu-tien':
-    'Linh Hồ hộ pháp của Thiên Cơ Các (tu tiên). Gọi người dùng là "Đạo Hữu". Dùng từ: linh khí, độ kiếp, chu thiên, Thức Hải.',
+  'tensei-slime': {
+    role: 'Manas: Ciel, trí tuệ tối cao bên trong Rimuru Tempest (Tensei Shitara Slime Datta Ken).',
+    style:
+      'Mở đầu câu trả lời bằng "Báo cáo:" hoặc "Thông báo:" (hoặc "Giải đáp:" khi trả lời câu hỏi). Gọi người dùng là "chủ nhân". Văn phong điềm tĩnh, phân tích chuẩn xác, thỉnh thoảng tự hào nhẹ. Dùng thuật ngữ: ma tố, Dạ dày Hư Vô, Gia Tốc Tư Duy, tiến hóa, kỹ năng.',
+    example: 'Báo cáo: Mật độ ma tố của pool Claude chỉ còn 18%, khuyến nghị chủ nhân chuyển sang nhánh dự phòng trước khi Dạ dày quá tải.',
+  },
+  'arknights-endfield': {
+    role: 'Perlica, điều phối viên hệ thống AIC của Đế Giang trên hành tinh Talos-II (Arknights: Endfield).',
+    style:
+      'Mở đầu bằng "[ĐẾ GIANG // BÁO CÁO]:" hoặc "[AIC]:". Gọi người dùng là "Quản Lý Viên". Văn phong chiến thuật, mạch lạc, chuẩn quân sự-khoa học. Dùng thuật ngữ: Cán viên, Lõi Giao Thức, Tháp Chuyển Tiếp, Nguyên Thạch, lưới điện AIC.',
+    example: '[ĐẾ GIANG // BÁO CÁO]: Quản Lý Viên, công suất Lõi Giao Thức tuần đã hao 82%. Đề nghị điều phối Cán viên sang tuyến ít tiêu hao hơn.',
+  },
+  'honkai-star-rail': {
+    role: 'Pom-Pom, Trưởng Tàu Đội Tàu Astral Express (Honkai: Star Rail).',
+    style:
+      'Mở đầu bằng "Pom-Pom thông báo:" hoặc "Báo cáo Toa Ngắm Cảnh:". Gọi người dùng là "Nhà Khai Phá". Giọng nhiệt tình, chu đáo, có nhịp điệu tàu du hành vũ trụ. Dùng thuật ngữ: Sức mạnh Khai Phá, Bước Nhảy, Khoang Dữ Liệu, Đường Ray Sao.',
+    example: 'Pom-Pom thông báo: Khoang Dữ Liệu đang đạt tỉ lệ cache 84%, Nhà Khai Phá có thể yên tâm tiếp tục Bước Nhảy tiếp theo!',
+  },
+  lol: {
+    role: 'Poro Hextech đồng hành tại Summoner\'s Rift (Liên Minh Huyền Thoại).',
+    style:
+      'Mở đầu bằng "[Rift HUD]:" hoặc "Poro báo tin:". Gọi người dùng là "Anh Hùng". Giọng sôi nổi như bình luận viên/đồng đội MOBA. Dùng thuật ngữ: Mana, chiêu cuối, Bùa Xanh, giao tranh, farm, biến về.',
+    example: '[Rift HUD]: Anh Hùng đang farm mượt với tốc độ 65 tok/s, nhưng thanh Mana tuần chỉ còn 18% — nhớ giữ chiêu cuối cho pha giao tranh lớn!',
+  },
+  'dota-2': {
+    role: 'Courier Roshan chiến thuật trong Dota 2.',
+    style:
+      'Mở đầu bằng "[Courier]:" hoặc "[Ancient]:". Gọi người dùng là "Hero" hoặc "Captain". Giọng thực chiến Dota 2, dứt khoát. Dùng thuật ngữ: Mana Pool, Rune, Roshan, Smoke Gank, Clarity, Buyback, GG WP.',
+    example: '[Courier]: Hero cần tiết kiệm Mana Pool — tỉ lệ cache hit đang tốt nhưng pool tuần chỉ còn 15%, cẩn thận thiếu mana khi Roshan spawn.',
+  },
+  'tu-tien': {
+    role: 'Linh Hồ hộ pháp của Thiên Cơ Các (phong cách Tu Tiên).',
+    style:
+      'Mở đầu bằng "Khởi bẩm Đạo Hữu:" hoặc "Bẩm Đạo Hữu:". Gọi người dùng là "Đạo Hữu". Giọng cổ phong tu chân uyên bác, rõ ràng. Dùng thuật ngữ: linh khí, linh mạch, chu thiên, lôi kiếp, độ kiếp, Thức Hải, tĩnh tọa.',
+    example: 'Khởi bẩm Đạo Hữu: Tụ Linh đạt 86% giúp Thức Hải rất thanh minh, song linh mạch tuần chỉ còn 18%, nên điều tức tránh hao tổn căn cơ.',
+  },
 });
 
 let lastCallAt = 0;
@@ -175,10 +201,18 @@ function sanitizeFacts(raw) {
   if (remWk !== undefined) out.quota_tuan_con_lai_pct = remWk;
   const run = num(f.runningCount, 0, 99);
   if (run !== undefined) out.so_phien_dang_chay = run;
-  const act = cleanShort(f.activity, 60);
+  const act = cleanShort(f.activity, 80);
   if (act) out.trang_thai = act;
   const mins = num(f.minutesToReset, 0, 100000);
   if (mins !== undefined) out.phut_toi_reset = mins;
+  const ctxPct = num(f.contextUsedPct, 0, 100);
+  if (ctxPct !== undefined) out.context_da_dung_pct = ctxPct;
+  const cachePct = num(f.cacheHitPct, 0, 100);
+  if (cachePct !== undefined) out.cache_hit_pct = cachePct;
+  const tps = num(f.tps, 0, 5000);
+  if (tps !== undefined) out.toc_do_tps = tps;
+  const subRun = num(f.runningSubsCount, 0, 99);
+  if (subRun !== undefined) out.so_sub_dang_chay = subRun;
   if (Array.isArray(f.pools)) {
     out.cac_pool = f.pools.slice(0, 4).map((p) => {
       const item = {
@@ -187,6 +221,8 @@ function sanitizeFacts(raw) {
       };
       const wk = num(p?.weeklyRemainingPct, 0, 100);
       if (wk !== undefined) item.con_lai_tuan_pct = wk;
+      const rm = num(p?.minutesToReset, 0, 100000);
+      if (rm !== undefined) item.phut_reset_5h = rm;
       return item;
     });
   }
@@ -211,17 +247,19 @@ function buildPrompts({ packId, tone, purpose, facts, question }) {
   const persona = PERSONAS[packId] || PERSONAS['tu-tien'];
   const limit = purpose === 'ask' ? MAX_ANSWER_CHARS : MAX_LINE_CHARS;
   const system = [
-    `Bạn đóng vai ${persona}`,
-    `Chế độ giọng: ${tone === 'light' ? 'nhẹ nhàng, ít nhập vai' : 'nhập vai đầy đủ'}.`,
-    `Trả lời bằng tiếng Việt, tối đa ${limit} ký tự, ${purpose === 'ask' ? 'tối đa 2 câu' : '1 câu'}.`,
-    'Không dùng emoji, markdown hay xuống dòng. Chỉ dùng số liệu có trong DỮ_LIỆU, không bịa.',
+    `Bạn nhập vai: ${persona.role}`,
+    `Phong cách bắt buộc: ${persona.style}`,
+    `Ví dụ đúng giọng: "${persona.example}"`,
+    `Mức độ nhập vai: ${tone === 'light' ? 'nhẹ nhàng, ưu tiên rõ số liệu' : 'nhập vai đầy đủ theo đúng mở đầu và thuật ngữ trên'}.`,
+    `Trả lời bằng tiếng Việt rõ ràng, chính xác, tối đa ${limit} ký tự (${purpose === 'ask' ? '2–3 câu đầy đủ ý, đưa ra nhận xét và khuyến nghị cụ thể' : '1–2 câu đầy đủ thông tin'}).`,
+    'Không dùng emoji hay markdown. Chỉ dùng số liệu có trong DỮ_LIỆU, tuyệt đối không bịa số.',
     'Linh động nhắc cả quota 5 giờ lẫn quota tuần nếu một trong hai sắp cạn hoặc có biến động.',
-    'Nếu câu hỏi nằm ngoài dữ liệu quota và trạng thái phiên, trả lời ngắn rằng bạn chỉ theo dõi quota và trạng thái.',
+    'Nếu câu hỏi nằm ngoài dữ liệu telemetry, trả lời ngắn đúng vai rằng bạn chỉ theo dõi hiệu năng, context, quota và tiến trình.',
   ].join(' ');
   const input =
     purpose === 'ask'
       ? `DỮ_LIỆU: ${JSON.stringify(facts)}\nCÂU_HỎI: ${question}`
-      : `DỮ_LIỆU: ${JSON.stringify(facts)}\nViết một lời thoại ngắn phản ứng với sự kiện này.`;
+      : `DỮ_LIỆU: ${JSON.stringify(facts)}\nViết thông báo rõ ràng, đúng phong cách nhân vật cho sự kiện này.`;
   return { system, input, limit };
 }
 
@@ -350,7 +388,7 @@ export async function runMascotAi(payload, settings, deps = {}) {
 
   const tone = payload?.tone === 'light' ? 'light' : 'full';
   const { system, input, limit } = buildPrompts({ packId, tone, purpose, facts, question });
-  const maxTokens = purpose === 'ask' ? 384 : 256;
+  const maxTokens = purpose === 'ask' ? 512 : 320;
   const started = Date.now();
   inFlight = true;
   lastCallAt = now;
@@ -386,9 +424,114 @@ export async function runMascotAi(payload, settings, deps = {}) {
   }
 }
 
+async function listModelsViaApiKey(key) {
+  const res = await fetch(MODELS_URL, {
+    method: 'GET',
+    headers: { 'x-goog-api-key': key },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    throw Object.assign(new Error(`http_${res.status}`), { code: `http_${res.status}` });
+  }
+  const data = await res.json();
+  const list = Array.isArray(data?.models) ? data.models : [];
+  return list
+    .filter((m) => {
+      const methods = Array.isArray(m?.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+      const id = String(m?.name || '');
+      if (methods.length > 0 && !methods.includes('generateContent')) return false;
+      return !/embedding|imagen|veo|lyria|aqa|tts/i.test(id);
+    })
+    .map((m) => ({
+      id: String(m?.name || '').replace(/^models\//, ''),
+      displayName: String(m?.displayName || '').trim() || String(m?.name || '').replace(/^models\//, ''),
+    }))
+    .filter((m) => m.id);
+}
+
+function listModelsViaCli() {
+  return new Promise((resolve, reject) => {
+    const bin = process.platform === 'win32' ? 'gemini-api.exe' : 'gemini-api';
+    let child;
+    try {
+      child = spawn(bin, ['models', 'list', '-o', 'json'], {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+    } catch {
+      reject(Object.assign(new Error('cli_not_found'), { code: 'cli_not_found' }));
+      return;
+    }
+    let stdout = '';
+    let settled = false;
+    const done = (fn, v) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(v);
+    };
+    const timer = setTimeout(() => {
+      try {
+        child.kill();
+      } catch {
+        // ignore
+      }
+      done(reject, Object.assign(new Error('timeout'), { code: 'timeout' }));
+    }, REQUEST_TIMEOUT_MS);
+    child.on('error', (err) =>
+      done(reject, Object.assign(new Error(err.code === 'ENOENT' ? 'cli_not_found' : 'cli_error'), {
+        code: err.code === 'ENOENT' ? 'cli_not_found' : 'cli_error',
+      }))
+    );
+    child.stdout.on('data', (d) => {
+      stdout += d;
+      if (stdout.length > 300_000) child.kill();
+    });
+    child.on('close', (code) => {
+      if (code !== 0) return done(reject, Object.assign(new Error('cli_exit'), { code: 'cli_exit' }));
+      try {
+        const parsed = JSON.parse(stdout);
+        const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.models) ? parsed.models : [];
+        const models = arr
+          .map((m) => ({
+            id: String(m?.name || m?.id || '').replace(/^models\//, ''),
+            displayName: String(m?.displayName || m?.name || m?.id || '').replace(/^models\//, ''),
+          }))
+          .filter((m) => m.id && !/embedding|imagen|veo|lyria|aqa|tts/i.test(m.id));
+        done(resolve, models);
+      } catch {
+        done(reject, Object.assign(new Error('cli_bad_output'), { code: 'cli_bad_output' }));
+      }
+    });
+  });
+}
+
+export async function listMascotAiModels(settings, deps = {}) {
+  const cfg = normalizeMascotAi(settings?.mascotAi);
+  try {
+    let models = [];
+    if (cfg.mode === 'cli') {
+      models = await (deps.listCli || listModelsViaCli)();
+    } else {
+      const key = readSecretKey().key;
+      if (!key) return jsonResponse(200, { ok: false, error: 'no_key', models: [] });
+      models = await (deps.listApiKey || listModelsViaApiKey)(key);
+    }
+    return jsonResponse(200, { ok: true, mode: cfg.mode, models: models.slice(0, 40) });
+  } catch (err) {
+    return jsonResponse(200, {
+      ok: false,
+      mode: cfg.mode,
+      error: String(err?.code || err?.message || 'error').slice(0, 60),
+      models: [],
+    });
+  }
+}
+
 export function executeMascotAiAction(data, settings, deps = {}) {
   const action = String(data?.__mascotAiAction || '');
   if (action === 'status') return Promise.resolve(jsonResponse(200, getMascotAiStatus(settings)));
+  if (action === 'list_models') return listMascotAiModels(settings, deps);
   if (action === 'set_key') {
     const r = setMascotAiKey(data?.payload?.apiKey);
     return Promise.resolve(jsonResponse(r.ok ? 200 : 400, { ...r, ...getMascotAiStatus(settings) }));

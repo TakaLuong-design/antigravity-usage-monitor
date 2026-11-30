@@ -10795,12 +10795,11 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
 }
 
 .tp-chatbar-bubble-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  max-height: 150px;
+  overflow-y: auto;
   white-space: normal;
   overflow-wrap: anywhere;
+  line-height: 1.45;
 }
 
 .tp-chatbar-bubble-meta {
@@ -10945,6 +10944,12 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
 .mascot-ai-chip-btn {
   font-size: 10.5px;
   padding: 3px 8px;
+}
+
+.mascot-ai-chip-btn.is-selected {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary-border);
+  color: var(--text-primary);
 }
 
 .mascot-ai-input {

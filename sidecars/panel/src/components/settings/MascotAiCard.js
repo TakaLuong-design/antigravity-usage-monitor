@@ -175,6 +175,59 @@ export const MascotAiCard = defineComponent({
         },
       })
     );
+    const loadedModelsWrap = h('div', { className: 'mascot-ai-inline-row', hidden: true });
+    const loadModelsStatusEl = h('span', { className: 'settings-hint-text', text: '' });
+    const loadModelsBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiLoadModels'),
+      onClick: async () => {
+        patchAttr(loadModelsBtn, 'disabled', true);
+        patchText(loadModelsStatusEl, t('quota.loading'));
+        try {
+          const res = await callMascotAiAction('list_models');
+          loadedModelsWrap.textContent = '';
+          const models = Array.isArray(res?.models) ? res.models : [];
+          if (res?.ok && models.length > 0) {
+            patchAttr(loadedModelsWrap, 'hidden', false);
+            for (const m of models) {
+              const chip = h('button', {
+                type: 'button',
+                className: `mascot-ai-chip-btn${m.id === draftCfg.model ? ' is-selected' : ''}`,
+                text: m.id,
+                title: m.displayName || m.id,
+                onClick: () => {
+                  modelInputEl.value = m.id;
+                  void persistConfig({ model: m.id });
+                  for (const node of loadedModelsWrap.children) {
+                    patchClasses(node, { 'is-selected': node.textContent === m.id });
+                  }
+                },
+              });
+              loadedModelsWrap.appendChild(chip);
+            }
+            patchText(
+              loadModelsStatusEl,
+              t('settings.gen.mascotAiModelsLoaded', { count: models.length })
+            );
+          } else {
+            patchAttr(loadedModelsWrap, 'hidden', true);
+            patchText(
+              loadModelsStatusEl,
+              res?.error === 'no_key'
+                ? t('settings.gen.mascotAiKeyMissing')
+                : t('settings.gen.mascotAiModelsFailed', { reason: res?.error || 'empty' })
+            );
+          }
+        } catch {
+          patchAttr(loadedModelsWrap, 'hidden', true);
+          patchText(loadModelsStatusEl, t('settings.gen.mascotAiModelsFailed', { reason: 'error' }));
+        } finally {
+          patchAttr(loadModelsBtn, 'disabled', false);
+          props.onLayoutChange?.();
+        }
+      },
+    });
 
     const limitLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiCaps') });
     const maxCallsInput = h('input', {
@@ -352,7 +405,9 @@ export const MascotAiCard = defineComponent({
       cliHintRow,
       h('div', { className: 'form-row' }, [
         modelLabelEl,
-        h('div', { className: 'mascot-ai-inline-row' }, [modelInputEl, ...modelPresets]),
+        h('div', { className: 'mascot-ai-inline-row' }, [modelInputEl, loadModelsBtn, ...modelPresets]),
+        loadModelsStatusEl,
+        loadedModelsWrap,
       ]),
       h('div', { className: 'form-row' }, [
         limitLabelEl,
@@ -407,6 +462,7 @@ export const MascotAiCard = defineComponent({
           patchText(clearKeyBtn, t('settings.gen.mascotAiClearKey'));
           patchText(cliHintEl, t('settings.gen.mascotAiCliHint'));
           patchText(modelLabelEl, t('settings.gen.mascotAiModel'));
+          patchText(loadModelsBtn, t('settings.gen.mascotAiLoadModels'));
           patchText(limitLabelEl, t('settings.gen.mascotAiCaps'));
           patchText(scheduleLabelEl, t('settings.gen.mascotAiSchedule'));
           patchText(usageTodayLabelEl, t('settings.gen.mascotAiLogToday'));
