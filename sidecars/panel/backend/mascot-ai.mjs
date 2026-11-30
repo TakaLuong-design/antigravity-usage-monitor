@@ -105,7 +105,20 @@ export function setMascotAiKey(rawKey) {
 }
 
 function emptyTotals() {
-  return { calls: 0, okCalls: 0, inputTokens: 0, outputTokens: 0, thoughtTokens: 0, totalTokens: 0 };
+  return {
+    calls: 0,
+    okCalls: 0,
+    inputTokens: 0,
+    cachedTokens: 0,
+    outputTokens: 0,
+    thoughtTokens: 0,
+    totalTokens: 0,
+    totalLatencyMs: 0,
+    totalSpeedSec: 0,
+    speedOutputTokens: 0,
+    avgTokPerSec: 0,
+    avgLatencyMs: 0,
+  };
 }
 
 function loadUsageLog() {
@@ -122,11 +135,30 @@ function appendUsageEntry(entry) {
 
 function addToTotals(totals, e) {
   totals.calls += 1;
-  if (e.ok) totals.okCalls += 1;
+  if (e.ok) {
+    totals.okCalls += 1;
+    const lat = Number(e.latencyMs || 0);
+    const out = Number(e.outputTokens || 0);
+    if (lat > 0) {
+      totals.totalLatencyMs += lat;
+      if (out > 0) {
+        totals.totalSpeedSec += lat / 1000;
+        totals.speedOutputTokens += out;
+      }
+    }
+  }
   totals.inputTokens += Number(e.inputTokens || 0);
+  totals.cachedTokens += Number(e.cachedTokens || 0);
   totals.outputTokens += Number(e.outputTokens || 0);
   totals.thoughtTokens += Number(e.thoughtTokens || 0);
   totals.totalTokens += Number(e.totalTokens || 0);
+}
+
+function finalizeTotals(t) {
+  t.avgTokPerSec =
+    t.totalSpeedSec > 0 ? Number((t.speedOutputTokens / t.totalSpeedSec).toFixed(1)) : 0;
+  t.avgLatencyMs = t.okCalls > 0 ? Math.round(t.totalLatencyMs / t.okCalls) : 0;
+  return t;
 }
 
 export function getMascotAiUsageSummary({ recent = 100, now = Date.now() } = {}) {
@@ -143,6 +175,11 @@ export function getMascotAiUsageSummary({ recent = 100, now = Date.now() } = {})
     if (e.ts >= now - 3600_000) addToTotals(lastHour, e);
     addToTotals(byPurpose[e.purpose === 'ask' ? 'ask' : 'line'], e);
   }
+  finalizeTotals(total);
+  finalizeTotals(today);
+  finalizeTotals(lastHour);
+  finalizeTotals(byPurpose.line);
+  finalizeTotals(byPurpose.ask);
   return {
     total,
     today,
@@ -278,10 +315,11 @@ function extractText(resp) {
 function extractUsage(resp) {
   const u = resp?.usage && typeof resp.usage === 'object' ? resp.usage : {};
   const inputTokens = Number(u.total_input_tokens || 0);
+  const cachedTokens = Number(u.total_cached_tokens || 0);
   const outputTokens = Number(u.total_output_tokens || 0);
   const thoughtTokens = Number(u.total_thought_tokens || 0);
   const totalTokens = Number(u.total_tokens || 0) || inputTokens + outputTokens + thoughtTokens;
-  return { inputTokens, outputTokens, thoughtTokens, totalTokens };
+  return { inputTokens, cachedTokens, outputTokens, thoughtTokens, totalTokens };
 }
 
 async function callApiKey({ model, system, input, maxTokens, key }) {
@@ -415,6 +453,11 @@ export async function runMascotAi(payload, settings, deps = {}) {
   const started = Date.now();
   inFlight = true;
   lastCallAt = now;
+  const quotaSnapshot = {
+    ...(facts.pool ? { pool: facts.pool } : {}),
+    ...(facts.quota_con_lai_pct !== undefined ? { rem5h: facts.quota_con_lai_pct } : {}),
+    ...(facts.quota_tuan_con_lai_pct !== undefined ? { remWk: facts.quota_tuan_con_lai_pct } : {}),
+  };
   const logBase = {
     ts: now,
     purpose,
@@ -422,6 +465,7 @@ export async function runMascotAi(payload, settings, deps = {}) {
     mode: cfg.mode,
     model: cfg.model,
     packId,
+    quotaSnapshot,
     promptPreview: input.slice(0, 260),
     ...(question ? { question: question.slice(0, 120) } : {}),
   };
@@ -431,13 +475,29 @@ export async function runMascotAi(payload, settings, deps = {}) {
     const resp = await call({ model: cfg.model, system, input, maxTokens, key });
     const usage = extractUsage(resp);
     const text = sanitizeOutput(extractText(resp), limit);
-    const latencyMs = Date.now() - started;
+    const latencyMs = Math.max(1, Date.now() - started);
+    const tokPerSec =
+      usage.outputTokens > 0 ? Number((usage.outputTokens / (latencyMs / 1000)).toFixed(1)) : 0;
     if (!text) {
-      appendUsageEntry({ ...logBase, ...usage, latencyMs, ok: false, error: 'empty_output' });
+      appendUsageEntry({
+        ...logBase,
+        ...usage,
+        tokPerSec: 0,
+        latencyMs,
+        ok: false,
+        error: 'empty_output',
+      });
       return jsonResponse(200, { ok: false, reason: 'empty_output' });
     }
-    appendUsageEntry({ ...logBase, ...usage, latencyMs, ok: true, text: text.slice(0, 320) });
-    return jsonResponse(200, { ok: true, text, usage, latencyMs });
+    appendUsageEntry({
+      ...logBase,
+      ...usage,
+      tokPerSec,
+      latencyMs,
+      ok: true,
+      text: text.slice(0, 320),
+    });
+    return jsonResponse(200, { ok: true, text, usage, tokPerSec, latencyMs });
   } catch (err) {
     const code = String(err?.code || err?.name || 'error').slice(0, 40);
     appendUsageEntry({

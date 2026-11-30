@@ -1279,6 +1279,7 @@ export const I18N_MESSAGES_FR_FR = Object.freeze({
   'steps.mascotAiPurposeLine': 'Notify',
   'steps.mascotAiPurposeAsk': 'Quick Q&A',
   'steps.mascotAiColLatency': 'Latency',
+  'steps.mascotAiColQuota': 'Quota',
   'steps.mascotAiColContent': 'Status & Content',
   'settings.gen.mascotAiLoadModels': 'Load Models',
   'settings.gen.mascotAiModelsLoaded': 'Loaded {count} models (click to select)',

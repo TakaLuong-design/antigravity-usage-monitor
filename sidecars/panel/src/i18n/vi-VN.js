@@ -803,6 +803,7 @@ export const I18N_MESSAGES_VI_VN = Object.freeze({
   'steps.mascotAiPurposeLine': 'Thông báo',
   'steps.mascotAiPurposeAsk': 'Hỏi đáp',
   'steps.mascotAiColLatency': 'Độ trễ',
+  'steps.mascotAiColQuota': 'Quota',
   'steps.mascotAiColContent': 'Trạng thái & Nội dung',
   'settings.gen.mascotAiLoadModels': 'Tải DS Model',
   'settings.gen.mascotAiModelsLoaded': 'Đã tải {count} model (bấm để chọn)',

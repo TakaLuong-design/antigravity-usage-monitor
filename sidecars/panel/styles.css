@@ -11079,6 +11079,45 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
   line-height: 1.4;
 }
 
+.mascot-ai-purpose-tag,
+.mascot-ai-mode-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+.mascot-ai-purpose-tag.is-ask {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary-border);
+}
+
+.mascot-ai-purpose-tag.is-skip {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.data-table tr.is-err td {
+  color: #f59e0b;
+}
+
+.speed-tone-fast {
+  color: var(--metric-good, #10b981);
+}
+
+.speed-tone-mid {
+  color: var(--metric-warn, #f59e0b);
+}
+
+.speed-tone-slow {
+  color: var(--text-secondary);
+}
+
 .mascot-ai-log-empty {
   padding: 16px;
   text-align: center;
