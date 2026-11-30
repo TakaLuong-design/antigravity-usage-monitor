@@ -262,6 +262,42 @@ export function normalizeThemePackReducedMotion(raw) {
   return raw === true || raw === 'true' || raw === 1;
 }
 
+export const MASCOT_AI_MODES = Object.freeze(['api-key', 'cli']);
+export const DEFAULT_MASCOT_AI = Object.freeze({
+  enabled: false,
+  mode: 'api-key',
+  model: 'gemini-4-hydrogen',
+  askEnabled: true,
+  scheduleEnabled: false,
+  startHour: 8,
+  endHour: 22,
+  maxCallsPerHour: 12,
+  pauseBelowQuotaPct: 20,
+});
+
+function clampMascotInt(raw, min, max, fallback) {
+  const n = Math.round(Number(raw));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+export function normalizeMascotAi(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const mode = String(src.mode ?? '').trim().toLowerCase();
+  const model = String(src.model ?? '').trim();
+  return {
+    enabled: src.enabled === true || src.enabled === 'true',
+    mode: MASCOT_AI_MODES.includes(mode) ? mode : DEFAULT_MASCOT_AI.mode,
+    model: /^[A-Za-z0-9._\-/]{1,64}$/.test(model) ? model : DEFAULT_MASCOT_AI.model,
+    askEnabled: src.askEnabled === undefined ? true : src.askEnabled === true || src.askEnabled === 'true',
+    scheduleEnabled: src.scheduleEnabled === true || src.scheduleEnabled === 'true',
+    startHour: clampMascotInt(src.startHour, 0, 23, DEFAULT_MASCOT_AI.startHour),
+    endHour: clampMascotInt(src.endHour, 0, 23, DEFAULT_MASCOT_AI.endHour),
+    maxCallsPerHour: clampMascotInt(src.maxCallsPerHour, 1, 120, DEFAULT_MASCOT_AI.maxCallsPerHour),
+    pauseBelowQuotaPct: clampMascotInt(src.pauseBelowQuotaPct, 0, 90, DEFAULT_MASCOT_AI.pauseBelowQuotaPct),
+  };
+}
+
 /**
  * 归一化面板字号档位（默认 `'md'` 标准 100%）。
  *

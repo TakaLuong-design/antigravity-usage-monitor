@@ -2,7 +2,7 @@
 'use strict';
 
 // --- shared/settings-normalization.mjs ---
-const { SUPPORTED_LOCALES, SUPPORTED_LANGUAGES, THEME_ACCENT_KEYS, THEME_PACK_KEYS, THEME_PACK_TONE_KEYS, DEFAULT_THEME_PACK, DEFAULT_THEME_PACK_TONE, FONT_SCALE_KEYS, TOPBAR_SLOT_KEYS, DEFAULT_TOPBAR_SLOTS, MIN_TOPBAR_SLOTS, MAX_TOPBAR_SLOTS, DEFAULT_CLI_STATUSLINE_SLOTS, MIN_CLI_STATUSLINE_SLOTS, MAX_CLI_STATUSLINE_SLOTS, CLI_STATUSLINE_PRESETS, OVERVIEW_MODULE_KEYS, DEFAULT_OVERVIEW_MODULES, DEFAULT_HOVER_MODULES, METRIC_CARD_STYLES, HOVER_METRIC_STYLES, DEFAULT_OVERVIEW_METRIC_STYLE, DEFAULT_HOVER_METRIC_STYLE, DEFAULT_HOVER_SYNC_OVERVIEW_METRICS, MAX_LARGE_METRIC_SLOTS, OVERVIEW_METRIC_KEYS, DEFAULT_OVERVIEW_METRICS, DEFAULT_HOVER_METRICS, STEP_TABLE_COLUMN_KEYS, DEFAULT_STEP_TABLE_COLUMNS, DEFAULT_STEP_TOKEN_COMBO_FORMAT, STEP_TOKEN_SEGMENT_ALIASES, POPOVER_WIDTH_MODES, MIN_POPOVER_WIDTH, MAX_POPOVER_WIDTH, DEFAULT_POPOVER_WIDTH, resolveLocaleFromLanguageTag, normalizeLanguageSetting, normalizeThemeAccent, normalizeThemePack, normalizeThemePackTone, normalizeThemePackReducedMotion, normalizeFontScale, normalizeModelDisplayMode, normalizePopoverWidthMode, normalizePopoverWidth, parseStepTokenComboSegments, normalizeStepTokenComboFormat, normalizePluginUpdateMode, normalizeWindowMountMode, normalizeWeeklyLimitMode, normalizeTopbarCapsuleSlots, normalizeCliStatusLineSlots, resolveEffectiveCliStatusLineSlots, normalizeOverviewMetrics, normalizeOverviewModules, normalizeHoverModules, normalizeMetricCardStyle, normalizeOverviewMetricStyle, normalizeHoverMetricStyle, normalizeHoverSyncOverviewMetrics, normalizeHoverMetrics, resolveEffectiveMetricMatrixConfig, normalizeStepTableColumns, normalizeStandalonePort, normalizeModernUi, CONTEXT_AGENT_MODES, DEFAULT_CONTEXT_AGENT_MODE, QUOTA_DISPLAY_MODES, DEFAULT_QUOTA_DISPLAY_MODE, normalizeQuotaDisplayMode, ACCOUNT_QUOTA_REFRESH_MINUTES, DEFAULT_ACCOUNT_QUOTA_REFRESH_MINUTES, normalizeAccountQuotaRefreshMinutes, normalizeContextAgentMode, normalizeExperimentalQuotaReservation, normalizeExperimentalModernUi, normalizeAutoConfigureLaunch, normalizeEnableRemoteSshTelemetry, normalizeDeveloperModeEnabled, normalizeRiskyFeaturesEnabled, isRiskyFeaturesGateOpen, isContextWindowFeatureActive, isAccountSwitchFeatureActive } = (() => {
+const { SUPPORTED_LOCALES, SUPPORTED_LANGUAGES, THEME_ACCENT_KEYS, THEME_PACK_KEYS, THEME_PACK_TONE_KEYS, DEFAULT_THEME_PACK, DEFAULT_THEME_PACK_TONE, FONT_SCALE_KEYS, TOPBAR_SLOT_KEYS, DEFAULT_TOPBAR_SLOTS, MIN_TOPBAR_SLOTS, MAX_TOPBAR_SLOTS, DEFAULT_CLI_STATUSLINE_SLOTS, MIN_CLI_STATUSLINE_SLOTS, MAX_CLI_STATUSLINE_SLOTS, CLI_STATUSLINE_PRESETS, OVERVIEW_MODULE_KEYS, DEFAULT_OVERVIEW_MODULES, DEFAULT_HOVER_MODULES, METRIC_CARD_STYLES, HOVER_METRIC_STYLES, DEFAULT_OVERVIEW_METRIC_STYLE, DEFAULT_HOVER_METRIC_STYLE, DEFAULT_HOVER_SYNC_OVERVIEW_METRICS, MAX_LARGE_METRIC_SLOTS, OVERVIEW_METRIC_KEYS, DEFAULT_OVERVIEW_METRICS, DEFAULT_HOVER_METRICS, STEP_TABLE_COLUMN_KEYS, DEFAULT_STEP_TABLE_COLUMNS, DEFAULT_STEP_TOKEN_COMBO_FORMAT, STEP_TOKEN_SEGMENT_ALIASES, POPOVER_WIDTH_MODES, MIN_POPOVER_WIDTH, MAX_POPOVER_WIDTH, DEFAULT_POPOVER_WIDTH, resolveLocaleFromLanguageTag, normalizeLanguageSetting, normalizeThemeAccent, normalizeThemePack, normalizeThemePackTone, normalizeThemePackReducedMotion, MASCOT_AI_MODES, DEFAULT_MASCOT_AI, normalizeMascotAi, normalizeFontScale, normalizeModelDisplayMode, normalizePopoverWidthMode, normalizePopoverWidth, parseStepTokenComboSegments, normalizeStepTokenComboFormat, normalizePluginUpdateMode, normalizeWindowMountMode, normalizeWeeklyLimitMode, normalizeTopbarCapsuleSlots, normalizeCliStatusLineSlots, resolveEffectiveCliStatusLineSlots, normalizeOverviewMetrics, normalizeOverviewModules, normalizeHoverModules, normalizeMetricCardStyle, normalizeOverviewMetricStyle, normalizeHoverMetricStyle, normalizeHoverSyncOverviewMetrics, normalizeHoverMetrics, resolveEffectiveMetricMatrixConfig, normalizeStepTableColumns, normalizeStandalonePort, normalizeModernUi, CONTEXT_AGENT_MODES, DEFAULT_CONTEXT_AGENT_MODE, QUOTA_DISPLAY_MODES, DEFAULT_QUOTA_DISPLAY_MODE, normalizeQuotaDisplayMode, ACCOUNT_QUOTA_REFRESH_MINUTES, DEFAULT_ACCOUNT_QUOTA_REFRESH_MINUTES, normalizeAccountQuotaRefreshMinutes, normalizeContextAgentMode, normalizeExperimentalQuotaReservation, normalizeExperimentalModernUi, normalizeAutoConfigureLaunch, normalizeEnableRemoteSshTelemetry, normalizeDeveloperModeEnabled, normalizeRiskyFeaturesEnabled, isRiskyFeaturesGateOpen, isContextWindowFeatureActive, isAccountSwitchFeatureActive } = (() => {
 const SUPPORTED_LOCALES = Object.freeze([
   'zh-CN',
   'zh-TW',
@@ -242,6 +242,42 @@ function normalizeThemePackTone(tone) {
 
 function normalizeThemePackReducedMotion(raw) {
   return raw === true || raw === 'true' || raw === 1;
+}
+
+const MASCOT_AI_MODES = Object.freeze(['api-key', 'cli']);
+const DEFAULT_MASCOT_AI = Object.freeze({
+  enabled: false,
+  mode: 'api-key',
+  model: 'gemini-4-hydrogen',
+  askEnabled: true,
+  scheduleEnabled: false,
+  startHour: 8,
+  endHour: 22,
+  maxCallsPerHour: 12,
+  pauseBelowQuotaPct: 20,
+});
+
+function clampMascotInt(raw, min, max, fallback) {
+  const n = Math.round(Number(raw));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeMascotAi(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const mode = String(src.mode ?? '').trim().toLowerCase();
+  const model = String(src.model ?? '').trim();
+  return {
+    enabled: src.enabled === true || src.enabled === 'true',
+    mode: MASCOT_AI_MODES.includes(mode) ? mode : DEFAULT_MASCOT_AI.mode,
+    model: /^[A-Za-z0-9._\-/]{1,64}$/.test(model) ? model : DEFAULT_MASCOT_AI.model,
+    askEnabled: src.askEnabled === undefined ? true : src.askEnabled === true || src.askEnabled === 'true',
+    scheduleEnabled: src.scheduleEnabled === true || src.scheduleEnabled === 'true',
+    startHour: clampMascotInt(src.startHour, 0, 23, DEFAULT_MASCOT_AI.startHour),
+    endHour: clampMascotInt(src.endHour, 0, 23, DEFAULT_MASCOT_AI.endHour),
+    maxCallsPerHour: clampMascotInt(src.maxCallsPerHour, 1, 120, DEFAULT_MASCOT_AI.maxCallsPerHour),
+    pauseBelowQuotaPct: clampMascotInt(src.pauseBelowQuotaPct, 0, 90, DEFAULT_MASCOT_AI.pauseBelowQuotaPct),
+  };
 }
 
 function normalizeFontScale(scale) {
@@ -612,7 +648,7 @@ function isAccountSwitchFeatureActive(settings) {
     isRiskyFeaturesGateOpen(settings) && settings.accountSwitchRiskAccepted === true
   );
 }
-return { SUPPORTED_LOCALES, SUPPORTED_LANGUAGES, THEME_ACCENT_KEYS, THEME_PACK_KEYS, THEME_PACK_TONE_KEYS, DEFAULT_THEME_PACK, DEFAULT_THEME_PACK_TONE, FONT_SCALE_KEYS, TOPBAR_SLOT_KEYS, DEFAULT_TOPBAR_SLOTS, MIN_TOPBAR_SLOTS, MAX_TOPBAR_SLOTS, DEFAULT_CLI_STATUSLINE_SLOTS, MIN_CLI_STATUSLINE_SLOTS, MAX_CLI_STATUSLINE_SLOTS, CLI_STATUSLINE_PRESETS, OVERVIEW_MODULE_KEYS, DEFAULT_OVERVIEW_MODULES, DEFAULT_HOVER_MODULES, METRIC_CARD_STYLES, HOVER_METRIC_STYLES, DEFAULT_OVERVIEW_METRIC_STYLE, DEFAULT_HOVER_METRIC_STYLE, DEFAULT_HOVER_SYNC_OVERVIEW_METRICS, MAX_LARGE_METRIC_SLOTS, OVERVIEW_METRIC_KEYS, DEFAULT_OVERVIEW_METRICS, DEFAULT_HOVER_METRICS, STEP_TABLE_COLUMN_KEYS, DEFAULT_STEP_TABLE_COLUMNS, DEFAULT_STEP_TOKEN_COMBO_FORMAT, STEP_TOKEN_SEGMENT_ALIASES, POPOVER_WIDTH_MODES, MIN_POPOVER_WIDTH, MAX_POPOVER_WIDTH, DEFAULT_POPOVER_WIDTH, resolveLocaleFromLanguageTag, normalizeLanguageSetting, normalizeThemeAccent, normalizeThemePack, normalizeThemePackTone, normalizeThemePackReducedMotion, normalizeFontScale, normalizeModelDisplayMode, normalizePopoverWidthMode, normalizePopoverWidth, parseStepTokenComboSegments, normalizeStepTokenComboFormat, normalizePluginUpdateMode, normalizeWindowMountMode, normalizeWeeklyLimitMode, normalizeTopbarCapsuleSlots, normalizeCliStatusLineSlots, resolveEffectiveCliStatusLineSlots, normalizeOverviewMetrics, normalizeOverviewModules, normalizeHoverModules, normalizeMetricCardStyle, normalizeOverviewMetricStyle, normalizeHoverMetricStyle, normalizeHoverSyncOverviewMetrics, normalizeHoverMetrics, resolveEffectiveMetricMatrixConfig, normalizeStepTableColumns, normalizeStandalonePort, normalizeModernUi, CONTEXT_AGENT_MODES, DEFAULT_CONTEXT_AGENT_MODE, QUOTA_DISPLAY_MODES, DEFAULT_QUOTA_DISPLAY_MODE, normalizeQuotaDisplayMode, ACCOUNT_QUOTA_REFRESH_MINUTES, DEFAULT_ACCOUNT_QUOTA_REFRESH_MINUTES, normalizeAccountQuotaRefreshMinutes, normalizeContextAgentMode, normalizeExperimentalQuotaReservation, normalizeExperimentalModernUi, normalizeAutoConfigureLaunch, normalizeEnableRemoteSshTelemetry, normalizeDeveloperModeEnabled, normalizeRiskyFeaturesEnabled, isRiskyFeaturesGateOpen, isContextWindowFeatureActive, isAccountSwitchFeatureActive };
+return { SUPPORTED_LOCALES, SUPPORTED_LANGUAGES, THEME_ACCENT_KEYS, THEME_PACK_KEYS, THEME_PACK_TONE_KEYS, DEFAULT_THEME_PACK, DEFAULT_THEME_PACK_TONE, FONT_SCALE_KEYS, TOPBAR_SLOT_KEYS, DEFAULT_TOPBAR_SLOTS, MIN_TOPBAR_SLOTS, MAX_TOPBAR_SLOTS, DEFAULT_CLI_STATUSLINE_SLOTS, MIN_CLI_STATUSLINE_SLOTS, MAX_CLI_STATUSLINE_SLOTS, CLI_STATUSLINE_PRESETS, OVERVIEW_MODULE_KEYS, DEFAULT_OVERVIEW_MODULES, DEFAULT_HOVER_MODULES, METRIC_CARD_STYLES, HOVER_METRIC_STYLES, DEFAULT_OVERVIEW_METRIC_STYLE, DEFAULT_HOVER_METRIC_STYLE, DEFAULT_HOVER_SYNC_OVERVIEW_METRICS, MAX_LARGE_METRIC_SLOTS, OVERVIEW_METRIC_KEYS, DEFAULT_OVERVIEW_METRICS, DEFAULT_HOVER_METRICS, STEP_TABLE_COLUMN_KEYS, DEFAULT_STEP_TABLE_COLUMNS, DEFAULT_STEP_TOKEN_COMBO_FORMAT, STEP_TOKEN_SEGMENT_ALIASES, POPOVER_WIDTH_MODES, MIN_POPOVER_WIDTH, MAX_POPOVER_WIDTH, DEFAULT_POPOVER_WIDTH, resolveLocaleFromLanguageTag, normalizeLanguageSetting, normalizeThemeAccent, normalizeThemePack, normalizeThemePackTone, normalizeThemePackReducedMotion, MASCOT_AI_MODES, DEFAULT_MASCOT_AI, normalizeMascotAi, normalizeFontScale, normalizeModelDisplayMode, normalizePopoverWidthMode, normalizePopoverWidth, parseStepTokenComboSegments, normalizeStepTokenComboFormat, normalizePluginUpdateMode, normalizeWindowMountMode, normalizeWeeklyLimitMode, normalizeTopbarCapsuleSlots, normalizeCliStatusLineSlots, resolveEffectiveCliStatusLineSlots, normalizeOverviewMetrics, normalizeOverviewModules, normalizeHoverModules, normalizeMetricCardStyle, normalizeOverviewMetricStyle, normalizeHoverMetricStyle, normalizeHoverSyncOverviewMetrics, normalizeHoverMetrics, resolveEffectiveMetricMatrixConfig, normalizeStepTableColumns, normalizeStandalonePort, normalizeModernUi, CONTEXT_AGENT_MODES, DEFAULT_CONTEXT_AGENT_MODE, QUOTA_DISPLAY_MODES, DEFAULT_QUOTA_DISPLAY_MODE, normalizeQuotaDisplayMode, ACCOUNT_QUOTA_REFRESH_MINUTES, DEFAULT_ACCOUNT_QUOTA_REFRESH_MINUTES, normalizeAccountQuotaRefreshMinutes, normalizeContextAgentMode, normalizeExperimentalQuotaReservation, normalizeExperimentalModernUi, normalizeAutoConfigureLaunch, normalizeEnableRemoteSshTelemetry, normalizeDeveloperModeEnabled, normalizeRiskyFeaturesEnabled, isRiskyFeaturesGateOpen, isContextWindowFeatureActive, isAccountSwitchFeatureActive };
 })();
 
 // --- shared/currency-catalog.mjs ---
@@ -4475,6 +4511,28 @@ const I18N_MESSAGES_ZH_CN = Object.freeze({
   'settings.gen.themePackToneLight': 'Light (Terms)',
   'settings.gen.themePackToneFull': 'Full (Voice)',
   'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.mascotAiTitle': 'Mascot AI',
+  'settings.gen.mascotAiEnable': 'Enable AI for Mascot',
+  'settings.gen.mascotAiAskEnable': 'Quick Q&A Chips',
+  'settings.gen.mascotAiMode': 'Provider Mode',
+  'settings.gen.mascotAiModeApiKey': 'API Key (Gemini)',
+  'settings.gen.mascotAiModeCli': 'gemini-api CLI',
+  'settings.gen.mascotAiKeyLabel': 'Gemini API Key',
+  'settings.gen.mascotAiSaveKey': 'Save Key',
+  'settings.gen.mascotAiClearKey': 'Clear',
+  'settings.gen.mascotAiKeyStored': 'Key saved on backend',
+  'settings.gen.mascotAiKeyEnv': 'Using GEMINI_API_KEY env',
+  'settings.gen.mascotAiKeyMissing': 'No API key configured',
+  'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
+  'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiCaps': 'Rate & Quota Guard',
+  'settings.gen.mascotAiSchedule': 'Active Hours',
+  'settings.gen.mascotAiLogToday': 'Today (Mascot AI)',
+  'settings.gen.mascotAiLogTotal': 'Total (Mascot AI)',
+  'settings.gen.mascotAiCallsUnit': 'calls',
+  'settings.gen.mascotAiLogRefresh': 'Refresh Log',
+  'settings.gen.mascotAiLogClear': 'Clear Log',
+  'settings.gen.mascotAiLogEmpty': 'No Mascot AI calls logged yet',
   'settings.gen.themePackPreviewBtn': 'Preview Effect',
   'settings.gen.updateTitle': '版本更新',
   'settings.gen.updateMode': '更新方式',
@@ -6254,6 +6312,28 @@ const I18N_MESSAGES_ZH_TW = Object.freeze({
   'settings.gen.themePackToneLight': 'Light (Terms)',
   'settings.gen.themePackToneFull': 'Full (Voice)',
   'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.mascotAiTitle': 'Mascot AI',
+  'settings.gen.mascotAiEnable': 'Enable AI for Mascot',
+  'settings.gen.mascotAiAskEnable': 'Quick Q&A Chips',
+  'settings.gen.mascotAiMode': 'Provider Mode',
+  'settings.gen.mascotAiModeApiKey': 'API Key (Gemini)',
+  'settings.gen.mascotAiModeCli': 'gemini-api CLI',
+  'settings.gen.mascotAiKeyLabel': 'Gemini API Key',
+  'settings.gen.mascotAiSaveKey': 'Save Key',
+  'settings.gen.mascotAiClearKey': 'Clear',
+  'settings.gen.mascotAiKeyStored': 'Key saved on backend',
+  'settings.gen.mascotAiKeyEnv': 'Using GEMINI_API_KEY env',
+  'settings.gen.mascotAiKeyMissing': 'No API key configured',
+  'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
+  'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiCaps': 'Rate & Quota Guard',
+  'settings.gen.mascotAiSchedule': 'Active Hours',
+  'settings.gen.mascotAiLogToday': 'Today (Mascot AI)',
+  'settings.gen.mascotAiLogTotal': 'Total (Mascot AI)',
+  'settings.gen.mascotAiCallsUnit': 'calls',
+  'settings.gen.mascotAiLogRefresh': 'Refresh Log',
+  'settings.gen.mascotAiLogClear': 'Clear Log',
+  'settings.gen.mascotAiLogEmpty': 'No Mascot AI calls logged yet',
   'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_ZH_TW };
@@ -7022,6 +7102,28 @@ const I18N_MESSAGES_EN_US = Object.freeze({
   'settings.gen.themePackToneLight': 'Light (Terms)',
   'settings.gen.themePackToneFull': 'Full (Voice)',
   'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.mascotAiTitle': 'Mascot AI',
+  'settings.gen.mascotAiEnable': 'Enable AI for Mascot',
+  'settings.gen.mascotAiAskEnable': 'Quick Q&A Chips',
+  'settings.gen.mascotAiMode': 'Provider Mode',
+  'settings.gen.mascotAiModeApiKey': 'API Key (Gemini)',
+  'settings.gen.mascotAiModeCli': 'gemini-api CLI',
+  'settings.gen.mascotAiKeyLabel': 'Gemini API Key',
+  'settings.gen.mascotAiSaveKey': 'Save Key',
+  'settings.gen.mascotAiClearKey': 'Clear',
+  'settings.gen.mascotAiKeyStored': 'Key saved on backend',
+  'settings.gen.mascotAiKeyEnv': 'Using GEMINI_API_KEY env',
+  'settings.gen.mascotAiKeyMissing': 'No API key configured',
+  'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
+  'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiCaps': 'Rate & Quota Guard',
+  'settings.gen.mascotAiSchedule': 'Active Hours',
+  'settings.gen.mascotAiLogToday': 'Today (Mascot AI)',
+  'settings.gen.mascotAiLogTotal': 'Total (Mascot AI)',
+  'settings.gen.mascotAiCallsUnit': 'calls',
+  'settings.gen.mascotAiLogRefresh': 'Refresh Log',
+  'settings.gen.mascotAiLogClear': 'Clear Log',
+  'settings.gen.mascotAiLogEmpty': 'No Mascot AI calls logged yet',
   'settings.gen.themePackPreviewBtn': 'Preview Effect',
   'settings.gen.updateTitle': 'Updates & Pricing',
   'settings.gen.updateMode': 'Update Policy',
@@ -8801,6 +8903,28 @@ const I18N_MESSAGES_JA_JP = Object.freeze({
   'settings.gen.themePackToneLight': 'Light (Terms)',
   'settings.gen.themePackToneFull': 'Full (Voice)',
   'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.mascotAiTitle': 'Mascot AI',
+  'settings.gen.mascotAiEnable': 'Enable AI for Mascot',
+  'settings.gen.mascotAiAskEnable': 'Quick Q&A Chips',
+  'settings.gen.mascotAiMode': 'Provider Mode',
+  'settings.gen.mascotAiModeApiKey': 'API Key (Gemini)',
+  'settings.gen.mascotAiModeCli': 'gemini-api CLI',
+  'settings.gen.mascotAiKeyLabel': 'Gemini API Key',
+  'settings.gen.mascotAiSaveKey': 'Save Key',
+  'settings.gen.mascotAiClearKey': 'Clear',
+  'settings.gen.mascotAiKeyStored': 'Key saved on backend',
+  'settings.gen.mascotAiKeyEnv': 'Using GEMINI_API_KEY env',
+  'settings.gen.mascotAiKeyMissing': 'No API key configured',
+  'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
+  'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiCaps': 'Rate & Quota Guard',
+  'settings.gen.mascotAiSchedule': 'Active Hours',
+  'settings.gen.mascotAiLogToday': 'Today (Mascot AI)',
+  'settings.gen.mascotAiLogTotal': 'Total (Mascot AI)',
+  'settings.gen.mascotAiCallsUnit': 'calls',
+  'settings.gen.mascotAiLogRefresh': 'Refresh Log',
+  'settings.gen.mascotAiLogClear': 'Clear Log',
+  'settings.gen.mascotAiLogEmpty': 'No Mascot AI calls logged yet',
   'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_JA_JP };
@@ -10062,6 +10186,28 @@ const I18N_MESSAGES_KO_KR = Object.freeze({
   'settings.gen.themePackToneLight': 'Light (Terms)',
   'settings.gen.themePackToneFull': 'Full (Voice)',
   'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.mascotAiTitle': 'Mascot AI',
+  'settings.gen.mascotAiEnable': 'Enable AI for Mascot',
+  'settings.gen.mascotAiAskEnable': 'Quick Q&A Chips',
+  'settings.gen.mascotAiMode': 'Provider Mode',
+  'settings.gen.mascotAiModeApiKey': 'API Key (Gemini)',
+  'settings.gen.mascotAiModeCli': 'gemini-api CLI',
+  'settings.gen.mascotAiKeyLabel': 'Gemini API Key',
+  'settings.gen.mascotAiSaveKey': 'Save Key',
+  'settings.gen.mascotAiClearKey': 'Clear',
+  'settings.gen.mascotAiKeyStored': 'Key saved on backend',
+  'settings.gen.mascotAiKeyEnv': 'Using GEMINI_API_KEY env',
+  'settings.gen.mascotAiKeyMissing': 'No API key configured',
+  'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
+  'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiCaps': 'Rate & Quota Guard',
+  'settings.gen.mascotAiSchedule': 'Active Hours',
+  'settings.gen.mascotAiLogToday': 'Today (Mascot AI)',
+  'settings.gen.mascotAiLogTotal': 'Total (Mascot AI)',
+  'settings.gen.mascotAiCallsUnit': 'calls',
+  'settings.gen.mascotAiLogRefresh': 'Refresh Log',
+  'settings.gen.mascotAiLogClear': 'Clear Log',
+  'settings.gen.mascotAiLogEmpty': 'No Mascot AI calls logged yet',
   'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_KO_KR };
@@ -11323,6 +11469,28 @@ const I18N_MESSAGES_DE_DE = Object.freeze({
   'settings.gen.themePackToneLight': 'Light (Terms)',
   'settings.gen.themePackToneFull': 'Full (Voice)',
   'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.mascotAiTitle': 'Mascot AI',
+  'settings.gen.mascotAiEnable': 'Enable AI for Mascot',
+  'settings.gen.mascotAiAskEnable': 'Quick Q&A Chips',
+  'settings.gen.mascotAiMode': 'Provider Mode',
+  'settings.gen.mascotAiModeApiKey': 'API Key (Gemini)',
+  'settings.gen.mascotAiModeCli': 'gemini-api CLI',
+  'settings.gen.mascotAiKeyLabel': 'Gemini API Key',
+  'settings.gen.mascotAiSaveKey': 'Save Key',
+  'settings.gen.mascotAiClearKey': 'Clear',
+  'settings.gen.mascotAiKeyStored': 'Key saved on backend',
+  'settings.gen.mascotAiKeyEnv': 'Using GEMINI_API_KEY env',
+  'settings.gen.mascotAiKeyMissing': 'No API key configured',
+  'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
+  'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiCaps': 'Rate & Quota Guard',
+  'settings.gen.mascotAiSchedule': 'Active Hours',
+  'settings.gen.mascotAiLogToday': 'Today (Mascot AI)',
+  'settings.gen.mascotAiLogTotal': 'Total (Mascot AI)',
+  'settings.gen.mascotAiCallsUnit': 'calls',
+  'settings.gen.mascotAiLogRefresh': 'Refresh Log',
+  'settings.gen.mascotAiLogClear': 'Clear Log',
+  'settings.gen.mascotAiLogEmpty': 'No Mascot AI calls logged yet',
   'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_DE_DE };
@@ -12584,6 +12752,28 @@ const I18N_MESSAGES_FR_FR = Object.freeze({
   'settings.gen.themePackToneLight': 'Light (Terms)',
   'settings.gen.themePackToneFull': 'Full (Voice)',
   'settings.gen.themePackReducedMotion': 'Reduce Theme Pack Motion',
+  'settings.gen.mascotAiTitle': 'Mascot AI',
+  'settings.gen.mascotAiEnable': 'Enable AI for Mascot',
+  'settings.gen.mascotAiAskEnable': 'Quick Q&A Chips',
+  'settings.gen.mascotAiMode': 'Provider Mode',
+  'settings.gen.mascotAiModeApiKey': 'API Key (Gemini)',
+  'settings.gen.mascotAiModeCli': 'gemini-api CLI',
+  'settings.gen.mascotAiKeyLabel': 'Gemini API Key',
+  'settings.gen.mascotAiSaveKey': 'Save Key',
+  'settings.gen.mascotAiClearKey': 'Clear',
+  'settings.gen.mascotAiKeyStored': 'Key saved on backend',
+  'settings.gen.mascotAiKeyEnv': 'Using GEMINI_API_KEY env',
+  'settings.gen.mascotAiKeyMissing': 'No API key configured',
+  'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
+  'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiCaps': 'Rate & Quota Guard',
+  'settings.gen.mascotAiSchedule': 'Active Hours',
+  'settings.gen.mascotAiLogToday': 'Today (Mascot AI)',
+  'settings.gen.mascotAiLogTotal': 'Total (Mascot AI)',
+  'settings.gen.mascotAiCallsUnit': 'calls',
+  'settings.gen.mascotAiLogRefresh': 'Refresh Log',
+  'settings.gen.mascotAiLogClear': 'Clear Log',
+  'settings.gen.mascotAiLogEmpty': 'No Mascot AI calls logged yet',
   'settings.gen.themePackPreviewBtn': 'Preview Effect',
 });
 return { I18N_MESSAGES_FR_FR };
@@ -13352,6 +13542,28 @@ const I18N_MESSAGES_VI_VN = Object.freeze({
   'settings.gen.themePackToneLight': 'Nhẹ (Thuật ngữ)',
   'settings.gen.themePackToneFull': 'Đậm (Giọng nhân vật)',
   'settings.gen.themePackReducedMotion': 'Giảm hiệu ứng gói chủ đề',
+  'settings.gen.mascotAiTitle': 'AI Linh vật',
+  'settings.gen.mascotAiEnable': 'Bật AI cho linh vật',
+  'settings.gen.mascotAiAskEnable': 'Hỏi đáp nhanh (?)',
+  'settings.gen.mascotAiMode': 'Cơ chế chạy',
+  'settings.gen.mascotAiModeApiKey': 'API Key (Gemini)',
+  'settings.gen.mascotAiModeCli': 'gemini-api CLI',
+  'settings.gen.mascotAiKeyLabel': 'Khóa Gemini API',
+  'settings.gen.mascotAiSaveKey': 'Lưu Key',
+  'settings.gen.mascotAiClearKey': 'Xóa',
+  'settings.gen.mascotAiKeyStored': 'Đã lưu key ở backend',
+  'settings.gen.mascotAiKeyEnv': 'Đang dùng biến GEMINI_API_KEY',
+  'settings.gen.mascotAiKeyMissing': 'Chưa cấu hình API key',
+  'settings.gen.mascotAiCliHint': 'Dùng lệnh gemini-api CLI đã đăng nhập sẵn trên máy',
+  'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiCaps': 'Giới hạn gọi & Quota',
+  'settings.gen.mascotAiSchedule': 'Khung giờ chạy',
+  'settings.gen.mascotAiLogToday': 'Hôm nay (AI Linh vật)',
+  'settings.gen.mascotAiLogTotal': 'Tổng (AI Linh vật)',
+  'settings.gen.mascotAiCallsUnit': 'lần',
+  'settings.gen.mascotAiLogRefresh': 'Làm mới log',
+  'settings.gen.mascotAiLogClear': 'Xóa log',
+  'settings.gen.mascotAiLogEmpty': 'Chưa có lượt gọi AI linh vật nào',
   'settings.gen.themePackPreviewBtn': 'Thử hiệu ứng',
   'settings.gen.updateTitle': 'Cập nhật & Bảng giá',
   'settings.gen.updateMode': 'Chính sách cập nhật',
@@ -20516,7 +20728,7 @@ return { fetchHostI18nStatus, refreshHostI18nManifest, selectHostI18nLanguage, u
 })();
 
 // --- src/store/telemetryStore.js ---
-const { extractHostRouteCascadeId, telemetryStore, clearConsumptionRangeCache, clearConversationViewCache, CLIENT_TOPBAR_SLOT_KEYS, DEFAULT_CLIENT_TOPBAR_SLOTS, DEFAULT_CLIENT_CONTEXT_AGENT_MODE, CLIENT_CLI_STATUSLINE_PRESETS, DEFAULT_CLIENT_CLI_STATUSLINE_SLOTS, CLIENT_OVERVIEW_MODULE_KEYS, DEFAULT_CLIENT_OVERVIEW_MODULES, DEFAULT_CLIENT_HOVER_MODULES, DEFAULT_CLIENT_HOVER_SYNC_OVERVIEW_METRICS, DEFAULT_CLIENT_HOVER_METRIC_STYLE, DEFAULT_CLIENT_HOVER_METRICS, DEFAULT_CLIENT_OVERVIEW_METRIC_STYLE, MAX_CLIENT_LARGE_METRIC_SLOTS, CLIENT_OVERVIEW_METRIC_KEYS, DEFAULT_CLIENT_OVERVIEW_METRICS, CLIENT_STEP_COLUMN_KEYS, DEFAULT_CLIENT_STEP_COLUMNS, DEFAULT_CLIENT_STEP_TOKEN_COMBO_FORMAT, MIN_CLIENT_POPOVER_WIDTH, MAX_CLIENT_POPOVER_WIDTH, DEFAULT_CLIENT_POPOVER_WIDTH, DEFAULT_CLIENT_QUOTA_DISPLAY_MODE, parseClientStepTokenComboSegments, normalizeClientStepTokenComboFormat, normalizeClientPopoverWidthMode, normalizeClientPopoverWidth, normalizeClientModelDisplayMode, normalizeClientTopbarSlots, normalizeClientContextAgentMode, normalizeClientQuotaDisplayMode, normalizeClientExperimentalQuotaReservation, normalizeClientAccountQuotaRefreshMinutes, normalizeClientCliStatusLineSlots, getDefaultCtxInspectorAgentId, resolveOverlayCtxInspectorAgentId, resolveEffectiveClientCliStatusLineSlots, normalizeClientHoverModules, normalizeClientHoverSyncOverviewMetrics, normalizeClientHoverMetricStyle, normalizeClientHoverMetrics, normalizeClientOverviewModules, normalizeClientOverviewMetricStyle, normalizeClientOverviewMetrics, resolveEffectiveClientMetricMatrixConfig, normalizeClientStepColumns, normalizeClientUpdateMode, normalizeClientWindowMountMode, normalizeClientDisplayCurrency, isEquivalentTelemetry, resetTelemetryForEndpointSwitch, fetchTelemetry, selectConversation, selectConsumptionTimeRange, selectConsumptionCyclePool, prefetchConsumptionPresets, saveSettingsPatch, saveModelContextWindow, resetAllSettings, rebuildTrajectoryCache, triggerCloudSync, triggerFxSync, normalizeClientAutoConfigureLaunch, normalizeClientEnableRemoteSshTelemetry, triggerBridgeHostRelaunch, triggerCliStatusLineAction, fetchSessionMigrationCatalog, fetchQuotaReservationLog, executeSessionMigration, fetchLocalSessionsList, fetchSessionCleanupPreview, deleteLocalSessionsAction, redactLocalLedgerPrivacy, revealLocalSessionPathAction, triggerPluginUpdate, startAsyncTelemetryLoop, stopAsyncTelemetryLoop, resolveHostRouteMatch, resolveScopedConversation, isMacHostPlatform } = (() => {
+const { extractHostRouteCascadeId, telemetryStore, clearConsumptionRangeCache, clearConversationViewCache, CLIENT_TOPBAR_SLOT_KEYS, DEFAULT_CLIENT_TOPBAR_SLOTS, DEFAULT_CLIENT_CONTEXT_AGENT_MODE, CLIENT_CLI_STATUSLINE_PRESETS, DEFAULT_CLIENT_CLI_STATUSLINE_SLOTS, CLIENT_OVERVIEW_MODULE_KEYS, DEFAULT_CLIENT_OVERVIEW_MODULES, DEFAULT_CLIENT_HOVER_MODULES, DEFAULT_CLIENT_HOVER_SYNC_OVERVIEW_METRICS, DEFAULT_CLIENT_HOVER_METRIC_STYLE, DEFAULT_CLIENT_HOVER_METRICS, DEFAULT_CLIENT_OVERVIEW_METRIC_STYLE, MAX_CLIENT_LARGE_METRIC_SLOTS, CLIENT_OVERVIEW_METRIC_KEYS, DEFAULT_CLIENT_OVERVIEW_METRICS, CLIENT_STEP_COLUMN_KEYS, DEFAULT_CLIENT_STEP_COLUMNS, DEFAULT_CLIENT_STEP_TOKEN_COMBO_FORMAT, MIN_CLIENT_POPOVER_WIDTH, MAX_CLIENT_POPOVER_WIDTH, DEFAULT_CLIENT_POPOVER_WIDTH, DEFAULT_CLIENT_QUOTA_DISPLAY_MODE, parseClientStepTokenComboSegments, normalizeClientStepTokenComboFormat, normalizeClientPopoverWidthMode, normalizeClientPopoverWidth, normalizeClientModelDisplayMode, normalizeClientTopbarSlots, normalizeClientContextAgentMode, normalizeClientQuotaDisplayMode, normalizeClientExperimentalQuotaReservation, normalizeClientAccountQuotaRefreshMinutes, normalizeClientCliStatusLineSlots, getDefaultCtxInspectorAgentId, resolveOverlayCtxInspectorAgentId, resolveEffectiveClientCliStatusLineSlots, normalizeClientHoverModules, normalizeClientHoverSyncOverviewMetrics, normalizeClientHoverMetricStyle, normalizeClientHoverMetrics, normalizeClientOverviewModules, normalizeClientOverviewMetricStyle, normalizeClientOverviewMetrics, resolveEffectiveClientMetricMatrixConfig, normalizeClientStepColumns, normalizeClientUpdateMode, normalizeClientWindowMountMode, normalizeClientDisplayCurrency, isEquivalentTelemetry, resetTelemetryForEndpointSwitch, fetchTelemetry, selectConversation, selectConsumptionTimeRange, selectConsumptionCyclePool, prefetchConsumptionPresets, saveSettingsPatch, saveModelContextWindow, resetAllSettings, rebuildTrajectoryCache, triggerCloudSync, triggerFxSync, normalizeClientAutoConfigureLaunch, normalizeClientEnableRemoteSshTelemetry, triggerBridgeHostRelaunch, triggerCliStatusLineAction, fetchSessionMigrationCatalog, callMascotAiAction, fetchQuotaReservationLog, executeSessionMigration, fetchLocalSessionsList, fetchSessionCleanupPreview, deleteLocalSessionsAction, redactLocalLedgerPrivacy, revealLocalSessionPathAction, triggerPluginUpdate, startAsyncTelemetryLoop, stopAsyncTelemetryLoop, resolveHostRouteMatch, resolveScopedConversation, isMacHostPlatform } = (() => {
 const CASCADE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function extractHostRouteCascadeId() {
@@ -21003,6 +21215,7 @@ function isEquivalentTelemetry(prev, next) {
   if ((pSet?.themePack ?? DEFAULT_THEME_PACK) !== (nSet?.themePack ?? DEFAULT_THEME_PACK)) return false;
   if ((pSet?.themePackTone ?? DEFAULT_THEME_PACK_TONE) !== (nSet?.themePackTone ?? DEFAULT_THEME_PACK_TONE)) return false;
   if (Boolean(pSet?.themePackReducedMotion) !== Boolean(nSet?.themePackReducedMotion)) return false;
+  if (JSON.stringify(pSet?.mascotAi ?? null) !== JSON.stringify(nSet?.mascotAi ?? null)) return false;
   if ((pSet?.fontScale ?? 'md') !== (nSet?.fontScale ?? 'md')) return false;
   if (resolveSettingsModernUi(pSet) !== resolveSettingsModernUi(nSet)) return false;
   if ((prev.hostPlatform || '') !== (next.hostPlatform || '')) return false;
@@ -22840,6 +23053,13 @@ async function fetchSessionMigrationCatalog() {
   }
 }
 
+async function callMascotAiAction(action, payload = undefined) {
+  return callSidecarApi('/api/settings', {
+    method: 'POST',
+    body: { __mascotAiAction: String(action), ...(payload ? { payload } : {}) },
+  });
+}
+
 async function fetchQuotaReservationLog() {
   try {
     return await callSidecarApi('/api/quota-reservation/log', { method: 'GET' });
@@ -23195,7 +23415,7 @@ function isMacHostPlatform(telemetry) {
   }
   return false;
 }
-return { extractHostRouteCascadeId, telemetryStore, clearConsumptionRangeCache, clearConversationViewCache, CLIENT_TOPBAR_SLOT_KEYS, DEFAULT_CLIENT_TOPBAR_SLOTS, DEFAULT_CLIENT_CONTEXT_AGENT_MODE, CLIENT_CLI_STATUSLINE_PRESETS, DEFAULT_CLIENT_CLI_STATUSLINE_SLOTS, CLIENT_OVERVIEW_MODULE_KEYS, DEFAULT_CLIENT_OVERVIEW_MODULES, DEFAULT_CLIENT_HOVER_MODULES, DEFAULT_CLIENT_HOVER_SYNC_OVERVIEW_METRICS, DEFAULT_CLIENT_HOVER_METRIC_STYLE, DEFAULT_CLIENT_HOVER_METRICS, DEFAULT_CLIENT_OVERVIEW_METRIC_STYLE, MAX_CLIENT_LARGE_METRIC_SLOTS, CLIENT_OVERVIEW_METRIC_KEYS, DEFAULT_CLIENT_OVERVIEW_METRICS, CLIENT_STEP_COLUMN_KEYS, DEFAULT_CLIENT_STEP_COLUMNS, DEFAULT_CLIENT_STEP_TOKEN_COMBO_FORMAT, MIN_CLIENT_POPOVER_WIDTH, MAX_CLIENT_POPOVER_WIDTH, DEFAULT_CLIENT_POPOVER_WIDTH, DEFAULT_CLIENT_QUOTA_DISPLAY_MODE, parseClientStepTokenComboSegments, normalizeClientStepTokenComboFormat, normalizeClientPopoverWidthMode, normalizeClientPopoverWidth, normalizeClientModelDisplayMode, normalizeClientTopbarSlots, normalizeClientContextAgentMode, normalizeClientQuotaDisplayMode, normalizeClientExperimentalQuotaReservation, normalizeClientAccountQuotaRefreshMinutes, normalizeClientCliStatusLineSlots, getDefaultCtxInspectorAgentId, resolveOverlayCtxInspectorAgentId, resolveEffectiveClientCliStatusLineSlots, normalizeClientHoverModules, normalizeClientHoverSyncOverviewMetrics, normalizeClientHoverMetricStyle, normalizeClientHoverMetrics, normalizeClientOverviewModules, normalizeClientOverviewMetricStyle, normalizeClientOverviewMetrics, resolveEffectiveClientMetricMatrixConfig, normalizeClientStepColumns, normalizeClientUpdateMode, normalizeClientWindowMountMode, normalizeClientDisplayCurrency, isEquivalentTelemetry, resetTelemetryForEndpointSwitch, fetchTelemetry, selectConversation, selectConsumptionTimeRange, selectConsumptionCyclePool, prefetchConsumptionPresets, saveSettingsPatch, saveModelContextWindow, resetAllSettings, rebuildTrajectoryCache, triggerCloudSync, triggerFxSync, normalizeClientAutoConfigureLaunch, normalizeClientEnableRemoteSshTelemetry, triggerBridgeHostRelaunch, triggerCliStatusLineAction, fetchSessionMigrationCatalog, fetchQuotaReservationLog, executeSessionMigration, fetchLocalSessionsList, fetchSessionCleanupPreview, deleteLocalSessionsAction, redactLocalLedgerPrivacy, revealLocalSessionPathAction, triggerPluginUpdate, startAsyncTelemetryLoop, stopAsyncTelemetryLoop, resolveHostRouteMatch, resolveScopedConversation, isMacHostPlatform };
+return { extractHostRouteCascadeId, telemetryStore, clearConsumptionRangeCache, clearConversationViewCache, CLIENT_TOPBAR_SLOT_KEYS, DEFAULT_CLIENT_TOPBAR_SLOTS, DEFAULT_CLIENT_CONTEXT_AGENT_MODE, CLIENT_CLI_STATUSLINE_PRESETS, DEFAULT_CLIENT_CLI_STATUSLINE_SLOTS, CLIENT_OVERVIEW_MODULE_KEYS, DEFAULT_CLIENT_OVERVIEW_MODULES, DEFAULT_CLIENT_HOVER_MODULES, DEFAULT_CLIENT_HOVER_SYNC_OVERVIEW_METRICS, DEFAULT_CLIENT_HOVER_METRIC_STYLE, DEFAULT_CLIENT_HOVER_METRICS, DEFAULT_CLIENT_OVERVIEW_METRIC_STYLE, MAX_CLIENT_LARGE_METRIC_SLOTS, CLIENT_OVERVIEW_METRIC_KEYS, DEFAULT_CLIENT_OVERVIEW_METRICS, CLIENT_STEP_COLUMN_KEYS, DEFAULT_CLIENT_STEP_COLUMNS, DEFAULT_CLIENT_STEP_TOKEN_COMBO_FORMAT, MIN_CLIENT_POPOVER_WIDTH, MAX_CLIENT_POPOVER_WIDTH, DEFAULT_CLIENT_POPOVER_WIDTH, DEFAULT_CLIENT_QUOTA_DISPLAY_MODE, parseClientStepTokenComboSegments, normalizeClientStepTokenComboFormat, normalizeClientPopoverWidthMode, normalizeClientPopoverWidth, normalizeClientModelDisplayMode, normalizeClientTopbarSlots, normalizeClientContextAgentMode, normalizeClientQuotaDisplayMode, normalizeClientExperimentalQuotaReservation, normalizeClientAccountQuotaRefreshMinutes, normalizeClientCliStatusLineSlots, getDefaultCtxInspectorAgentId, resolveOverlayCtxInspectorAgentId, resolveEffectiveClientCliStatusLineSlots, normalizeClientHoverModules, normalizeClientHoverSyncOverviewMetrics, normalizeClientHoverMetricStyle, normalizeClientHoverMetrics, normalizeClientOverviewModules, normalizeClientOverviewMetricStyle, normalizeClientOverviewMetrics, resolveEffectiveClientMetricMatrixConfig, normalizeClientStepColumns, normalizeClientUpdateMode, normalizeClientWindowMountMode, normalizeClientDisplayCurrency, isEquivalentTelemetry, resetTelemetryForEndpointSwitch, fetchTelemetry, selectConversation, selectConsumptionTimeRange, selectConsumptionCyclePool, prefetchConsumptionPresets, saveSettingsPatch, saveModelContextWindow, resetAllSettings, rebuildTrajectoryCache, triggerCloudSync, triggerFxSync, normalizeClientAutoConfigureLaunch, normalizeClientEnableRemoteSshTelemetry, triggerBridgeHostRelaunch, triggerCliStatusLineAction, fetchSessionMigrationCatalog, callMascotAiAction, fetchQuotaReservationLog, executeSessionMigration, fetchLocalSessionsList, fetchSessionCleanupPreview, deleteLocalSessionsAction, redactLocalLedgerPrivacy, revealLocalSessionPathAction, triggerPluginUpdate, startAsyncTelemetryLoop, stopAsyncTelemetryLoop, resolveHostRouteMatch, resolveScopedConversation, isMacHostPlatform };
 })();
 
 // --- src/components/ui/TopLongPillNav.js ---
@@ -45091,6 +45311,410 @@ const HostI18nCard = defineComponent({
 return { HostI18nCard };
 })();
 
+// --- src/components/settings/MascotAiCard.js ---
+const { MascotAiCard } = (() => {
+function formatLogTime(ts) {
+  if (!Number.isFinite(ts) || ts <= 0) return '--:--';
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function formatTok(n) {
+  const num = Number(n || 0);
+  if (!Number.isFinite(num) || num <= 0) return '0';
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}k`;
+  return String(Math.round(num));
+}
+
+const MascotAiCard = defineComponent({
+  name: 'MascotAiCard',
+  setup({ props, onCleanup }) {
+    let draftCfg = { ...DEFAULT_MASCOT_AI };
+    let statusData = null;
+    let hasLoaded = false;
+    let destroyed = false;
+    let feedbackTimer = null;
+
+    const titleEl = h('span', { text: t('settings.gen.mascotAiTitle') });
+    const statusBadgeEl = h('span', { className: 'mascot-ai-badge', text: t('settings.str.off') });
+    const feedbackEl = h('span', { className: 'settings-feedback', text: '' });
+
+    function showFeedback(msg, ms = 1800) {
+      if (feedbackTimer) clearTimeout(feedbackTimer);
+      patchText(feedbackEl, msg);
+      if (ms > 0) {
+        feedbackTimer = setTimeout(() => {
+          feedbackTimer = null;
+          if (!destroyed) patchText(feedbackEl, '');
+        }, ms);
+      }
+    }
+
+    async function persistConfig(patch) {
+      const next = normalizeMascotAi({ ...draftCfg, ...patch });
+      draftCfg = next;
+      renderConfig();
+      showFeedback(t('settings.saving'), 0);
+      try {
+        await saveSettingsPatch({ mascotAi: next });
+        showFeedback(t('settings.saved'), 1500);
+        void loadStatus(true);
+      } catch {
+        showFeedback(t('settings.saveFailed'), 2400);
+      }
+    }
+
+    const enableLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiEnable') });
+    const enableToggleBtn = h('button', {
+      type: 'button',
+      className: 'mascot-ai-toggle-btn',
+      text: t('settings.str.off'),
+      onClick: () => void persistConfig({ enabled: !draftCfg.enabled }),
+    });
+
+    const askLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiAskEnable') });
+    const askToggleBtn = h('button', {
+      type: 'button',
+      className: 'mascot-ai-toggle-btn',
+      text: t('settings.str.on'),
+      onClick: () => void persistConfig({ askEnabled: !draftCfg.askEnabled }),
+    });
+
+    const modeLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiMode') });
+    const modeApiKeyBtn = h('button', {
+      type: 'button',
+      className: 'mascot-ai-pill-btn',
+      text: t('settings.gen.mascotAiModeApiKey'),
+      onClick: () => void persistConfig({ mode: 'api-key' }),
+    });
+    const modeCliBtn = h('button', {
+      type: 'button',
+      className: 'mascot-ai-pill-btn',
+      text: t('settings.gen.mascotAiModeCli'),
+      onClick: () => void persistConfig({ mode: 'cli' }),
+    });
+
+    const keyLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiKeyLabel') });
+    const keyInputEl = h('input', {
+      type: 'password',
+      className: 'mascot-ai-input',
+      placeholder: 'AIza...',
+      autocomplete: 'off',
+    });
+    const keyStatusEl = h('span', { className: 'settings-hint-text', text: '' });
+    const saveKeyBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiSaveKey'),
+      onClick: async () => {
+        const val = String(keyInputEl.value || '').trim();
+        if (!val) return;
+        showFeedback(t('settings.saving'), 0);
+        try {
+          const res = await callMascotAiAction('set_key', { apiKey: val });
+          if (res?.ok) {
+            keyInputEl.value = '';
+            statusData = res;
+            renderStatus();
+            showFeedback(t('settings.saved'), 1500);
+          } else {
+            showFeedback(t('settings.saveFailed'), 2400);
+          }
+        } catch {
+          showFeedback(t('settings.saveFailed'), 2400);
+        }
+      },
+    });
+    const clearKeyBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiClearKey'),
+      onClick: async () => {
+        try {
+          const res = await callMascotAiAction('set_key', { apiKey: '' });
+          statusData = res;
+          renderStatus();
+          showFeedback(t('settings.saved'), 1500);
+        } catch {
+          showFeedback(t('settings.saveFailed'), 2400);
+        }
+      },
+    });
+    const apiKeyRow = h('div', { className: 'form-row' }, [
+      keyLabelEl,
+      h('div', { className: 'mascot-ai-inline-row' }, [keyInputEl, saveKeyBtn, clearKeyBtn]),
+      keyStatusEl,
+    ]);
+    const cliHintEl = h('span', { className: 'settings-hint-text', text: t('settings.gen.mascotAiCliHint') });
+    const cliHintRow = h('div', { className: 'form-row', hidden: true }, [cliHintEl]);
+
+    const modelLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiModel') });
+    const modelInputEl = h('input', {
+      type: 'text',
+      className: 'mascot-ai-input',
+      value: DEFAULT_MASCOT_AI.model,
+      onChange: () => void persistConfig({ model: modelInputEl.value }),
+    });
+    const modelPresets = ['gemini-4-hydrogen', 'gemini-3.8-flash-n'].map((m) =>
+      h('button', {
+        type: 'button',
+        className: 'mascot-ai-chip-btn',
+        text: m,
+        onClick: () => {
+          modelInputEl.value = m;
+          void persistConfig({ model: m });
+        },
+      })
+    );
+
+    const limitLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiCaps') });
+    const maxCallsInput = h('input', {
+      type: 'number',
+      className: 'mascot-ai-num-input',
+      min: 1,
+      max: 120,
+      value: String(DEFAULT_MASCOT_AI.maxCallsPerHour),
+      onChange: () => void persistConfig({ maxCallsPerHour: maxCallsInput.value }),
+    });
+    const pausePctInput = h('input', {
+      type: 'number',
+      className: 'mascot-ai-num-input',
+      min: 0,
+      max: 90,
+      value: String(DEFAULT_MASCOT_AI.pauseBelowQuotaPct),
+      onChange: () => void persistConfig({ pauseBelowQuotaPct: pausePctInput.value }),
+    });
+
+    const scheduleLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiSchedule') });
+    const scheduleToggleBtn = h('button', {
+      type: 'button',
+      className: 'mascot-ai-toggle-btn',
+      text: t('settings.str.off'),
+      onClick: () => void persistConfig({ scheduleEnabled: !draftCfg.scheduleEnabled }),
+    });
+    const startHourInput = h('input', {
+      type: 'number',
+      className: 'mascot-ai-num-input',
+      min: 0,
+      max: 23,
+      value: String(DEFAULT_MASCOT_AI.startHour),
+      onChange: () => void persistConfig({ startHour: startHourInput.value }),
+    });
+    const endHourInput = h('input', {
+      type: 'number',
+      className: 'mascot-ai-num-input',
+      min: 0,
+      max: 23,
+      value: String(DEFAULT_MASCOT_AI.endHour),
+      onChange: () => void persistConfig({ endHour: endHourInput.value }),
+    });
+
+    const usageTodayValEl = h('strong', { className: 'cell-value', text: '0' });
+    const usageTodaySubEl = h('span', { className: 'cell-sub', text: '0 tok' });
+    const usageTotalValEl = h('strong', { className: 'cell-value', text: '0' });
+    const usageTotalSubEl = h('span', { className: 'cell-sub', text: '0 tok' });
+    const usageTodayLabelEl = h('span', { className: 'cell-label', text: t('settings.gen.mascotAiLogToday') });
+    const usageTotalLabelEl = h('span', { className: 'cell-label', text: t('settings.gen.mascotAiLogTotal') });
+    const recentListEl = h('div', { className: 'mascot-ai-log-list' });
+    const refreshLogBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiLogRefresh'),
+      onClick: () => void loadStatus(true),
+    });
+    const clearLogBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiLogClear'),
+      onClick: async () => {
+        try {
+          statusData = await callMascotAiAction('clear_log');
+          renderStatus();
+        } catch {
+
+        }
+      },
+    });
+
+    function renderConfig() {
+      patchText(
+        statusBadgeEl,
+        !draftCfg.enabled
+          ? t('settings.str.off')
+          : draftCfg.mode === 'cli'
+            ? 'CLI'
+            : 'API Key'
+      );
+      patchClasses(statusBadgeEl, { 'is-active': draftCfg.enabled });
+      patchText(enableToggleBtn, draftCfg.enabled ? t('settings.str.on') : t('settings.str.off'));
+      patchClasses(enableToggleBtn, { 'is-on': draftCfg.enabled });
+      patchText(askToggleBtn, draftCfg.askEnabled ? t('settings.str.on') : t('settings.str.off'));
+      patchClasses(askToggleBtn, { 'is-on': draftCfg.askEnabled });
+      patchClasses(modeApiKeyBtn, { 'is-active': draftCfg.mode === 'api-key' });
+      patchClasses(modeCliBtn, { 'is-active': draftCfg.mode === 'cli' });
+      patchAttr(apiKeyRow, 'hidden', draftCfg.mode !== 'api-key');
+      patchAttr(cliHintRow, 'hidden', draftCfg.mode !== 'cli');
+      modelInputEl.value = draftCfg.model;
+      maxCallsInput.value = String(draftCfg.maxCallsPerHour);
+      pausePctInput.value = String(draftCfg.pauseBelowQuotaPct);
+      patchText(
+        scheduleToggleBtn,
+        draftCfg.scheduleEnabled ? t('settings.str.on') : t('settings.str.off')
+      );
+      patchClasses(scheduleToggleBtn, { 'is-on': draftCfg.scheduleEnabled });
+      startHourInput.value = String(draftCfg.startHour);
+      endHourInput.value = String(draftCfg.endHour);
+      patchAttr(startHourInput, 'disabled', !draftCfg.scheduleEnabled);
+      patchAttr(endHourInput, 'disabled', !draftCfg.scheduleEnabled);
+    }
+
+    function renderStatus() {
+      if (!statusData) return;
+      const keySrc = statusData.keySource || 'none';
+      patchText(
+        keyStatusEl,
+        keySrc === 'stored'
+          ? t('settings.gen.mascotAiKeyStored')
+          : keySrc === 'env'
+            ? t('settings.gen.mascotAiKeyEnv')
+            : t('settings.gen.mascotAiKeyMissing')
+      );
+      const u = statusData.usage || {};
+      const today = u.today || { calls: 0, totalTokens: 0 };
+      const total = u.total || { calls: 0, inputTokens: 0, outputTokens: 0, thoughtTokens: 0, totalTokens: 0 };
+      patchText(usageTodayValEl, `${today.calls} ${t('settings.gen.mascotAiCallsUnit')}`);
+      patchText(usageTodaySubEl, `${formatTok(today.totalTokens)} tok`);
+      patchText(usageTotalValEl, `${total.calls} ${t('settings.gen.mascotAiCallsUnit')}`);
+      patchText(
+        usageTotalSubEl,
+        `${formatTok(total.totalTokens)} tok (${formatTok(total.inputTokens)} in / ${formatTok(total.outputTokens)} out)`
+      );
+      recentListEl.textContent = '';
+      const recent = Array.isArray(u.recent) ? u.recent.slice(0, 8) : [];
+      if (recent.length === 0) {
+        recentListEl.appendChild(
+          h('span', { className: 'settings-hint-text', text: t('settings.gen.mascotAiLogEmpty') })
+        );
+      } else {
+        for (const e of recent) {
+          const line = `${formatLogTime(e.ts)} · ${e.mode} · ${e.purpose} · ${e.ok ? `${e.totalTokens || 0} tok (${e.latencyMs || 0}ms)` : e.error || 'err'}`;
+          recentListEl.appendChild(
+            h('div', { className: `mascot-ai-log-row${e.ok ? '' : ' is-err'}`, text: line })
+          );
+        }
+      }
+      props.onLayoutChange?.();
+    }
+
+    async function loadStatus(force = false) {
+      if (destroyed || (hasLoaded && !force)) return;
+      hasLoaded = true;
+      try {
+        const res = await callMascotAiAction('status');
+        if (!destroyed && res?.ok) {
+          statusData = res;
+          renderStatus();
+        }
+      } catch {
+
+      }
+    }
+
+    const rootEl = h('section', { className: 'panel mascot-ai-card' }, [
+      h('div', { className: 'panel-header' }, [
+        h('span', { className: 'panel-title' }, [
+          createSvgIcon('sparkles', { size: 13 }),
+          titleEl,
+          statusBadgeEl,
+        ]),
+        feedbackEl,
+      ]),
+      h('div', { className: 'form-row' }, [
+        enableLabelEl,
+        h('div', { className: 'mascot-ai-inline-row' }, [enableToggleBtn, askLabelEl, askToggleBtn]),
+      ]),
+      h('div', { className: 'form-row' }, [
+        modeLabelEl,
+        h('div', { className: 'mascot-ai-inline-row' }, [modeApiKeyBtn, modeCliBtn]),
+      ]),
+      apiKeyRow,
+      cliHintRow,
+      h('div', { className: 'form-row' }, [
+        modelLabelEl,
+        h('div', { className: 'mascot-ai-inline-row' }, [modelInputEl, ...modelPresets]),
+      ]),
+      h('div', { className: 'form-row' }, [
+        limitLabelEl,
+        h('div', { className: 'mascot-ai-inline-row' }, [
+          maxCallsInput,
+          h('span', { className: 'settings-hint-text', text: '/h · <' }),
+          pausePctInput,
+          h('span', { className: 'settings-hint-text', text: '% quota' }),
+        ]),
+      ]),
+      h('div', { className: 'form-row' }, [
+        scheduleLabelEl,
+        h('div', { className: 'mascot-ai-inline-row' }, [
+          scheduleToggleBtn,
+          startHourInput,
+          h('span', { className: 'settings-hint-text', text: 'h →' }),
+          endHourInput,
+          h('span', { className: 'settings-hint-text', text: 'h' }),
+        ]),
+      ]),
+      h('div', { className: 'dual-grid' }, [
+        h('div', { className: 'matrix-cell' }, [usageTodayLabelEl, usageTodayValEl, usageTodaySubEl]),
+        h('div', { className: 'matrix-cell' }, [usageTotalLabelEl, usageTotalValEl, usageTotalSubEl]),
+      ]),
+      recentListEl,
+      h('div', { className: 'cloud-actions-row' }, [refreshLogBtn, clearLogBtn]),
+    ]);
+
+    renderConfig();
+    onCleanup(() => {
+      destroyed = true;
+      if (feedbackTimer) clearTimeout(feedbackTimer);
+    });
+
+    return {
+      el: rootEl,
+      refs: {
+        loadStatus,
+        renderSettings(settings) {
+          draftCfg = normalizeMascotAi(settings?.mascotAi);
+          renderConfig();
+        },
+        refreshLabels() {
+          patchText(titleEl, t('settings.gen.mascotAiTitle'));
+          patchText(enableLabelEl, t('settings.gen.mascotAiEnable'));
+          patchText(askLabelEl, t('settings.gen.mascotAiAskEnable'));
+          patchText(modeLabelEl, t('settings.gen.mascotAiMode'));
+          patchText(modeApiKeyBtn, t('settings.gen.mascotAiModeApiKey'));
+          patchText(modeCliBtn, t('settings.gen.mascotAiModeCli'));
+          patchText(keyLabelEl, t('settings.gen.mascotAiKeyLabel'));
+          patchText(saveKeyBtn, t('settings.gen.mascotAiSaveKey'));
+          patchText(clearKeyBtn, t('settings.gen.mascotAiClearKey'));
+          patchText(cliHintEl, t('settings.gen.mascotAiCliHint'));
+          patchText(modelLabelEl, t('settings.gen.mascotAiModel'));
+          patchText(limitLabelEl, t('settings.gen.mascotAiCaps'));
+          patchText(scheduleLabelEl, t('settings.gen.mascotAiSchedule'));
+          patchText(usageTodayLabelEl, t('settings.gen.mascotAiLogToday'));
+          patchText(usageTotalLabelEl, t('settings.gen.mascotAiLogTotal'));
+          patchText(refreshLogBtn, t('settings.gen.mascotAiLogRefresh'));
+          patchText(clearLogBtn, t('settings.gen.mascotAiLogClear'));
+          renderConfig();
+          renderStatus();
+        },
+      },
+    };
+  },
+});
+return { MascotAiCard };
+})();
+
 // --- src/themepacks/eventTracker.js ---
 const { LOW_QUOTA_USED_PCT, subscribeThemePackEvents, triggerThemePackBurstEffect, processQuotaThemePackEvents, triggerThemePackPreviewEvent } = (() => {
 const RESET_SOON_5H_MS = 10 * 60 * 1000;
@@ -45149,7 +45773,7 @@ function triggerThemePackBurstEffect(doc = typeof document !== 'undefined' ? doc
   }, 1500);
 }
 
-function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = false) {
+function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = false, extraMeta = null) {
   const now = Date.now();
   const prev = emittedCooldown.get(cooldownKey) || 0;
   if (now - prev < cooldownMs) return false;
@@ -45168,6 +45792,7 @@ function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = fals
     detail: resolved.detail,
     tone: resolved.tone,
     durationMs: 6500,
+    ...(extraMeta || {}),
   });
   if (withBurst) {
     triggerThemePackBurstEffect();
@@ -45214,23 +45839,54 @@ function processQuotaThemePackEvents(quotas) {
       }
 
       if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT && prev.used5h < LOW_QUOTA_USED_PCT) {
+        const rem5h = Math.max(0, Math.round(100 - used5h));
         emitEventOnce(
           `low5h:${poolKey}`,
           15 * 60 * 1000,
           'quotaLow',
-          { pool: poolLabel, used: Math.round(used5h), remaining: Math.max(0, Math.round(100 - used5h)) },
-          false
+          { pool: poolLabel, used: Math.round(used5h), remaining: rem5h },
+          false,
+          { windowType: '5h', pool: poolLabel, usedPct: Math.round(used5h), remainingPct: rem5h }
         );
       }
-    } else if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
 
-      emitEventOnce(
-        `low5h:${poolKey}`,
-        15 * 60 * 1000,
-        'quotaLow',
-        { pool: poolLabel, used: Math.round(used5h), remaining: Math.max(0, Math.round(100 - used5h)) },
-        false
-      );
+      if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT && prev.usedWk < LOW_QUOTA_USED_PCT) {
+        const remWk = Math.max(0, Math.round(100 - usedWk));
+        const wkLabel = `${poolLabel} (Tuần)`;
+        emitEventOnce(
+          `lowWk:${poolKey}`,
+          30 * 60 * 1000,
+          'quotaLow',
+          { pool: wkLabel, used: Math.round(usedWk), remaining: remWk },
+          false,
+          { windowType: 'weekly', pool: wkLabel, usedPct: Math.round(usedWk), remainingPct: remWk }
+        );
+      }
+    } else {
+
+      if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
+        const rem5h = Math.max(0, Math.round(100 - used5h));
+        emitEventOnce(
+          `low5h:${poolKey}`,
+          15 * 60 * 1000,
+          'quotaLow',
+          { pool: poolLabel, used: Math.round(used5h), remaining: rem5h },
+          false,
+          { windowType: '5h', pool: poolLabel, usedPct: Math.round(used5h), remainingPct: rem5h }
+        );
+      }
+      if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT) {
+        const remWk = Math.max(0, Math.round(100 - usedWk));
+        const wkLabel = `${poolLabel} (Tuần)`;
+        emitEventOnce(
+          `lowWk:${poolKey}`,
+          30 * 60 * 1000,
+          'quotaLow',
+          { pool: wkLabel, used: Math.round(usedWk), remaining: remWk },
+          false,
+          { windowType: 'weekly', pool: wkLabel, usedPct: Math.round(usedWk), remainingPct: remWk }
+        );
+      }
     }
 
     lastPoolSnapshot.set(poolKey, {
@@ -45529,18 +46185,103 @@ function findLowestRemainingPool(quotas) {
   if (!quotas || !Array.isArray(quotas.pools)) return null;
   let worst = null;
   for (const pool of quotas.pools) {
-    const used = Number(pool?.usedPct);
-    if (!Number.isFinite(used) || used < LOW_QUOTA_USED_PCT) continue;
-    if (!worst || used > worst.used) {
-      worst = {
-        poolKey: String(pool?.poolKey || pool?.family || pool?.poolLabel || 'Pool'),
-        poolLabel: String(pool?.poolLabel || pool?.family || pool?.poolKey || 'Pool'),
-        used: Math.round(used),
-        remaining: Math.max(0, Math.round(100 - used)),
-      };
+    const baseLabel = String(pool?.poolLabel || pool?.family || pool?.poolKey || 'Pool');
+    const baseKey = String(pool?.poolKey || pool?.family || pool?.poolLabel || 'Pool');
+    const used5h = Number(pool?.usedPct);
+    if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
+      if (!worst || used5h > worst.used) {
+        worst = {
+          poolKey: `${baseKey}:5h`,
+          poolLabel: baseLabel,
+          used: Math.round(used5h),
+          remaining: Math.max(0, Math.round(100 - used5h)),
+          windowType: '5h',
+        };
+      }
+    }
+    const usedWk = Number(pool?.weeklyUsedPct ?? pool?.weekly?.usedPct);
+    if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT) {
+      if (!worst || usedWk > worst.used) {
+        worst = {
+          poolKey: `${baseKey}:wk`,
+          poolLabel: `${baseLabel} (Tuần)`,
+          used: Math.round(usedWk),
+          remaining: Math.max(0, Math.round(100 - usedWk)),
+          windowType: 'weekly',
+        };
+      }
     }
   }
   return worst;
+}
+
+const MASCOT_QUICK_QUESTIONS = Object.freeze([
+  { id: 'quota', label: 'Quota 5g & tuần?', question: 'Tình trạng quota 5 giờ và quota tuần hiện tại thế nào?' },
+  { id: 'reset', label: 'Bao lâu reset?', question: 'Còn bao lâu nữa thì reset quota 5 giờ?' },
+  { id: 'running', label: 'Đang chạy gì?', question: 'Hiện có bao nhiêu phiên đang chạy và đang xử lý tác vụ gì?' },
+  { id: 'advice', label: 'Khuyên dùng?', question: 'Với mức quota hiện tại nên dùng tiếp hay tiết kiệm?' },
+]);
+
+function buildTelemetryFacts(telemetry, rawRunningList, extra = {}) {
+  const pools = Array.isArray(telemetry?.quotas?.pools)
+    ? telemetry.quotas.pools.slice(0, 4).map((p) => {
+        const used5h = Number(p?.usedPct);
+        const usedWk = Number(p?.weeklyUsedPct ?? p?.weekly?.usedPct);
+        return {
+          label: String(p?.poolLabel || p?.family || p?.poolKey || 'Pool'),
+          remainingPct: Number.isFinite(used5h) ? Math.max(0, Math.round(100 - used5h)) : undefined,
+          weeklyRemainingPct: Number.isFinite(usedWk) ? Math.max(0, Math.round(100 - usedWk)) : undefined,
+        };
+      })
+    : [];
+  const lowest = findLowestRemainingPool(telemetry?.quotas);
+  const workingText = resolveChatbarWorkingStatus(rawRunningList);
+  return {
+    event: extra.eventKey || 'status',
+    pool: extra.pool || lowest?.poolLabel || pools[0]?.label || '',
+    remainingPct: extra.remainingPct ?? lowest?.remaining ?? pools[0]?.remainingPct,
+    weeklyRemainingPct: pools[0]?.weeklyRemainingPct,
+    runningCount: Array.isArray(rawRunningList) ? rawRunningList.length : 0,
+    activity: workingText || '',
+    pools,
+  };
+}
+
+function buildLocalQuickAnswer(questionId, telemetry, rawRunningList) {
+  const pools = Array.isArray(telemetry?.quotas?.pools) ? telemetry.quotas.pools : [];
+  if (questionId === 'quota' || questionId === 'advice') {
+    if (pools.length === 0) return 'Chưa có dữ liệu quota từ máy chủ.';
+    const parts = pools.slice(0, 3).map((p) => {
+      const lbl = String(p?.poolLabel || p?.family || p?.poolKey || 'Pool');
+      const u5 = Number(p?.usedPct);
+      const uw = Number(p?.weeklyUsedPct ?? p?.weekly?.usedPct);
+      const s5 = Number.isFinite(u5) ? `5g còn ${Math.max(0, Math.round(100 - u5))}%` : '';
+      const sw = Number.isFinite(uw) ? `Tuần còn ${Math.max(0, Math.round(100 - uw))}%` : '';
+      return `${lbl}: ${[s5, sw].filter(Boolean).join(', ')}`;
+    });
+    const lowest = findLowestRemainingPool(telemetry?.quotas);
+    const tip = lowest ? ` (${lowest.poolLabel} sắp cạn, nên tiết kiệm.)` : ' (Mức dùng ổn định.)';
+    return parts.join(' | ') + tip;
+  }
+  if (questionId === 'reset') {
+    const now = Date.now();
+    const parts = [];
+    for (const p of pools.slice(0, 2)) {
+      const lbl = String(p?.poolLabel || p?.family || p?.poolKey || 'Pool');
+      const ms = p?.resetTime ? Date.parse(String(p.resetTime)) : 0;
+      if (Number.isFinite(ms) && ms > now) {
+        const mins = Math.max(1, Math.ceil((ms - now) / 60000));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        parts.push(`${lbl}: ${h > 0 ? `${h}g ${m}p` : `${m}p`} nữa`);
+      }
+    }
+    return parts.length > 0 ? `Thời gian hồi 5g — ${parts.join(' · ')}` : 'Chưa rõ mốc reset tiếp theo.';
+  }
+  const runCount = Array.isArray(rawRunningList) ? rawRunningList.length : 0;
+  const act = resolveChatbarWorkingStatus(rawRunningList);
+  if (runCount === 0) return 'Hiện tại không có phiên nào đang chạy.';
+  return act ? `Đang chạy ${runCount} phiên: ${act}.` : `Hiện có ${runCount} phiên đang hoạt động.`;
 }
 
 function resolveChatbarWorkingStatus(rawRunningList) {
@@ -45604,12 +46345,24 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
   bubbleBody.className = 'tp-chatbar-bubble-body';
   const bubbleMeta = doc.createElement('span');
   bubbleMeta.className = 'tp-chatbar-bubble-meta';
+  const qaChipsRow = doc.createElement('div');
+  qaChipsRow.className = 'tp-chatbar-qa-chips';
+  qaChipsRow.hidden = true;
   bubbleBody.appendChild(bubbleText);
   bubbleBody.appendChild(bubbleMeta);
+  bubbleBody.appendChild(qaChipsRow);
   bubbleEl.appendChild(bubbleDot);
   bubbleEl.appendChild(bubbleBody);
 
+  const askBtn = doc.createElement('button');
+  askBtn.type = 'button';
+  askBtn.className = 'tp-chatbar-ask-btn';
+  askBtn.textContent = '?';
+  askBtn.title = 'Hỏi nhanh linh vật';
+  askBtn.setAttribute('aria-label', 'Hỏi nhanh linh vật');
+
   root.appendChild(mascotBtn);
+  root.appendChild(askBtn);
   root.appendChild(bubbleEl);
 
   if (insertBefore && insertBefore.parentNode === capsuleShadow) {
@@ -45622,6 +46375,8 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
   let alertTimer = null;
   let jumpTimer = null;
   let dismissedLowQuotaKey = '';
+  let qaMenuOpen = false;
+  let aiSeq = 0;
   let lastSyncPayload = { telemetry: null, rawRunningList: [] };
 
   function triggerMascotJump() {
@@ -45670,6 +46425,10 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
     mascotBtn.classList.toggle('is-low-quota', isLowQuota);
     mascotBtn.classList.toggle('is-working', isWorking);
     alertDot.hidden = !isLowQuota && !activeAlert;
+    const askAllowed = lastSyncPayload.telemetry?.settings?.mascotAi?.askEnabled !== false;
+    askBtn.hidden = !askAllowed;
+    askBtn.classList.toggle('is-open', qaMenuOpen);
+    qaChipsRow.hidden = !qaMenuOpen;
 
     let displayMessage = '';
     let displayTone = 'info';
@@ -45695,9 +46454,11 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
           `${lowPool.poolLabel}: còn ${lowPool.remaining}%`;
         displayTone = 'warn';
       }
+    } else if (qaMenuOpen) {
+      displayMessage = 'Chọn câu hỏi nhanh:';
     }
 
-    if (!displayMessage) {
+    if (!displayMessage && !qaMenuOpen) {
       bubbleEl.hidden = true;
       return;
     }
@@ -45712,9 +46473,13 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
       const used = Number(pool?.usedPct);
       if (!Number.isFinite(used)) continue;
       const label = String(pool?.poolLabel || pool?.family || pool?.poolKey || '');
-      metaParts.push(
-        `${label} ${t('capsule.quotaLeft', { pct: Math.max(0, Math.round(100 - used)) })}`
-      );
+      const rem5h = Math.max(0, Math.round(100 - used));
+      const usedWk = Number(pool?.weeklyUsedPct ?? pool?.weekly?.usedPct);
+      const wkSuffix =
+        Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT
+          ? ` / Tuần ${Math.max(0, Math.round(100 - usedWk))}%`
+          : '';
+      metaParts.push(`${label} ${t('capsule.quotaLeft', { pct: rem5h })}${wkSuffix}`);
     }
     const runCount = lastSyncPayload.rawRunningList.length;
     if (runCount > 0) {
@@ -45728,6 +46493,62 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
     bubbleEl.classList.toggle('tone-success', displayTone === 'success');
     bubbleEl.classList.toggle('is-working', isStatusWorking);
   }
+
+  async function askQuickQuestion(item) {
+    qaMenuOpen = false;
+    const { packId, tone } = getActiveThemePackState();
+    const localReply = buildLocalQuickAnswer(
+      item.id,
+      lastSyncPayload.telemetry,
+      lastSyncPayload.rawRunningList
+    );
+    const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
+    if (!aiCfg?.enabled) {
+      showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+      return;
+    }
+    const seq = ++aiSeq;
+    showTemporaryAlert({ message: `${item.label} ...`, tone: 'info', durationMs: 9000 });
+    try {
+      const res = await callMascotAiAction('generate', {
+        purpose: 'ask',
+        packId,
+        tone,
+        question: item.question,
+        facts: buildTelemetryFacts(lastSyncPayload.telemetry, lastSyncPayload.rawRunningList, {
+          eventKey: `ask_${item.id}`,
+        }),
+      });
+      if (seq !== aiSeq) return;
+      if (res?.ok && res.text) {
+        showTemporaryAlert({ message: res.text, tone: 'info', durationMs: 8500 });
+      } else {
+        showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+      }
+    } catch {
+      if (seq === aiSeq) {
+        showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+      }
+    }
+  }
+
+  for (const item of MASCOT_QUICK_QUESTIONS) {
+    const chip = doc.createElement('button');
+    chip.type = 'button';
+    chip.className = 'tp-chatbar-qa-chip';
+    chip.textContent = item.label;
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      void askQuickQuestion(item);
+    });
+    qaChipsRow.appendChild(chip);
+  }
+
+  const onAskBtnClick = (e) => {
+    e?.stopPropagation?.();
+    qaMenuOpen = !qaMenuOpen;
+    render();
+  };
 
   const onMascotClick = (e) => {
     e?.stopPropagation?.();
@@ -45766,9 +46587,30 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
       tone: ev.tone || 'info',
       durationMs: ev.durationMs || 6500,
     });
+    const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
+    if (!aiCfg?.enabled) return;
+    const { packId, tone } = getActiveThemePackState();
+    const seq = ++aiSeq;
+    void callMascotAiAction('generate', {
+      purpose: 'line',
+      packId,
+      tone,
+      facts: buildTelemetryFacts(lastSyncPayload.telemetry, lastSyncPayload.rawRunningList, ev),
+    })
+      .then((res) => {
+        if (seq === aiSeq && res?.ok && res.text) {
+          showTemporaryAlert({
+            message: res.text,
+            tone: ev.tone || 'info',
+            durationMs: 7500,
+          });
+        }
+      })
+      .catch(() => {});
   });
 
   mascotBtn.addEventListener('click', onMascotClick);
+  askBtn.addEventListener('click', onAskBtnClick);
   bubbleEl.addEventListener('click', onBubbleClick);
 
   function sync(payload = {}) {
@@ -45790,6 +46632,7 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
       if (alertTimer) clearTimeout(alertTimer);
       if (jumpTimer) clearTimeout(jumpTimer);
       mascotBtn.removeEventListener('click', onMascotClick);
+      askBtn.removeEventListener('click', onAskBtnClick);
       bubbleEl.removeEventListener('click', onBubbleClick);
       root.remove();
     },
@@ -46501,8 +47344,13 @@ const SettingsGeneralTab = defineComponent({
       onLayoutChange: () => props.onLayoutChange?.(),
     });
 
+    const mascotAiCard = MascotAiCard({
+      onLayoutChange: () => props.onLayoutChange?.(),
+    });
+
     const rootEl = h('div', { className: 'settings-tab-stack' }, [
       appearancePanel,
+      mascotAiCard.el,
       hostI18nCard.el,
       cloudPanel,
     ]);
@@ -46512,6 +47360,7 @@ const SettingsGeneralTab = defineComponent({
         hostI18nCard.refs.renderBridgeStatus(windowBridge, hostPlatform);
       }
       if (!settings) return;
+      mascotAiCard.refs.renderSettings(settings);
       latestSettings = settings;
       draftLanguage = normalizeI18nLanguage(settings.language);
       draftDisplayCurrency = normalizeClientDisplayCurrency(settings.displayCurrency);
@@ -46672,6 +47521,7 @@ const SettingsGeneralTab = defineComponent({
         patchText(pricingSyncSub, t('quota.loading'));
       }
       hostI18nCard.refs.refreshLabels();
+      mascotAiCard.refs.refreshLabels();
     }
 
     onCleanup(() => {
@@ -46687,6 +47537,7 @@ const SettingsGeneralTab = defineComponent({
       modernUiSwitch.destroy();
       autoUpdateSelect.destroy();
       hostI18nCard.destroy();
+      mascotAiCard.destroy();
     });
 
     return {
@@ -46703,6 +47554,7 @@ const SettingsGeneralTab = defineComponent({
         updatePluginBtn,
         hostI18nCard,
         loadHostI18n: (force = false) => hostI18nCard.refs.load(force),
+        loadMascotAi: (force = false) => mascotAiCard.refs.loadStatus(force),
         renderSettings,
         renderFxStatus,
         renderCloudStatus,
@@ -56153,6 +57005,7 @@ const SettingsView = defineComponent({
           );
         }
         void generalTab.refs.loadHostI18n?.(false);
+        void generalTab.refs.loadMascotAi?.(false);
         if (telemetry?.fxStatus) generalTab.refs.renderFxStatus?.(telemetry.fxStatus);
         if (telemetry?.cloudStatus) generalTab.refs.renderCloudStatus(telemetry.cloudStatus);
       }

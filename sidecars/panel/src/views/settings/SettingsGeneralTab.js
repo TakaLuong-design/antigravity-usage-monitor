@@ -46,6 +46,7 @@ import {
 } from '../../store/telemetryStore.js';
 import { ThemeColorPicker } from '../../components/settings/ThemeColorPicker.js';
 import { HostI18nCard } from '../../components/settings/HostI18nCard.js';
+import { MascotAiCard } from '../../components/settings/MascotAiCard.js';
 import { CustomSelect } from '../../components/ui/CustomSelect.js';
 import { SegmentedControl } from '../../components/ui/SegmentedControl.js';
 import { ToggleSwitch } from '../../components/ui/ToggleSwitch.js';
@@ -753,8 +754,13 @@ export const SettingsGeneralTab = defineComponent({
       onLayoutChange: () => props.onLayoutChange?.(),
     });
 
+    const mascotAiCard = MascotAiCard({
+      onLayoutChange: () => props.onLayoutChange?.(),
+    });
+
     const rootEl = h('div', { className: 'settings-tab-stack' }, [
       appearancePanel,
+      mascotAiCard.el,
       hostI18nCard.el,
       cloudPanel,
     ]);
@@ -764,6 +770,7 @@ export const SettingsGeneralTab = defineComponent({
         hostI18nCard.refs.renderBridgeStatus(windowBridge, hostPlatform);
       }
       if (!settings) return;
+      mascotAiCard.refs.renderSettings(settings);
       latestSettings = settings;
       draftLanguage = normalizeI18nLanguage(settings.language);
       draftDisplayCurrency = normalizeClientDisplayCurrency(settings.displayCurrency);
@@ -924,6 +931,7 @@ export const SettingsGeneralTab = defineComponent({
         patchText(pricingSyncSub, t('quota.loading'));
       }
       hostI18nCard.refs.refreshLabels();
+      mascotAiCard.refs.refreshLabels();
     }
 
     onCleanup(() => {
@@ -939,6 +947,7 @@ export const SettingsGeneralTab = defineComponent({
       modernUiSwitch.destroy();
       autoUpdateSelect.destroy();
       hostI18nCard.destroy();
+      mascotAiCard.destroy();
     });
 
     return {
@@ -955,6 +964,7 @@ export const SettingsGeneralTab = defineComponent({
         updatePluginBtn,
         hostI18nCard,
         loadHostI18n: (force = false) => hostI18nCard.refs.load(force),
+        loadMascotAi: (force = false) => mascotAiCard.refs.loadStatus(force),
         renderSettings,
         renderFxStatus,
         renderCloudStatus,

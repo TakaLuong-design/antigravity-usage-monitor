@@ -93,6 +93,7 @@ import {
 } from './host-i18n/index.mjs';
 import { getEffectiveHostTheme, recordPreloadHostTheme } from './host-theme-store.mjs';
 import { getQuotaReservationLogSnapshot } from './quota-reservation.mjs';
+import { executeMascotAiAction } from './mascot-ai.mjs';
 import {
   authorizeSessionPathsForReveal,
   clearSessionManagerScanCaches,
@@ -996,6 +997,10 @@ export function executeExportFileAction(data, opts = {}) {
   };
 }
 
+export function executeMascotAiBridgeAction(data) {
+  return executeMascotAiAction(data, loadSettings());
+}
+
 export function executeQuotaReservationLogAction() {
   const snapshot = getQuotaReservationLogSnapshot();
   return {
@@ -1276,6 +1281,9 @@ export async function dispatchBridgeApiRequest(pathname, method, data, opts = un
       }
       if (isPlainObject(data) && data.__exportFileAction === 'reveal') {
         return executeRevealFileAction(data.payload || data, opts);
+      }
+      if (isPlainObject(data) && typeof data.__mascotAiAction === 'string') {
+        return executeMascotAiBridgeAction(data);
       }
       if (isPlainObject(data) && data.__quotaReservationAction === 'log') {
         return executeQuotaReservationLogAction();

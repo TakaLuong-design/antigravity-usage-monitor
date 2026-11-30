@@ -7,6 +7,7 @@
 
 import { formatLiveActivityLabel } from '../core/formatters.js';
 import { t } from '../i18n/index.js';
+import { callMascotAiAction } from '../store/telemetryStore.js';
 import { showUiToast } from '../store/uiStore.js';
 import { LOW_QUOTA_USED_PCT, subscribeThemePackEvents } from './eventTracker.js';
 import { getActiveThemePackState, resolveThemePackEvent } from './registry.js';
@@ -271,18 +272,103 @@ function findLowestRemainingPool(quotas) {
   if (!quotas || !Array.isArray(quotas.pools)) return null;
   let worst = null;
   for (const pool of quotas.pools) {
-    const used = Number(pool?.usedPct);
-    if (!Number.isFinite(used) || used < LOW_QUOTA_USED_PCT) continue;
-    if (!worst || used > worst.used) {
-      worst = {
-        poolKey: String(pool?.poolKey || pool?.family || pool?.poolLabel || 'Pool'),
-        poolLabel: String(pool?.poolLabel || pool?.family || pool?.poolKey || 'Pool'),
-        used: Math.round(used),
-        remaining: Math.max(0, Math.round(100 - used)),
-      };
+    const baseLabel = String(pool?.poolLabel || pool?.family || pool?.poolKey || 'Pool');
+    const baseKey = String(pool?.poolKey || pool?.family || pool?.poolLabel || 'Pool');
+    const used5h = Number(pool?.usedPct);
+    if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
+      if (!worst || used5h > worst.used) {
+        worst = {
+          poolKey: `${baseKey}:5h`,
+          poolLabel: baseLabel,
+          used: Math.round(used5h),
+          remaining: Math.max(0, Math.round(100 - used5h)),
+          windowType: '5h',
+        };
+      }
+    }
+    const usedWk = Number(pool?.weeklyUsedPct ?? pool?.weekly?.usedPct);
+    if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT) {
+      if (!worst || usedWk > worst.used) {
+        worst = {
+          poolKey: `${baseKey}:wk`,
+          poolLabel: `${baseLabel} (Tuần)`,
+          used: Math.round(usedWk),
+          remaining: Math.max(0, Math.round(100 - usedWk)),
+          windowType: 'weekly',
+        };
+      }
     }
   }
   return worst;
+}
+
+const MASCOT_QUICK_QUESTIONS = Object.freeze([
+  { id: 'quota', label: 'Quota 5g & tuần?', question: 'Tình trạng quota 5 giờ và quota tuần hiện tại thế nào?' },
+  { id: 'reset', label: 'Bao lâu reset?', question: 'Còn bao lâu nữa thì reset quota 5 giờ?' },
+  { id: 'running', label: 'Đang chạy gì?', question: 'Hiện có bao nhiêu phiên đang chạy và đang xử lý tác vụ gì?' },
+  { id: 'advice', label: 'Khuyên dùng?', question: 'Với mức quota hiện tại nên dùng tiếp hay tiết kiệm?' },
+]);
+
+function buildTelemetryFacts(telemetry, rawRunningList, extra = {}) {
+  const pools = Array.isArray(telemetry?.quotas?.pools)
+    ? telemetry.quotas.pools.slice(0, 4).map((p) => {
+        const used5h = Number(p?.usedPct);
+        const usedWk = Number(p?.weeklyUsedPct ?? p?.weekly?.usedPct);
+        return {
+          label: String(p?.poolLabel || p?.family || p?.poolKey || 'Pool'),
+          remainingPct: Number.isFinite(used5h) ? Math.max(0, Math.round(100 - used5h)) : undefined,
+          weeklyRemainingPct: Number.isFinite(usedWk) ? Math.max(0, Math.round(100 - usedWk)) : undefined,
+        };
+      })
+    : [];
+  const lowest = findLowestRemainingPool(telemetry?.quotas);
+  const workingText = resolveChatbarWorkingStatus(rawRunningList);
+  return {
+    event: extra.eventKey || 'status',
+    pool: extra.pool || lowest?.poolLabel || pools[0]?.label || '',
+    remainingPct: extra.remainingPct ?? lowest?.remaining ?? pools[0]?.remainingPct,
+    weeklyRemainingPct: pools[0]?.weeklyRemainingPct,
+    runningCount: Array.isArray(rawRunningList) ? rawRunningList.length : 0,
+    activity: workingText || '',
+    pools,
+  };
+}
+
+function buildLocalQuickAnswer(questionId, telemetry, rawRunningList) {
+  const pools = Array.isArray(telemetry?.quotas?.pools) ? telemetry.quotas.pools : [];
+  if (questionId === 'quota' || questionId === 'advice') {
+    if (pools.length === 0) return 'Chưa có dữ liệu quota từ máy chủ.';
+    const parts = pools.slice(0, 3).map((p) => {
+      const lbl = String(p?.poolLabel || p?.family || p?.poolKey || 'Pool');
+      const u5 = Number(p?.usedPct);
+      const uw = Number(p?.weeklyUsedPct ?? p?.weekly?.usedPct);
+      const s5 = Number.isFinite(u5) ? `5g còn ${Math.max(0, Math.round(100 - u5))}%` : '';
+      const sw = Number.isFinite(uw) ? `Tuần còn ${Math.max(0, Math.round(100 - uw))}%` : '';
+      return `${lbl}: ${[s5, sw].filter(Boolean).join(', ')}`;
+    });
+    const lowest = findLowestRemainingPool(telemetry?.quotas);
+    const tip = lowest ? ` (${lowest.poolLabel} sắp cạn, nên tiết kiệm.)` : ' (Mức dùng ổn định.)';
+    return parts.join(' | ') + tip;
+  }
+  if (questionId === 'reset') {
+    const now = Date.now();
+    const parts = [];
+    for (const p of pools.slice(0, 2)) {
+      const lbl = String(p?.poolLabel || p?.family || p?.poolKey || 'Pool');
+      const ms = p?.resetTime ? Date.parse(String(p.resetTime)) : 0;
+      if (Number.isFinite(ms) && ms > now) {
+        const mins = Math.max(1, Math.ceil((ms - now) / 60000));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        parts.push(`${lbl}: ${h > 0 ? `${h}g ${m}p` : `${m}p`} nữa`);
+      }
+    }
+    return parts.length > 0 ? `Thời gian hồi 5g — ${parts.join(' · ')}` : 'Chưa rõ mốc reset tiếp theo.';
+  }
+  const runCount = Array.isArray(rawRunningList) ? rawRunningList.length : 0;
+  const act = resolveChatbarWorkingStatus(rawRunningList);
+  if (runCount === 0) return 'Hiện tại không có phiên nào đang chạy.';
+  return act ? `Đang chạy ${runCount} phiên: ${act}.` : `Hiện có ${runCount} phiên đang hoạt động.`;
 }
 
 function resolveChatbarWorkingStatus(rawRunningList) {
@@ -351,12 +437,24 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
   bubbleBody.className = 'tp-chatbar-bubble-body';
   const bubbleMeta = doc.createElement('span');
   bubbleMeta.className = 'tp-chatbar-bubble-meta';
+  const qaChipsRow = doc.createElement('div');
+  qaChipsRow.className = 'tp-chatbar-qa-chips';
+  qaChipsRow.hidden = true;
   bubbleBody.appendChild(bubbleText);
   bubbleBody.appendChild(bubbleMeta);
+  bubbleBody.appendChild(qaChipsRow);
   bubbleEl.appendChild(bubbleDot);
   bubbleEl.appendChild(bubbleBody);
 
+  const askBtn = doc.createElement('button');
+  askBtn.type = 'button';
+  askBtn.className = 'tp-chatbar-ask-btn';
+  askBtn.textContent = '?';
+  askBtn.title = 'Hỏi nhanh linh vật';
+  askBtn.setAttribute('aria-label', 'Hỏi nhanh linh vật');
+
   root.appendChild(mascotBtn);
+  root.appendChild(askBtn);
   root.appendChild(bubbleEl);
 
   if (insertBefore && insertBefore.parentNode === capsuleShadow) {
@@ -369,6 +467,8 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
   let alertTimer = null;
   let jumpTimer = null;
   let dismissedLowQuotaKey = '';
+  let qaMenuOpen = false;
+  let aiSeq = 0;
   let lastSyncPayload = { telemetry: null, rawRunningList: [] };
 
   function triggerMascotJump() {
@@ -417,6 +517,10 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
     mascotBtn.classList.toggle('is-low-quota', isLowQuota);
     mascotBtn.classList.toggle('is-working', isWorking);
     alertDot.hidden = !isLowQuota && !activeAlert;
+    const askAllowed = lastSyncPayload.telemetry?.settings?.mascotAi?.askEnabled !== false;
+    askBtn.hidden = !askAllowed;
+    askBtn.classList.toggle('is-open', qaMenuOpen);
+    qaChipsRow.hidden = !qaMenuOpen;
 
     let displayMessage = '';
     let displayTone = 'info';
@@ -442,9 +546,11 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
           `${lowPool.poolLabel}: còn ${lowPool.remaining}%`;
         displayTone = 'warn';
       }
+    } else if (qaMenuOpen) {
+      displayMessage = 'Chọn câu hỏi nhanh:';
     }
 
-    if (!displayMessage) {
+    if (!displayMessage && !qaMenuOpen) {
       bubbleEl.hidden = true;
       return;
     }
@@ -459,9 +565,13 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
       const used = Number(pool?.usedPct);
       if (!Number.isFinite(used)) continue;
       const label = String(pool?.poolLabel || pool?.family || pool?.poolKey || '');
-      metaParts.push(
-        `${label} ${t('capsule.quotaLeft', { pct: Math.max(0, Math.round(100 - used)) })}`
-      );
+      const rem5h = Math.max(0, Math.round(100 - used));
+      const usedWk = Number(pool?.weeklyUsedPct ?? pool?.weekly?.usedPct);
+      const wkSuffix =
+        Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT
+          ? ` / Tuần ${Math.max(0, Math.round(100 - usedWk))}%`
+          : '';
+      metaParts.push(`${label} ${t('capsule.quotaLeft', { pct: rem5h })}${wkSuffix}`);
     }
     const runCount = lastSyncPayload.rawRunningList.length;
     if (runCount > 0) {
@@ -475,6 +585,62 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
     bubbleEl.classList.toggle('tone-success', displayTone === 'success');
     bubbleEl.classList.toggle('is-working', isStatusWorking);
   }
+
+  async function askQuickQuestion(item) {
+    qaMenuOpen = false;
+    const { packId, tone } = getActiveThemePackState();
+    const localReply = buildLocalQuickAnswer(
+      item.id,
+      lastSyncPayload.telemetry,
+      lastSyncPayload.rawRunningList
+    );
+    const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
+    if (!aiCfg?.enabled) {
+      showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+      return;
+    }
+    const seq = ++aiSeq;
+    showTemporaryAlert({ message: `${item.label} ...`, tone: 'info', durationMs: 9000 });
+    try {
+      const res = await callMascotAiAction('generate', {
+        purpose: 'ask',
+        packId,
+        tone,
+        question: item.question,
+        facts: buildTelemetryFacts(lastSyncPayload.telemetry, lastSyncPayload.rawRunningList, {
+          eventKey: `ask_${item.id}`,
+        }),
+      });
+      if (seq !== aiSeq) return;
+      if (res?.ok && res.text) {
+        showTemporaryAlert({ message: res.text, tone: 'info', durationMs: 8500 });
+      } else {
+        showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+      }
+    } catch {
+      if (seq === aiSeq) {
+        showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+      }
+    }
+  }
+
+  for (const item of MASCOT_QUICK_QUESTIONS) {
+    const chip = doc.createElement('button');
+    chip.type = 'button';
+    chip.className = 'tp-chatbar-qa-chip';
+    chip.textContent = item.label;
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      void askQuickQuestion(item);
+    });
+    qaChipsRow.appendChild(chip);
+  }
+
+  const onAskBtnClick = (e) => {
+    e?.stopPropagation?.();
+    qaMenuOpen = !qaMenuOpen;
+    render();
+  };
 
   const onMascotClick = (e) => {
     e?.stopPropagation?.();
@@ -513,9 +679,30 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
       tone: ev.tone || 'info',
       durationMs: ev.durationMs || 6500,
     });
+    const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
+    if (!aiCfg?.enabled) return;
+    const { packId, tone } = getActiveThemePackState();
+    const seq = ++aiSeq;
+    void callMascotAiAction('generate', {
+      purpose: 'line',
+      packId,
+      tone,
+      facts: buildTelemetryFacts(lastSyncPayload.telemetry, lastSyncPayload.rawRunningList, ev),
+    })
+      .then((res) => {
+        if (seq === aiSeq && res?.ok && res.text) {
+          showTemporaryAlert({
+            message: res.text,
+            tone: ev.tone || 'info',
+            durationMs: 7500,
+          });
+        }
+      })
+      .catch(() => {});
   });
 
   mascotBtn.addEventListener('click', onMascotClick);
+  askBtn.addEventListener('click', onAskBtnClick);
   bubbleEl.addEventListener('click', onBubbleClick);
 
   function sync(payload = {}) {
@@ -537,6 +724,7 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
       if (alertTimer) clearTimeout(alertTimer);
       if (jumpTimer) clearTimeout(jumpTimer);
       mascotBtn.removeEventListener('click', onMascotClick);
+      askBtn.removeEventListener('click', onAskBtnClick);
       bubbleEl.removeEventListener('click', onBubbleClick);
       root.remove();
     },

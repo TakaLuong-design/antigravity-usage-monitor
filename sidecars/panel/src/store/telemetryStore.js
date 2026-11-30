@@ -601,6 +601,7 @@ export function isEquivalentTelemetry(prev, next) {
   if ((pSet?.themePack ?? DEFAULT_THEME_PACK) !== (nSet?.themePack ?? DEFAULT_THEME_PACK)) return false;
   if ((pSet?.themePackTone ?? DEFAULT_THEME_PACK_TONE) !== (nSet?.themePackTone ?? DEFAULT_THEME_PACK_TONE)) return false;
   if (Boolean(pSet?.themePackReducedMotion) !== Boolean(nSet?.themePackReducedMotion)) return false;
+  if (JSON.stringify(pSet?.mascotAi ?? null) !== JSON.stringify(nSet?.mascotAi ?? null)) return false;
   if ((pSet?.fontScale ?? 'md') !== (nSet?.fontScale ?? 'md')) return false;
   if (resolveSettingsModernUi(pSet) !== resolveSettingsModernUi(nSet)) return false;
   if ((prev.hostPlatform || '') !== (next.hostPlatform || '')) return false;
@@ -2462,6 +2463,13 @@ export async function fetchSessionMigrationCatalog() {
       body: { __sessionMigrationAction: 'catalog' },
     });
   }
+}
+
+export async function callMascotAiAction(action, payload = undefined) {
+  return callSidecarApi('/api/settings', {
+    method: 'POST',
+    body: { __mascotAiAction: String(action), ...(payload ? { payload } : {}) },
+  });
 }
 
 export async function fetchQuotaReservationLog() {

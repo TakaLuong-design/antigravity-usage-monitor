@@ -165,3 +165,99 @@ test('Mọi gói không còn lọt chuỗi Subagent/Swarm gốc ở live.act và
   assert.equal(t('live.act.waiting_subagent'), 'Đang chờ Phân thân hồi âm');
   setI18nThemePack('default', 'full', false);
 });
+
+test('Cảnh báo quota tuần (<= 20% còn lại) và Mascot AI 2 cơ chế + log tiêu hao riêng', async () => {
+  const { normalizeMascotAi } = await import('../shared/settings-normalization.mjs');
+  const {
+    runMascotAi,
+    setMascotAiKey,
+    getMascotAiUsageSummary,
+    clearMascotAiUsageLog,
+  } = await import('../backend/mascot-ai.mjs');
+
+  // 1. Weekly low quota emits notification
+  setI18nThemePack('tu-tien', 'full', true);
+  uiStore.setState({ toast: null });
+  processQuotaThemePackEvents({
+    pools: [
+      {
+        poolKey: 'WeeklyTestPool',
+        poolLabel: 'Claude',
+        usedPct: 10,
+        weeklyUsedPct: 82,
+      },
+    ],
+  });
+  const wkToast = uiStore.getState().toast;
+  assert.ok(wkToast && wkToast.message.includes('Claude (Tuần)'), 'Weekly low quota toast emitted');
+  setI18nThemePack('default', 'full', false);
+
+  // 2. Mascot AI normalization, dual-mode switch, schedule/quota guards & dedicated usage log
+  const cfg = normalizeMascotAi({ enabled: true, mode: 'cli', startHour: 9, endHour: 18, maxCallsPerHour: 10 });
+  assert.equal(cfg.enabled, true);
+  assert.equal(cfg.mode, 'cli');
+
+  clearMascotAiUsageLog();
+  setMascotAiKey('AIzaTestKey1234567890');
+  const baseTs = new Date(2026, 10, 30, 14, 0, 0).getTime();
+
+  const apiRes = await runMascotAi(
+    {
+      purpose: 'line',
+      packId: 'tu-tien',
+      tone: 'full',
+      facts: { event: 'quotaLow', pool: 'Claude (Tuần)', remainingPct: 45, weeklyRemainingPct: 18 },
+    },
+    { mascotAi: { enabled: true, mode: 'api-key', model: 'gemini-4-hydrogen', scheduleEnabled: true, startHour: 8, endHour: 22 } },
+    {
+      now: baseTs,
+      callApiKey: async () => ({
+        output_text: 'Linh mạch tuần sắp cạn, Đạo Hữu nên tiết kiệm linh lực.',
+        usage: { total_input_tokens: 120, total_output_tokens: 24, total_thought_tokens: 0, total_tokens: 144 },
+      }),
+    }
+  );
+  const apiBody = JSON.parse(apiRes.body);
+  assert.equal(apiBody.ok, true);
+  assert.equal(apiBody.usage.totalTokens, 144);
+
+  const cliRes = await runMascotAi(
+    {
+      purpose: 'ask',
+      packId: 'tu-tien',
+      tone: 'light',
+      question: 'Tình trạng quota?',
+      facts: { remainingPct: 45, weeklyRemainingPct: 18 },
+    },
+    { mascotAi: { enabled: true, mode: 'cli', model: 'gemini-4-hydrogen' } },
+    {
+      now: baseTs + 10_000,
+      callCli: async () => ({
+        steps: [{ type: 'model_output', content: [{ type: 'text', text: '5g còn 45%, tuần còn 18%.' }] }],
+        usage: { total_input_tokens: 90, total_output_tokens: 15, total_tokens: 105 },
+      }),
+    }
+  );
+  const cliBody = JSON.parse(cliRes.body);
+  assert.equal(cliBody.ok, true);
+
+  // Out of schedule guard
+  const offHoursRes = await runMascotAi(
+    { purpose: 'line', packId: 'tu-tien', facts: { remainingPct: 50 } },
+    { mascotAi: { enabled: true, mode: 'cli', scheduleEnabled: true, startHour: 8, endHour: 12 } },
+    { now: baseTs + 20_000, callCli: async () => { throw new Error('should not call'); } }
+  );
+  assert.equal(JSON.parse(offHoursRes.body).reason, 'out_of_schedule');
+
+  // Dedicated usage log captures both calls & token breakdown
+  const summary = getMascotAiUsageSummary({ now: baseTs + 20_000 });
+  assert.equal(summary.total.calls, 2);
+  assert.equal(summary.total.inputTokens, 210);
+  assert.equal(summary.total.outputTokens, 39);
+  assert.equal(summary.total.totalTokens, 249);
+  assert.equal(summary.byPurpose.line.calls, 1);
+  assert.equal(summary.byPurpose.ask.calls, 1);
+
+  clearMascotAiUsageLog();
+  setMascotAiKey('');
+});

@@ -62,7 +62,7 @@ export function triggerThemePackBurstEffect(doc = typeof document !== 'undefined
   }, 1500);
 }
 
-function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = false) {
+function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = false, extraMeta = null) {
   const now = Date.now();
   const prev = emittedCooldown.get(cooldownKey) || 0;
   if (now - prev < cooldownMs) return false;
@@ -81,6 +81,7 @@ function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = fals
     detail: resolved.detail,
     tone: resolved.tone,
     durationMs: 6500,
+    ...(extraMeta || {}),
   });
   if (withBurst) {
     triggerThemePackBurstEffect();
@@ -128,25 +129,57 @@ export function processQuotaThemePackEvents(quotas) {
         );
       }
 
-      // 4. Detect crossing into low quota (>= 80% used / <= 20% remaining)
+      // 4. Detect crossing into low quota (>= 80% used / <= 20% remaining) for 5h pool
       if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT && prev.used5h < LOW_QUOTA_USED_PCT) {
+        const rem5h = Math.max(0, Math.round(100 - used5h));
         emitEventOnce(
           `low5h:${poolKey}`,
           15 * 60 * 1000,
           'quotaLow',
-          { pool: poolLabel, used: Math.round(used5h), remaining: Math.max(0, Math.round(100 - used5h)) },
-          false
+          { pool: poolLabel, used: Math.round(used5h), remaining: rem5h },
+          false,
+          { windowType: '5h', pool: poolLabel, usedPct: Math.round(used5h), remainingPct: rem5h }
         );
       }
-    } else if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
+
+      // 5. Detect crossing into low quota (>= 80% used / <= 20% remaining) for weekly pool
+      if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT && prev.usedWk < LOW_QUOTA_USED_PCT) {
+        const remWk = Math.max(0, Math.round(100 - usedWk));
+        const wkLabel = `${poolLabel} (Tuần)`;
+        emitEventOnce(
+          `lowWk:${poolKey}`,
+          30 * 60 * 1000,
+          'quotaLow',
+          { pool: wkLabel, used: Math.round(usedWk), remaining: remWk },
+          false,
+          { windowType: 'weekly', pool: wkLabel, usedPct: Math.round(usedWk), remainingPct: remWk }
+        );
+      }
+    } else {
       // Initial snapshot already at <= 20% remaining: alert once per cooldown
-      emitEventOnce(
-        `low5h:${poolKey}`,
-        15 * 60 * 1000,
-        'quotaLow',
-        { pool: poolLabel, used: Math.round(used5h), remaining: Math.max(0, Math.round(100 - used5h)) },
-        false
-      );
+      if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
+        const rem5h = Math.max(0, Math.round(100 - used5h));
+        emitEventOnce(
+          `low5h:${poolKey}`,
+          15 * 60 * 1000,
+          'quotaLow',
+          { pool: poolLabel, used: Math.round(used5h), remaining: rem5h },
+          false,
+          { windowType: '5h', pool: poolLabel, usedPct: Math.round(used5h), remainingPct: rem5h }
+        );
+      }
+      if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT) {
+        const remWk = Math.max(0, Math.round(100 - usedWk));
+        const wkLabel = `${poolLabel} (Tuần)`;
+        emitEventOnce(
+          `lowWk:${poolKey}`,
+          30 * 60 * 1000,
+          'quotaLow',
+          { pool: wkLabel, used: Math.round(usedWk), remaining: remWk },
+          false,
+          { windowType: 'weekly', pool: wkLabel, usedPct: Math.round(usedWk), remainingPct: remWk }
+        );
+      }
     }
 
     lastPoolSnapshot.set(poolKey, {
