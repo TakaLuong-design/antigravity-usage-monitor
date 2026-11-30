@@ -7,8 +7,15 @@ import {
   normalizeThemePackTone,
 } from '../shared/settings-normalization.mjs';
 import { setI18nLanguage, setI18nThemePack, t } from '../src/i18n/index.js';
-import { resolveThemePackIcon, resolveThemePackEvent } from '../src/themepacks/registry.js';
-import { processQuotaThemePackEvents, triggerThemePackPreviewEvent } from '../src/themepacks/eventTracker.js';
+import {
+  THEME_PACK_REGISTRY,
+  resolveThemePackIcon,
+  resolveThemePackEvent,
+} from '../src/themepacks/registry.js';
+import {
+  processQuotaThemePackEvents,
+  triggerThemePackPreviewEvent,
+} from '../src/themepacks/eventTracker.js';
 import { uiStore } from '../src/store/uiStore.js';
 
 test('Theme Pack settings normalize cleanly with safe defaults', () => {
@@ -32,7 +39,7 @@ test('Tensei Slime pack overrides strings in light & full tones and falls back t
   setI18nThemePack('tensei-slime', 'light', false);
   assert.equal(t('nav.overview'), 'Thẩm Định');
   assert.equal(t('fmt.resetSoon'), 'Sắp tiến hóa');
-  assert.equal(t('settings.saved'), 'Đã lưu'); // fallback to vi-VN
+  assert.equal(t('settings.saved'), 'Đã lưu');
   assert.ok(Array.isArray(resolveThemePackIcon('pulse')), 'Slime overrides pulse icon');
 
   setI18nThemePack('tensei-slime', 'full', false);
@@ -40,7 +47,6 @@ test('Tensei Slime pack overrides strings in light & full tones and falls back t
   assert.equal(t('fmt.resetMins', { m: 5 }), 'Cận kề tiến hóa: còn 5p');
   assert.ok(t('header.statusLive').includes('Ciel'));
 
-  // Restore default state
   setI18nThemePack('default', 'full', false);
 });
 
@@ -68,7 +74,35 @@ test('All 6 custom Theme Packs resolve strings, icons, and reset events', () => 
   setI18nThemePack('default', 'full', false);
 });
 
-test('Tensei Slime reset event tracker emits Great Sage toast on 5h reset transition', () => {
+test('Non-Slime packs have zero Ciel/Slime leaks and Endfield uses authentic lore terms', () => {
+  const nonSlimeIds = ['arknights-endfield', 'honkai-star-rail', 'lol', 'dota-2', 'tu-tien'];
+  const forbidden = /(ciel|rimuru|slime|đại hiền|ma tố)/i;
+  for (const id of nonSlimeIds) {
+    const pack = THEME_PACK_REGISTRY[id];
+    const allTexts = [
+      ...Object.values(pack.strings.light),
+      ...Object.values(pack.strings.full),
+      ...Object.values(pack.events).flatMap((ev) => [
+        ev.light.message,
+        ev.light.detail,
+        ev.full.message,
+        ev.full.detail,
+      ]),
+    ];
+    assert.ok(Object.keys(pack.strings.light).length >= 120, `${id} has >= 120 localized keys`);
+    for (const txt of allTexts) {
+      assert.equal(forbidden.test(txt), false, `${id} leaked Slime term in: ${txt}`);
+    }
+  }
+
+  setI18nThemePack('arknights-endfield', 'full', true);
+  assert.ok(t('nav.overview').includes('Lõi Giao Thức'));
+  assert.ok(t('header.scopeAll').includes('Cán viên'));
+  assert.ok(t('ctx.ch.userInput').includes('Quản Lý Viên'));
+  setI18nThemePack('default', 'full', false);
+});
+
+test('Tensei Slime reset event tracker emits Ciel toast on 5h reset transition', () => {
   setI18nThemePack('tensei-slime', 'full', true);
   uiStore.setState({ toast: null });
 
@@ -79,14 +113,27 @@ test('Tensei Slime reset event tracker emits Great Sage toast on 5h reset transi
   const previewToast = uiStore.getState().toast;
   assert.ok(previewToast && previewToast.message.includes('Tiến hóa hoàn tất'));
 
-  // Simulate real quota transition
   uiStore.setState({ toast: null });
   const t0 = Date.now() + 60_000;
   processQuotaThemePackEvents({
-    pools: [{ poolKey: 'TestPool', poolLabel: 'Gemini', usedPct: 80, resetTime: new Date(t0).toISOString() }],
+    pools: [
+      {
+        poolKey: 'TestPool',
+        poolLabel: 'Gemini',
+        usedPct: 80,
+        resetTime: new Date(t0).toISOString(),
+      },
+    ],
   });
   processQuotaThemePackEvents({
-    pools: [{ poolKey: 'TestPool', poolLabel: 'Gemini', usedPct: 0, resetTime: new Date(t0 + 5 * 3600_000).toISOString() }],
+    pools: [
+      {
+        poolKey: 'TestPool',
+        poolLabel: 'Gemini',
+        usedPct: 0,
+        resetTime: new Date(t0 + 5 * 3600_000).toISOString(),
+      },
+    ],
   });
   const resetToast = uiStore.getState().toast;
   assert.ok(resetToast && resetToast.message.includes('Gemini'));

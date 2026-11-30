@@ -169,6 +169,13 @@ const SLIME_LIGHT = Object.freeze({
   'cons.cacheHitRate': 'Tỉ lệ Tái hấp thụ',
   'cons.callsCount': '{calls} lượt niệm',
   'cons.trendTitle': 'Biến thiên Ma tố',
+  'cons.modelsSortTokens': 'Ma tố',
+  'cons.modelsSortCost': 'Ma thạch',
+  'cons.modelsSortSpeed': 'Tốc độ',
+  'cons.modelsSortCalls': 'Lượt niệm',
+  'quota.ratePopTitle': 'Ước tính tốc độ tiêu hao Ma tố',
+  'settings.gen.appearanceTitle': 'Giao diện Đế Quốc Tempest',
+  'settings.gen.updateTitle': 'Cập nhật Kỹ năng & Bảng giá',
   'steps.title': 'Nhật ký Kỹ năng',
   'steps.searchPlaceholder': 'Lọc #bước, model, kỹ năng hoặc lỗi…',
 });

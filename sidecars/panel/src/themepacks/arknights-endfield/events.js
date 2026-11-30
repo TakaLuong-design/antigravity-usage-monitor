@@ -1,52 +1,52 @@
 /**
- * @fileoverview Quota milestone events for Arknights: Endfield theme pack.
+ * @fileoverview Quota milestone events for Arknights: Endfield (Lõi Giao Thức / Quản Lý Viên).
  */
 
 export const THEME_PACK_ENDFIELD_EVENTS = Object.freeze({
   resetSoon5h: {
     light: {
-      message: 'Lưới năng lượng 5g ({pool}) sắp đồng bộ',
-      detail: 'Dự kiến tái nạp hoàn toàn sau {time}',
+      message: 'Lõi Giao Thức 5g ({pool}) sắp tái nạp',
+      detail: 'Dự kiến hồi đầy công suất Lưới Điện sau {time}',
     },
     full: {
-      message: '[AIC SYNC] Lưới năng lượng 5g ({pool}) chuẩn bị đồng bộ lại!',
-      detail: 'PRTS-EF dự báo khôi phục công suất 100% sau {time}.',
+      message: '[LÕI GIAO THỨC] Chuẩn bị tái nạp công suất 5g ({pool})!',
+      detail: 'Perlica báo cáo Quản Lý Viên: Lưới Điện AIC sẽ đạt 100% sau {time}.',
     },
     tone: 'info',
     effectClass: 'tp-ev-soon',
   },
   resetDone5h: {
     light: {
-      message: 'Đồng bộ hoàn tất · Lưới 5g ({pool}) đã đạt 100%',
-      detail: 'Sẵn sàng tiếp tục triển khai tác vụ',
+      message: 'Tái nạp hoàn tất · Lõi Giao Thức 5g ({pool}) đạt 100%',
+      detail: 'Sẵn sàng điều động Cán viên tiếp tục tác chiến',
     },
     full: {
-      message: '[GRID READY] Đồng bộ hoàn tất! Lưới ({pool}) đã tái nạp tối đa.',
-      detail: 'Endministrator có thể tiếp tục vận hành toàn bộ phân khu.',
+      message: '[AIC ONLINE] Lõi Giao Thức ({pool}) đã tái nạp đầy 100%!',
+      detail: 'Quản Lý Viên có thể tiếp tục điều phối toàn bộ Cán viên trên Talos-II.',
     },
     tone: 'ok',
     effectClass: 'tp-ev-burst',
   },
   resetDoneWeekly: {
     light: {
-      message: 'Chu kỳ lưới tuần mới ({pool}) đã được mở',
-      detail: 'Toàn bộ hạn mức năng lượng tuần đã khôi phục',
+      message: 'Chu kỳ Khai Hoang tuần mới ({pool}) đã mở',
+      detail: 'Toàn bộ công suất Lưới Điện AIC tuần đã khôi phục',
     },
     full: {
-      message: '[CYCLE RESET] Mở chu kỳ vận hành tuần mới trên Talos-II ({pool}).',
-      detail: 'Toàn bộ tổ máy AIC đã về mức dự trữ 100%.',
+      message: '[CHU KỲ MỚI] Khai mở chu kỳ Khai Hoang tuần mới trên Talos-II ({pool})!',
+      detail: 'Hệ thống Đế Giang xác nhận toàn bộ Lõi Giao Thức đã về mức dự trữ 100%.',
     },
     tone: 'ok',
     effectClass: 'tp-ev-evolve',
   },
   quotaLow: {
     light: {
-      message: 'Cảnh báo tải cao · Lưới ({pool}) đã dùng {used}%',
-      detail: 'Nên giảm mật độ tác vụ chờ đồng bộ',
+      message: 'Cảnh báo quá tải Lõi ({pool} đã dùng {used}%)',
+      detail: 'Nên giảm số Cán viên xuất kích chờ tái nạp',
     },
     full: {
-      message: '[ALERT] Năng lượng lưới ({pool}) xuống thấp nguy hiểm ({used}% tải)!',
-      detail: 'Khuyến nghị Endministrator chuyển chế độ tiết kiệm tải.',
+      message: '[QUÁ TẢI] Công suất Lõi Giao Thức ({pool}) xuống thấp ({used}% tải)!',
+      detail: 'Perlica khuyến nghị Quản Lý Viên chuyển chế độ tiết kiệm điện lưới.',
     },
     tone: 'warn',
     effectClass: 'tp-ev-low',

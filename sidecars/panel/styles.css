@@ -10449,6 +10449,8 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
   --tp-c3: #f43f5e;
   --tp-glow: rgba(56, 189, 248, 0.42);
   --tp-title-color: #7dd3fc;
+  --tp-mascot-img: var(--tp-slime-mascot-img);
+  --tp-emblem-img: var(--tp-ciel-emblem-img);
 
   
   --surface-bg: #06101e;
@@ -11392,7 +11394,7 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
   height: 24px;
   border-radius: 50%;
   flex-shrink: 0;
-  background-image: var(--tp-emblem-img, var(--tp-ciel-emblem-img));
+  background-image: var(--tp-emblem-img);
   background-size: cover;
   background-position: center;
   border: 1px solid color-mix(in srgb, var(--tp-c3) 80%, transparent);
@@ -11419,7 +11421,7 @@ html[data-standalone="true"][data-modern-ui="true"] .app-shell {
 
 :root[data-theme-pack]:not([data-theme-pack='default']) .tp-mascot-avatar,
 :host([data-theme-pack]:not([data-theme-pack='default'])) .tp-mascot-avatar {
-  background-image: var(--tp-mascot-img, var(--tp-slime-mascot-img));
+  background-image: var(--tp-mascot-img);
   border-color: color-mix(in srgb, var(--tp-c1) 85%, #ffffff 15%);
 }
 

@@ -27,18 +27,18 @@ const MASCOT_VOICES = Object.freeze({
     ],
   },
   'arknights-endfield': {
-    title: 'PRTS-EF Drone · Bấm để quét lưới',
-    subtitleLight: 'Arknights: Endfield · AIC',
-    subtitleFull: 'PRTS-EF // Talos-II Telemetry',
+    title: 'Drone Đế Giang · Bấm để quét Lõi Giao Thức',
+    subtitleLight: 'Arknights: Endfield · Lõi Giao Thức',
+    subtitleFull: 'Đế Giang // Perlica & Cán viên AIC',
     light: [
-      'Lưới năng lượng Talos-II đang vận hành ổn định.',
-      'Tín hiệu từ các phân khu AIC hoàn toàn thông suốt.',
-      'Đang giám sát hiệu suất xử lý theo thời gian thực.',
+      'Lõi Giao Thức và Lưới Điện AIC đang vận hành ổn định.',
+      'Toàn bộ Cán viên tại phân khu đang sẵn sàng nhận chỉ thị.',
+      'Tín hiệu từ các Tháp Chuyển Tiếp trên Talos-II hoàn toàn thông suốt.',
     ],
     full: [
-      '[PRTS-EF] Báo cáo Endministrator: Công suất lưới AIC đạt chuẩn tối ưu.',
-      '[AIC] Không phát hiện bất thường trên các phân khu đang vận hành.',
-      '[ENDFIELD] Sẵn sàng điều phối tác vụ tiếp theo theo chỉ lệnh.',
+      '[ĐẾ GIANG] Perlica báo cáo Quản Lý Viên: Công suất Lõi Giao Thức đạt chuẩn tối ưu.',
+      '[AIC] Không phát hiện dị thường Nguyên Thạch trên các tuyến khai hoang.',
+      '[ENDFIELD] Tiểu đội Cán viên đã vào vị trí, chờ chỉ lệnh tiếp theo của Quản Lý Viên.',
     ],
   },
   'honkai-star-rail': {
@@ -132,7 +132,7 @@ export function mountThemePackInteractiveFx(targetHost, { isShadowHost = false }
   const mascotBtn = doc.createElement('button');
   mascotBtn.type = 'button';
   mascotBtn.className = 'tp-mascot-companion';
-  mascotBtn.title = 'Ciel · Bấm để tương tác';
+  mascotBtn.title = '';
   mascotBtn.setAttribute('aria-label', 'Theme Pack Mascot');
   mascotBtn.hidden = true;
 

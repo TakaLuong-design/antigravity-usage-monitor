@@ -22,6 +22,8 @@
   --tp-c3: #f43f5e;
   --tp-glow: rgba(56, 189, 248, 0.42);
   --tp-title-color: #7dd3fc;
+  --tp-mascot-img: var(--tp-slime-mascot-img);
+  --tp-emblem-img: var(--tp-ciel-emblem-img);
 
   /* Override Core Panel Surfaces (Dark Tempest HUD) */
   --surface-bg: #06101e;
