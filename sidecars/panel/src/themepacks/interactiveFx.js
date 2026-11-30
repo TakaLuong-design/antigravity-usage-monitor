@@ -6,6 +6,7 @@
  */
 
 import { formatLiveActivityLabel } from '../core/formatters.js';
+import { t } from '../i18n/index.js';
 import { showUiToast } from '../store/uiStore.js';
 import { LOW_QUOTA_USED_PCT, subscribeThemePackEvents } from './eventTracker.js';
 import { getActiveThemePackState, resolveThemePackEvent } from './registry.js';
@@ -346,8 +347,14 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
   bubbleDot.className = 'tp-chatbar-bubble-dot';
   const bubbleText = doc.createElement('span');
   bubbleText.className = 'tp-chatbar-bubble-text';
+  const bubbleBody = doc.createElement('span');
+  bubbleBody.className = 'tp-chatbar-bubble-body';
+  const bubbleMeta = doc.createElement('span');
+  bubbleMeta.className = 'tp-chatbar-bubble-meta';
+  bubbleBody.appendChild(bubbleText);
+  bubbleBody.appendChild(bubbleMeta);
   bubbleEl.appendChild(bubbleDot);
-  bubbleEl.appendChild(bubbleText);
+  bubbleEl.appendChild(bubbleBody);
 
   root.appendChild(mascotBtn);
   root.appendChild(bubbleEl);
@@ -444,7 +451,26 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
 
     bubbleEl.hidden = false;
     bubbleText.textContent = displayMessage;
-    bubbleEl.title = displayMessage;
+    const metaParts = [];
+    const pools = Array.isArray(lastSyncPayload.telemetry?.quotas?.pools)
+      ? lastSyncPayload.telemetry.quotas.pools
+      : [];
+    for (const pool of pools.slice(0, 3)) {
+      const used = Number(pool?.usedPct);
+      if (!Number.isFinite(used)) continue;
+      const label = String(pool?.poolLabel || pool?.family || pool?.poolKey || '');
+      metaParts.push(
+        `${label} ${t('capsule.quotaLeft', { pct: Math.max(0, Math.round(100 - used)) })}`
+      );
+    }
+    const runCount = lastSyncPayload.rawRunningList.length;
+    if (runCount > 0) {
+      metaParts.push(t('capsule.multiRunning', { count: runCount }));
+    }
+    const metaText = metaParts.join(' · ');
+    bubbleMeta.textContent = metaText;
+    bubbleMeta.hidden = !metaText;
+    bubbleEl.title = metaText ? `${displayMessage}\n${metaText}` : displayMessage;
     bubbleEl.classList.toggle('tone-warn', displayTone === 'warn' || displayTone === 'danger');
     bubbleEl.classList.toggle('tone-success', displayTone === 'success');
     bubbleEl.classList.toggle('is-working', isStatusWorking);
