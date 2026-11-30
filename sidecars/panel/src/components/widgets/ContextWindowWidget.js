@@ -15,7 +15,7 @@ import {
 } from '../../core/domPatch.js';
 import { formatTokens, resolveModelDisplayInfo } from '../../core/formatters.js';
 import { createSvgIcon } from '../../icons/SvgIcon.js';
-import { getEffectiveLocale, t } from '../../i18n/index.js';
+import { getI18nRenderKey, t } from '../../i18n/index.js';
 import {
   formatAgentBadgeText,
   formatAgentLabel,
@@ -224,7 +224,7 @@ export const ContextWindowWidget = defineComponent({
       ctxChannels.map((entry) => entry.itemEl)
     );
     let lastLegendOrderSig = ctxChannels.map((entry) => entry.ch.key).join(',');
-    let lastLocale = getEffectiveLocale();
+    let lastLocale = getI18nRenderKey();
 
     const children = [
       h('div', { className: 'panel-header' }, [
@@ -271,7 +271,7 @@ export const ContextWindowWidget = defineComponent({
 
     function update({ data } = {}) {
       latestData = data || null;
-      const curLocale = getEffectiveLocale();
+      const curLocale = getI18nRenderKey();
       patchText(titleTextEl, t('module.context'));
 
       if (!data) {

@@ -21,7 +21,7 @@ import {
   startPointerDragSession,
 } from '../../core/domPatch.js';
 import { SVG_NS, createSvgIcon, patchSvgIcon } from '../../icons/SvgIcon.js';
-import { getEffectiveLocale, t } from '../../i18n/index.js';
+import { getI18nRenderKey, t } from '../../i18n/index.js';
 import {
   buildSparklineGeometry,
   extractOverviewMetricSeries,
@@ -518,7 +518,7 @@ export const MetricMatrixWidget = defineComponent({
       const active = scopedConv || data?.activeConversation || {};
       const ctx = ctxAgent?.context || active.context || {};
       const quotas = data?.quotas || {};
-      const locale = getEffectiveLocale();
+      const locale = getI18nRenderKey();
       const limitTokens = Number(ctx.compactionLimitTokens || ctx.limitTokens || 256000);
       const seriesSteps = isLargeTrend
         ? active.sparklineSteps || active.recentSteps || data?.activeConversation?.recentSteps || []

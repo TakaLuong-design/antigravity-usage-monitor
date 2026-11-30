@@ -33,7 +33,7 @@ import {
   resolveModelDisplayInfo,
 } from '../../core/formatters.js';
 import { getStepSelectionKey } from '../../core/stepInspector.js';
-import { getEffectiveLocale, t } from '../../i18n/index.js';
+import { getI18nRenderKey, t } from '../../i18n/index.js';
 import { createSvgIcon, patchSvgIcon } from '../../icons/SvgIcon.js';
 import {
   DEFAULT_STEP_COLUMN_KEYS,
@@ -443,7 +443,7 @@ export const StepTableWidget = defineComponent({
 
     function syncTableHeaderColumns(colKeys, headerCtx = {}) {
       currentHeaderColKeys = Array.isArray(colKeys) ? [...colKeys] : [...DEFAULT_STEP_COLUMN_KEYS];
-      const locale = getEffectiveLocale();
+      const locale = getI18nRenderKey();
       const fmtKey = normalizeClientStepTokenComboFormat(headerCtx?.stepTokenComboFormat);
       const activeSortKey = String(headerCtx?.sortKey || '');
       const activeSortDir = headerCtx?.sortDir === 'asc' || headerCtx?.sortDir === 'desc'

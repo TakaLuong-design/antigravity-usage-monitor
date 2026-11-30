@@ -32252,7 +32252,7 @@ const MetricMatrixWidget = defineComponent({
       const active = scopedConv || data?.activeConversation || {};
       const ctx = ctxAgent?.context || active.context || {};
       const quotas = data?.quotas || {};
-      const locale = getEffectiveLocale();
+      const locale = getI18nRenderKey();
       const limitTokens = Number(ctx.compactionLimitTokens || ctx.limitTokens || 256000);
       const seriesSteps = isLargeTrend
         ? active.sparklineSteps || active.recentSteps || data?.activeConversation?.recentSteps || []
@@ -32598,7 +32598,7 @@ const ContextWindowWidget = defineComponent({
       ctxChannels.map((entry) => entry.itemEl)
     );
     let lastLegendOrderSig = ctxChannels.map((entry) => entry.ch.key).join(',');
-    let lastLocale = getEffectiveLocale();
+    let lastLocale = getI18nRenderKey();
 
     const children = [
       h('div', { className: 'panel-header' }, [
@@ -32645,7 +32645,7 @@ const ContextWindowWidget = defineComponent({
 
     function update({ data } = {}) {
       latestData = data || null;
-      const curLocale = getEffectiveLocale();
+      const curLocale = getI18nRenderKey();
       patchText(titleTextEl, t('module.context'));
 
       if (!data) {
@@ -33350,7 +33350,7 @@ function quotaPoolRowSig(item, idx) {
   const cWk = item.poolData?.cycleWeekly;
   const est = item.poolData?.rateEstimate;
   const fw = item.fallbackWeekly;
-  return `${getEffectiveLocale()}:${idx}:${item.poolLabel}:${item.isActivePool}:${Boolean(item.isPending)}:${Boolean(item.showReserved)}:${item.quotaDisplayMode || 'used'}:${item.minuteTick}:${item.poolData?.usedPct}:${item.poolData?.remainingPct}:${item.poolData?.reservedPct}:${item.poolData?.reservedLeaseCount}:${item.poolData?.resetTime}:${item.poolData?.weeklyUsedPct}:${item.poolData?.weeklyRemainingPct}:${item.poolData?.weeklyReservedPct}:${item.poolData?.weeklyReservedLeaseCount}:${item.poolData?.weeklyResetTime}:${c5h?.tokens}:${c5h?.costUsd}:${c5h?.calls}:${cWk?.tokens}:${cWk?.costUsd}:${cWk?.calls}:${est?.eqFull5hUsd}:${est?.eqFull5hTokens}:${est?.eqFullWeeklyUsd}:${est?.eqFullWeeklyTokens}:${fw?.isOfficial}:${fw?.usedPct}:${fw?.remainingPct}:${fw?.resetTime}:${fw?.title}:${fw?.tokens}:${fw?.costUsd}:${fw?.calls}`;
+  return `${getI18nRenderKey()}:${idx}:${item.poolLabel}:${item.isActivePool}:${Boolean(item.isPending)}:${Boolean(item.showReserved)}:${item.quotaDisplayMode || 'used'}:${item.minuteTick}:${item.poolData?.usedPct}:${item.poolData?.remainingPct}:${item.poolData?.reservedPct}:${item.poolData?.reservedLeaseCount}:${item.poolData?.resetTime}:${item.poolData?.weeklyUsedPct}:${item.poolData?.weeklyRemainingPct}:${item.poolData?.weeklyReservedPct}:${item.poolData?.weeklyReservedLeaseCount}:${item.poolData?.weeklyResetTime}:${c5h?.tokens}:${c5h?.costUsd}:${c5h?.calls}:${cWk?.tokens}:${cWk?.costUsd}:${cWk?.calls}:${est?.eqFull5hUsd}:${est?.eqFull5hTokens}:${est?.eqFullWeeklyUsd}:${est?.eqFullWeeklyTokens}:${fw?.isOfficial}:${fw?.usedPct}:${fw?.remainingPct}:${fw?.resetTime}:${fw?.title}:${fw?.tokens}:${fw?.costUsd}:${fw?.calls}`;
 }
 
 function formatAccountTierBadge(account) {
@@ -33546,7 +33546,7 @@ function createRateModelCard({
 }
 
 function buildRatePopoverSig(data) {
-  const locale = getEffectiveLocale();
+  const locale = getI18nRenderKey();
   const acct = String(data?.account?.email || data?.account?.name || '').trim();
   const pools = Array.isArray(data?.quotas?.pools) ? data.quotas.pools : [];
   const poolSig = pools
@@ -35585,7 +35585,7 @@ const LiveActivityWidget = defineComponent({
         return;
       }
 
-      const locale = getEffectiveLocale();
+      const locale = getI18nRenderKey();
       const hostRouteLower = showSessionExtras
         ? String(hostRouteConversationId || extractHostRouteCascadeId() || '').toLowerCase()
         : '';
@@ -38040,7 +38040,7 @@ const StepTableWidget = defineComponent({
 
     function syncTableHeaderColumns(colKeys, headerCtx = {}) {
       currentHeaderColKeys = Array.isArray(colKeys) ? [...colKeys] : [...DEFAULT_STEP_COLUMN_KEYS];
-      const locale = getEffectiveLocale();
+      const locale = getI18nRenderKey();
       const fmtKey = normalizeClientStepTokenComboFormat(headerCtx?.stepTokenComboFormat);
       const activeSortKey = String(headerCtx?.sortKey || '');
       const activeSortDir = headerCtx?.sortDir === 'asc' || headerCtx?.sortDir === 'desc'

@@ -22,7 +22,7 @@ import {
   getAgentBadgeClass,
 } from '../../core/formatters.js';
 import { createSvgIcon } from '../../icons/SvgIcon.js';
-import { getEffectiveLocale, t } from '../../i18n/index.js';
+import { getI18nRenderKey, t } from '../../i18n/index.js';
 import {
   extractHostRouteCascadeId,
   resolveScopedConversation,
@@ -425,7 +425,7 @@ export const LiveActivityWidget = defineComponent({
         return;
       }
 
-      const locale = getEffectiveLocale();
+      const locale = getI18nRenderKey();
       const hostRouteLower = showSessionExtras
         ? String(hostRouteConversationId || extractHostRouteCascadeId() || '').toLowerCase()
         : '';
