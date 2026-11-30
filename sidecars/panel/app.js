@@ -1405,6 +1405,48 @@ const SLIME_LIGHT = Object.freeze({
   'live.act.done': 'Thi triển hoàn tất',
   'live.act.awaitingApproval': 'Chờ Chủ nhân phê chuẩn · {label}',
   'live.act.compactionResuming': 'Nén Dạ dày xong, tiếp tục phân tích',
+  'live.act.read_url': 'Quét mạng lưới tri thức',
+  'live.act.send_message': 'Truyền niệm tới Phân thân',
+  'live.act.manage_subagents': 'Điều phối Phân thân',
+  'live.act.swarm_add': 'Triệu hồi Ma vật',
+  'live.act.swarm_title': 'Đặt tên Quân đoàn',
+  'live.act.swarm_kill': 'Thu hồi Ma vật',
+  'live.act.swarm_model': 'Đổi cấp bậc Ma vật',
+  'live.act.swarm_channel': 'Mạng Tư Niệm Quân đoàn',
+  'live.act.swarm_status': 'Kiểm tra Quân đoàn',
+  'live.act.post_message': 'Gửi tin lên Tư Niệm Võng',
+  'live.act.read_board': 'Đọc Tư Niệm Võng',
+  'live.act.swarm_wait': 'Đang chờ phản hồi Quân đoàn',
+  'live.act.manage_task': 'Quản lý tiến trình kỹ năng',
+  'live.act.schedule': 'Hẹn giờ thi triển kỹ năng',
+  'live.act.ask_question': 'Chờ chủ nhân lựa chọn',
+  'live.act.search_marketplace': 'Tìm kiếm Kỹ năng mới',
+  'live.act.generate_image': 'Tái hiện Huyễn ảnh',
+  'live.act.mcp_tool': 'Kích hoạt Kỹ năng Ngoại vi',
+  'live.act.tool_call': 'Thi triển Kỹ năng',
+  'live.act.waiting_subagent': 'Đang chờ Phân thân hồi báo',
+  'live.act.waiting_swarm': 'Đang chờ Quân đoàn hợp lực',
+  'live.act.swarm_waiting': 'Đang túc trực chờ lệnh',
+  'live.act.swarm_killed': 'Đã thu hồi phân thân',
+  'live.act.starting': 'Đang khởi động Gia Tốc Tư Duy',
+  'header.convMetaWithSwarm': 'Chính {main} · {swarm} quân đoàn ({total} kỹ năng)',
+  'header.convMetaWithSwarmAndSubs': 'Chính {main} · {swarm} quân đoàn · {subs} phân thân ({total} kỹ năng)',
+  'header.convCompactSwarm': '{swarm} qđ · {total} kỹ năng',
+  'header.convCompactSwarmAndSubs': '{swarm} qđ {subs} pt · {total} kỹ năng',
+  'fmt.swarmBadgeShort': 'Quân đoàn',
+  'multi.metaWithSubs': '{main} chính · {subs} phân thân đang hoạt động',
+  'multi.metaWithSwarm': '{main} chính · {subs} quân đoàn đang tác chiến',
+  'ctx.expandMoreTitle': 'Mở rộng toàn bộ {count} phân thân',
+  'ctx.collapseTitle': 'Thu gọn danh sách phân thân',
+  'ctx.ch.subagentTitle': 'Báo cáo từ phân thân và tiến trình nền',
+  'live.switchSessionTitle': 'Chuyển Ciel sang phiên: {title}',
+  'live.killedWithSteps': 'Đã dừng ({steps} kỹ năng)',
+  'live.subCollapseTitle': 'Thu gọn danh sách phân thân',
+  'live.subExpandTitle': 'Mở rộng danh sách phân thân',
+  'settings.smgr.tagSubagents': '{count} phân thân',
+  'settings.smgr.confirmCascade': 'Xóa kèm {count} phân thân liên kết',
+  'settings.smgr.resultCascade': 'Đã xóa {count} phiên và {subs} phân thân',
+  'settings.oth.ctxSwarmLabel': 'Phân thân & Quân đoàn',
 
   'cons.rangeCycle': 'Chu kỳ',
   'cons.cyclePoolAll': 'Mọi bể ma tố',
@@ -1732,6 +1774,48 @@ const ENDFIELD_LIGHT = Object.freeze({
   'live.act.done': 'Nhiệm vụ hoàn tất',
   'live.act.awaitingApproval': 'Chờ Quản Lý Viên phê duyệt · {label}',
   'live.act.compactionResuming': 'Nén Kho Lưu Trữ hoàn tất, tiếp tục tác chiến',
+  'live.act.read_url': 'Truy xuất Dữ liệu Tháp Chuyển Tiếp',
+  'live.act.send_message': 'Truyền tín hiệu Cán viên',
+  'live.act.manage_subagents': 'Điều phối Cán viên Chi viện',
+  'live.act.swarm_add': 'Triển khai Cán viên Biệt đội',
+  'live.act.swarm_title': 'Định danh Biệt đội AIC',
+  'live.act.swarm_kill': 'Rút quân Cán viên',
+  'live.act.swarm_model': 'Đổi mô-đun Cán viên',
+  'live.act.swarm_channel': 'Kênh Liên lạc Biệt đội',
+  'live.act.swarm_status': 'Kiểm tra trạng thái Biệt đội',
+  'live.act.post_message': 'Gửi báo cáo lên Bảng Tác chiến',
+  'live.act.read_board': 'Đọc Bảng Tác chiến Đế Giang',
+  'live.act.swarm_wait': 'Đang chờ tín hiệu Biệt đội',
+  'live.act.manage_task': 'Điều phối Nhiệm vụ AIC',
+  'live.act.schedule': 'Lập lịch Giao thức',
+  'live.act.ask_question': 'Chờ Quản Lý Viên chỉ thị',
+  'live.act.search_marketplace': 'Tra cứu Mô-đun Mở rộng',
+  'live.act.generate_image': 'Kết xuất Mô phỏng Thực địa',
+  'live.act.mcp_tool': 'Kích hoạt Cổng Ngoại vi',
+  'live.act.tool_call': 'Vận hành Mô-đun Lõi',
+  'live.act.waiting_subagent': 'Đang chờ Cán viên Chi viện',
+  'live.act.waiting_swarm': 'Đang chờ Biệt đội AIC hồi báo',
+  'live.act.swarm_waiting': 'Đang trực chiến chờ lệnh',
+  'live.act.swarm_killed': 'Đã ngắt kết nối Cán viên',
+  'live.act.starting': 'Đang khởi chạy Giao thức',
+  'header.convMetaWithSwarm': 'Chủ lực {main} · {swarm} biệt đội ({total} chỉ thị)',
+  'header.convMetaWithSwarmAndSubs': 'Chủ lực {main} · {swarm} biệt đội · {subs} chi viện ({total} chỉ thị)',
+  'header.convCompactSwarm': '{swarm} đội · {total} chỉ thị',
+  'header.convCompactSwarmAndSubs': '{swarm} đội {subs} cv · {total} chỉ thị',
+  'fmt.swarmBadgeShort': 'Biệt đội',
+  'multi.metaWithSubs': '{main} chủ lực · {subs} cán viên chi viện đang tác chiến',
+  'multi.metaWithSwarm': '{main} chủ lực · {subs} biệt đội AIC đang triển khai',
+  'ctx.expandMoreTitle': 'Mở rộng toàn bộ {count} cán viên chi viện',
+  'ctx.collapseTitle': 'Thu gọn danh sách cán viên chi viện',
+  'ctx.ch.subagentTitle': 'Báo cáo thực địa từ cán viên chi viện và tác vụ nền',
+  'live.switchSessionTitle': 'Chuyển giám sát sang tuyến khai hoang: {title}',
+  'live.killedWithSteps': 'Đã ngắt kết nối ({steps} chỉ thị)',
+  'live.subCollapseTitle': 'Thu gọn danh sách cán viên',
+  'live.subExpandTitle': 'Mở rộng danh sách cán viên',
+  'settings.smgr.tagSubagents': '{count} chi viện',
+  'settings.smgr.confirmCascade': 'Xóa kèm {count} hồ sơ cán viên chi viện',
+  'settings.smgr.resultCascade': 'Đã xóa {count} phiên và {subs} chi viện',
+  'settings.oth.ctxSwarmLabel': 'Cán viên Chi viện & Biệt đội',
 
   'cons.rangeCycle': 'Chu kỳ Lõi',
   'cons.cyclePoolAll': 'Mọi Lõi Giao Thức',
@@ -2026,6 +2110,48 @@ const HSR_LIGHT = Object.freeze({
   'live.act.done': 'Cập trạm thành công',
   'live.act.awaitingApproval': 'Chờ Nhà Khai Phá xác nhận · {label}',
   'live.act.compactionResuming': 'Sắp xếp Khoang xong, tiếp tục Bước Nhảy',
+  'live.act.read_url': 'Tra cứu Mạng Liên Vũ Trụ',
+  'live.act.send_message': 'Gửi tin nhắn tới Đồng hành',
+  'live.act.manage_subagents': 'Điều phối Đồng hành',
+  'live.act.swarm_add': 'Chiêu mộ Đồng hành Đội Tàu',
+  'live.act.swarm_title': 'Đặt tên Nhóm Khai Phá',
+  'live.act.swarm_kill': 'Rút lui Đồng hành',
+  'live.act.swarm_model': 'Đổi Vận Mệnh Đồng hành',
+  'live.act.swarm_channel': 'Kênh Liên lạc Đội Tàu',
+  'live.act.swarm_status': 'Kiểm tra Đội hình Khai Phá',
+  'live.act.post_message': 'Gửi báo cáo lên Bảng Toa Tàu',
+  'live.act.read_board': 'Đọc Bảng Tin Toa Ngắm Cảnh',
+  'live.act.swarm_wait': 'Đang chờ Đội hình Khai Phá',
+  'live.act.manage_task': 'Quản lý Nhiệm vụ Khai Phá',
+  'live.act.schedule': 'Hẹn lịch Bước Nhảy',
+  'live.act.ask_question': 'Chờ Nhà Khai Phá lựa chọn',
+  'live.act.search_marketplace': 'Tìm kiếm Nón Ánh Sáng & Di Vật',
+  'live.act.generate_image': 'Ghi lại Ảnh Hành trình',
+  'live.act.mcp_tool': 'Kích hoạt Thiết bị Liên hành tinh',
+  'live.act.tool_call': 'Thi triển Chiến Kỹ',
+  'live.act.waiting_subagent': 'Đang chờ Đồng hành hồi báo',
+  'live.act.waiting_swarm': 'Đang chờ Đội Tàu phối hợp',
+  'live.act.swarm_waiting': 'Đang chờ lệnh tại Toa Tàu',
+  'live.act.swarm_killed': 'Đã rút khỏi trận',
+  'live.act.starting': 'Đang khởi động Bước Nhảy',
+  'header.convMetaWithSwarm': 'Chính {main} · {swarm} đội tàu ({total} lượt)',
+  'header.convMetaWithSwarmAndSubs': 'Chính {main} · {swarm} đội tàu · {subs} đồng hành ({total} lượt)',
+  'header.convCompactSwarm': '{swarm} đội · {total} lượt',
+  'header.convCompactSwarmAndSubs': '{swarm} đội {subs} đh · {total} lượt',
+  'fmt.swarmBadgeShort': 'Đội Tàu',
+  'multi.metaWithSubs': '{main} chính · {subs} đồng hành đang khai phá',
+  'multi.metaWithSwarm': '{main} chính · {subs} đội hình Astral đang hành động',
+  'ctx.expandMoreTitle': 'Mở rộng toàn bộ {count} đồng hành',
+  'ctx.collapseTitle': 'Thu gọn danh sách đồng hành',
+  'ctx.ch.subagentTitle': 'Báo cáo từ các Đồng hành và nhiệm vụ nền',
+  'live.switchSessionTitle': 'Chuyển khoang giám sát sang hành trình: {title}',
+  'live.killedWithSteps': 'Đã dừng ({steps} lượt)',
+  'live.subCollapseTitle': 'Thu gọn danh sách đồng hành',
+  'live.subExpandTitle': 'Mở rộng danh sách đồng hành',
+  'settings.smgr.tagSubagents': '{count} đồng hành',
+  'settings.smgr.confirmCascade': 'Xóa kèm {count} nhật ký đồng hành',
+  'settings.smgr.resultCascade': 'Đã xóa {count} hành trình và {subs} đồng hành',
+  'settings.oth.ctxSwarmLabel': 'Đồng hành & Đội Tàu',
 
   'cons.rangeCycle': 'Chu kỳ Tàu',
   'cons.cyclePoolAll': 'Mọi Tuyến Sao',
@@ -2309,6 +2435,48 @@ const LOL_LIGHT = Object.freeze({
   'live.act.done': 'Hạ gục hoàn tất',
   'live.act.awaitingApproval': 'Chờ Anh Hùng bấm sẵn sàng · {label}',
   'live.act.compactionResuming': 'Biến về xong, quay lại đường',
+  'live.act.read_url': 'Soi Tầm nhìn Bản đồ',
+  'live.act.send_message': 'Ping tín hiệu Đồng đội',
+  'live.act.manage_subagents': 'Điều phối Đồng đội',
+  'live.act.swarm_add': 'Gọi Đồng đội Gank',
+  'live.act.swarm_title': 'Đặt tên Đội hình',
+  'live.act.swarm_kill': 'Rút lui Đồng đội',
+  'live.act.swarm_model': 'Đổi Tướng Đồng đội',
+  'live.act.swarm_channel': 'Kênh Giao tiếp Đội hình',
+  'live.act.swarm_status': 'Kiểm tra Bảng Điểm Đội',
+  'live.act.post_message': 'Gửi Ping chiến thuật',
+  'live.act.read_board': 'Xem Bảng Chiến thuật',
+  'live.act.swarm_wait': 'Đang chờ Đội hình tập hợp',
+  'live.act.manage_task': 'Quản lý Mục tiêu Trận đấu',
+  'live.act.schedule': 'Hẹn giờ Bùa lợi',
+  'live.act.ask_question': 'Chờ Anh Hùng chọn hướng đánh',
+  'live.act.search_marketplace': 'Mở Cửa hàng Trang bị',
+  'live.act.generate_image': 'Tạo Trang phục Hình ảnh',
+  'live.act.mcp_tool': 'Kích hoạt Trang bị Chủ động',
+  'live.act.tool_call': 'Tung Kỹ năng',
+  'live.act.waiting_subagent': 'Đang chờ Đồng đội hỗ trợ',
+  'live.act.waiting_swarm': 'Đang chờ Đội hình giao tranh',
+  'live.act.swarm_waiting': 'Đang giữ vị trí chờ giao tranh',
+  'live.act.swarm_killed': 'Đã biến về Bệ Đá Cổ',
+  'live.act.starting': 'Đang tiến vào Summoner\'s Rift',
+  'header.convMetaWithSwarm': 'Chính {main} · {swarm} đội hình ({total} pha)',
+  'header.convMetaWithSwarmAndSubs': 'Chính {main} · {swarm} đội hình · {subs} đồng đội ({total} pha)',
+  'header.convCompactSwarm': '{swarm} đội · {total} pha',
+  'header.convCompactSwarmAndSubs': '{swarm} đội {subs} đđ · {total} pha',
+  'fmt.swarmBadgeShort': 'Đội',
+  'multi.metaWithSubs': '{main} chính · {subs} đồng đội đang giao tranh',
+  'multi.metaWithSwarm': '{main} chính · {subs} đội hình đang đẩy đường',
+  'ctx.expandMoreTitle': 'Mở rộng toàn bộ {count} đồng đội',
+  'ctx.collapseTitle': 'Thu gọn danh sách đồng đội',
+  'ctx.ch.subagentTitle': 'Báo cáo hỗ trợ từ đồng đội và tác vụ nền',
+  'live.switchSessionTitle': 'Chuyển góc nhìn sang trận: {title}',
+  'live.killedWithSteps': 'Đã kết thúc ({steps} pha)',
+  'live.subCollapseTitle': 'Thu gọn danh sách đồng đội',
+  'live.subExpandTitle': 'Mở rộng danh sách đồng đội',
+  'settings.smgr.tagSubagents': '{count} đồng đội',
+  'settings.smgr.confirmCascade': 'Xóa kèm {count} nhật ký đồng đội',
+  'settings.smgr.resultCascade': 'Đã xóa {count} trận và {subs} đồng đội',
+  'settings.oth.ctxSwarmLabel': 'Đồng đội & Đội hình',
 
   'cons.rangeCycle': 'Chu kỳ Mùa',
   'cons.cyclePoolAll': 'Mọi Bể Mana',
@@ -2583,6 +2751,48 @@ const DOTA2_LIGHT = Object.freeze({
   'live.act.done': 'GG WP · Hoàn tất',
   'live.act.awaitingApproval': 'Chờ Captain bấm Ready · {label}',
   'live.act.compactionResuming': 'Courier giao đồ xong, tiếp tục combat',
+  'live.act.read_url': 'Quét Fog of War',
+  'live.act.send_message': 'Ping tín hiệu Illusion',
+  'live.act.manage_subagents': 'Micro Illusion',
+  'live.act.swarm_add': 'Triệu hồi Unit đồng minh',
+  'live.act.swarm_title': 'Đặt tên Đội hình Combat',
+  'live.act.swarm_kill': 'Giải tán Unit',
+  'live.act.swarm_model': 'Đổi Hero Unit',
+  'live.act.swarm_channel': 'Kênh Chat Team',
+  'live.act.swarm_status': 'Kiểm tra Scoreboard',
+  'live.act.post_message': 'Gửi Chat Wheel',
+  'live.act.read_board': 'Xem Bảng Chiến thuật',
+  'live.act.swarm_wait': 'Đang chờ Team tập hợp Smoke',
+  'live.act.manage_task': 'Quản lý Mục tiêu Combat',
+  'live.act.schedule': 'Canh giờ Rune & Roshan',
+  'live.act.ask_question': 'Chờ Hero quyết định',
+  'live.act.search_marketplace': 'Mở Secret Shop',
+  'live.act.generate_image': 'Tạo Loading Screen',
+  'live.act.mcp_tool': 'Kích hoạt Active Item',
+  'live.act.tool_call': 'Cast Skill',
+  'live.act.waiting_subagent': 'Đang chờ Illusion hồi báo',
+  'live.act.waiting_swarm': 'Đang chờ Team phối hợp combat',
+  'live.act.swarm_waiting': 'Đang ẩn nấp chờ gank',
+  'live.act.swarm_killed': 'Đã rời combat',
+  'live.act.starting': 'Đang chuẩn bị vào trận',
+  'header.convMetaWithSwarm': 'Hero {main} · {swarm} team ({total} pha)',
+  'header.convMetaWithSwarmAndSubs': 'Hero {main} · {swarm} team · {subs} illusion ({total} pha)',
+  'header.convCompactSwarm': '{swarm} team · {total} pha',
+  'header.convCompactSwarmAndSubs': '{swarm} team {subs} illu · {total} pha',
+  'fmt.swarmBadgeShort': 'Team',
+  'multi.metaWithSubs': '{main} hero · {subs} illusion đang hoạt động',
+  'multi.metaWithSwarm': '{main} hero · {subs} đội hình đang combat',
+  'ctx.expandMoreTitle': 'Mở rộng toàn bộ {count} illusion',
+  'ctx.collapseTitle': 'Thu gọn danh sách illusion',
+  'ctx.ch.subagentTitle': 'Báo cáo từ illusion và tác vụ nền',
+  'live.switchSessionTitle': 'Chuyển góc nhìn sang trận: {title}',
+  'live.killedWithSteps': 'Đã dừng ({steps} pha)',
+  'live.subCollapseTitle': 'Thu gọn danh sách illusion',
+  'live.subExpandTitle': 'Mở rộng danh sách illusion',
+  'settings.smgr.tagSubagents': '{count} illusion',
+  'settings.smgr.confirmCascade': 'Xóa kèm {count} nhật ký illusion',
+  'settings.smgr.resultCascade': 'Đã xóa {count} trận và {subs} illusion',
+  'settings.oth.ctxSwarmLabel': 'Illusion & Team',
 
   'cons.rangeCycle': 'Chu kỳ Aegis',
   'cons.cyclePoolAll': 'Mọi Mana Pool',
@@ -2859,6 +3069,48 @@ const TUTIEN_LIGHT = Object.freeze({
   'live.act.done': 'Công pháp viên mãn',
   'live.act.awaitingApproval': 'Thỉnh Bản Tôn hạ pháp chỉ · {label}',
   'live.act.compactionResuming': 'Ngưng Thần hoàn tất, tiếp tục tham ngộ',
+  'live.act.read_url': 'Dò xét Thiên Cơ Lục',
+  'live.act.send_message': 'Truyền âm Phân thân',
+  'live.act.manage_subagents': 'Điều khiển Phân thân',
+  'live.act.swarm_add': 'Triệu hồi Trận Linh',
+  'live.act.swarm_title': 'Khắc tên Đại Trận',
+  'live.act.swarm_kill': 'Thu hồi Trận Linh',
+  'live.act.swarm_model': 'Chuyển cảnh giới Trận Linh',
+  'live.act.swarm_channel': 'Mạch Truyền Âm Đại Trận',
+  'live.act.swarm_status': 'Kiểm tra Trận Pháp',
+  'live.act.post_message': 'Khắc tin lên Ngọc Bích',
+  'live.act.read_board': 'Đọc Ngọc Bích Tông Môn',
+  'live.act.swarm_wait': 'Đang chờ hồi âm từ Đại Trận',
+  'live.act.manage_task': 'Điều phối Thần Thông',
+  'live.act.schedule': 'Định thời Thiên Cơ',
+  'live.act.ask_question': 'Chờ Bản Tôn quyết định',
+  'live.act.search_marketplace': 'Tìm kiếm Pháp Bảo',
+  'live.act.generate_image': 'Huyễn hóa Linh Ảnh',
+  'live.act.mcp_tool': 'Khai triển Pháp Bảo',
+  'live.act.tool_call': 'Thi triển Pháp Quyết',
+  'live.act.waiting_subagent': 'Đang chờ Phân thân hồi âm',
+  'live.act.waiting_swarm': 'Đang chờ Đại Trận hợp lực',
+  'live.act.swarm_waiting': 'Đang hộ pháp chờ lệnh',
+  'live.act.swarm_killed': 'Đã thu hồi thần thức',
+  'live.act.starting': 'Đang khởi động vận công',
+  'header.convMetaWithSwarm': 'Bản Tôn {main} · {swarm} trận linh ({total} chiêu)',
+  'header.convMetaWithSwarmAndSubs': 'Bản Tôn {main} · {swarm} trận · {subs} phân thân ({total} chiêu)',
+  'header.convCompactSwarm': '{swarm} trận · {total} chiêu',
+  'header.convCompactSwarmAndSubs': '{swarm} trận {subs} phân thân · {total} chiêu',
+  'fmt.swarmBadgeShort': 'Trận',
+  'multi.metaWithSubs': '{main} bản tôn · {subs} phân thân đang hành đạo',
+  'multi.metaWithSwarm': '{main} bản tôn · {subs} trận linh đang hộ pháp',
+  'ctx.expandMoreTitle': 'Hiện toàn bộ {count} phân thân',
+  'ctx.collapseTitle': 'Thu gọn danh sách phân thân',
+  'ctx.ch.subagentTitle': 'Truyền âm từ phân thân và thần thông nền',
+  'live.switchSessionTitle': 'Chuyển thần thức sang động phủ: {title}',
+  'live.killedWithSteps': 'Đã thu công ({steps} chiêu)',
+  'live.subCollapseTitle': 'Thu gọn danh sách phân thân',
+  'live.subExpandTitle': 'Mở rộng danh sách phân thân',
+  'settings.smgr.tagSubagents': '{count} phân thân',
+  'settings.smgr.confirmCascade': 'Xóa luôn {count} phân thân trực thuộc',
+  'settings.smgr.resultCascade': 'Đã xóa {count} thần thức và {subs} phân thân',
+  'settings.oth.ctxSwarmLabel': 'Phân thân & Đại Trận',
 
   'cons.rangeCycle': 'Chu thiên',
   'cons.cyclePoolAll': 'Mọi Linh Mạch',
@@ -44840,13 +45092,32 @@ return { HostI18nCard };
 })();
 
 // --- src/themepacks/eventTracker.js ---
-const { triggerThemePackBurstEffect, processQuotaThemePackEvents, triggerThemePackPreviewEvent } = (() => {
+const { LOW_QUOTA_USED_PCT, subscribeThemePackEvents, triggerThemePackBurstEffect, processQuotaThemePackEvents, triggerThemePackPreviewEvent } = (() => {
 const RESET_SOON_5H_MS = 10 * 60 * 1000;
-const LOW_QUOTA_USED_PCT = 85;
+const LOW_QUOTA_USED_PCT = 80;
 
 const lastPoolSnapshot = new Map();
 const emittedCooldown = new Map();
+const eventListeners = new Set();
 let burstTimer = null;
+
+function subscribeThemePackEvents(listener) {
+  if (typeof listener !== 'function') return () => {};
+  eventListeners.add(listener);
+  return () => {
+    eventListeners.delete(listener);
+  };
+}
+
+function notifyThemePackEventListeners(payload) {
+  for (const listener of eventListeners) {
+    try {
+      listener(payload);
+    } catch {
+
+    }
+  }
+}
 
 function parseResetMs(raw) {
   if (!raw) return 0;
@@ -44890,6 +45161,13 @@ function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = fals
     detail: resolved.detail,
     tone: resolved.tone,
     durationMs: 5600,
+  });
+  notifyThemePackEventListeners({
+    eventKey,
+    message: resolved.message,
+    detail: resolved.detail,
+    tone: resolved.tone,
+    durationMs: 6500,
   });
   if (withBurst) {
     triggerThemePackBurstEffect();
@@ -44940,10 +45218,19 @@ function processQuotaThemePackEvents(quotas) {
           `low5h:${poolKey}`,
           15 * 60 * 1000,
           'quotaLow',
-          { pool: poolLabel, used: Math.round(used5h) },
+          { pool: poolLabel, used: Math.round(used5h), remaining: Math.max(0, Math.round(100 - used5h)) },
           false
         );
       }
+    } else if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
+
+      emitEventOnce(
+        `low5h:${poolKey}`,
+        15 * 60 * 1000,
+        'quotaLow',
+        { pool: poolLabel, used: Math.round(used5h), remaining: Math.max(0, Math.round(100 - used5h)) },
+        false
+      );
     }
 
     lastPoolSnapshot.set(poolKey, {
@@ -44959,7 +45246,8 @@ function triggerThemePackPreviewEvent(eventKey = 'resetDone5h') {
   const resolved = resolveThemePackEvent(eventKey, {
     pool: 'Gemini 5g',
     time: '5p',
-    used: 92,
+    used: 84,
+    remaining: 16,
   });
   if (!resolved) return false;
   showUiToast({
@@ -44968,14 +45256,21 @@ function triggerThemePackPreviewEvent(eventKey = 'resetDone5h') {
     tone: resolved.tone,
     durationMs: 4800,
   });
+  notifyThemePackEventListeners({
+    eventKey,
+    message: resolved.message,
+    detail: resolved.detail,
+    tone: resolved.tone,
+    durationMs: 5600,
+  });
   triggerThemePackBurstEffect();
   return true;
 }
-return { triggerThemePackBurstEffect, processQuotaThemePackEvents, triggerThemePackPreviewEvent };
+return { LOW_QUOTA_USED_PCT, subscribeThemePackEvents, triggerThemePackBurstEffect, processQuotaThemePackEvents, triggerThemePackPreviewEvent };
 })();
 
 // --- src/themepacks/interactiveFx.js ---
-const { mountThemePackInteractiveFx } = (() => {
+const { mountThemePackInteractiveFx, mountChatbarMascotCompanion } = (() => {
 const MASCOT_VOICES = Object.freeze({
   'tensei-slime': {
     title: 'Ciel · Bấm để tương tác',
@@ -45229,7 +45524,253 @@ function mountThemePackInteractiveFx(targetHost, { isShadowHost = false } = {}) 
     },
   };
 }
-return { mountThemePackInteractiveFx };
+
+function findLowestRemainingPool(quotas) {
+  if (!quotas || !Array.isArray(quotas.pools)) return null;
+  let worst = null;
+  for (const pool of quotas.pools) {
+    const used = Number(pool?.usedPct);
+    if (!Number.isFinite(used) || used < LOW_QUOTA_USED_PCT) continue;
+    if (!worst || used > worst.used) {
+      worst = {
+        poolKey: String(pool?.poolKey || pool?.family || pool?.poolLabel || 'Pool'),
+        poolLabel: String(pool?.poolLabel || pool?.family || pool?.poolKey || 'Pool'),
+        used: Math.round(used),
+        remaining: Math.max(0, Math.round(100 - used)),
+      };
+    }
+  }
+  return worst;
+}
+
+function resolveChatbarWorkingStatus(rawRunningList) {
+  if (!Array.isArray(rawRunningList) || rawRunningList.length === 0) return '';
+  const active =
+    rawRunningList.find((item) => item?.isCurrentSelected && item?.isRunning) ||
+    rawRunningList.find((item) => item?.isRunning) ||
+    rawRunningList[0];
+  if (!active) return '';
+  const act = active.mainActivity;
+  const mainLabel = act ? formatLiveActivityLabel(act) : '';
+  if (mainLabel) return mainLabel;
+  if (Array.isArray(active.subagents)) {
+    const runningSub = active.subagents.find((s) => s?.isRunning && s?.liveActivity);
+    if (runningSub) {
+      const subLabel = formatLiveActivityLabel(runningSub.liveActivity);
+      if (subLabel) return subLabel;
+    }
+  }
+  return '';
+}
+
+function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}) {
+  if (!capsuleShadow || typeof document === 'undefined') {
+    return { sync() {}, destroy() {} };
+  }
+  const doc = capsuleShadow.ownerDocument || document;
+
+  const root = doc.createElement('div');
+  root.className = 'tp-chatbar-companion';
+  root.hidden = true;
+
+  const mascotBtn = doc.createElement('button');
+  mascotBtn.type = 'button';
+  mascotBtn.className = 'tp-mascot-companion tp-chatbar-mascot';
+  mascotBtn.title = '';
+  mascotBtn.setAttribute('aria-label', 'Theme Pack Mascot');
+
+  const mascotRing = doc.createElement('span');
+  mascotRing.className = 'tp-mascot-ring';
+  const mascotAvatar = doc.createElement('span');
+  mascotAvatar.className = 'tp-mascot-avatar';
+  const alertDot = doc.createElement('span');
+  alertDot.className = 'tp-chatbar-alert-dot';
+  alertDot.hidden = true;
+  mascotBtn.appendChild(mascotRing);
+  mascotBtn.appendChild(mascotAvatar);
+  mascotBtn.appendChild(alertDot);
+
+  const bubbleEl = doc.createElement('div');
+  bubbleEl.className = 'tp-chatbar-bubble';
+  bubbleEl.setAttribute('role', 'status');
+  bubbleEl.setAttribute('aria-live', 'polite');
+  bubbleEl.hidden = true;
+
+  const bubbleDot = doc.createElement('span');
+  bubbleDot.className = 'tp-chatbar-bubble-dot';
+  const bubbleText = doc.createElement('span');
+  bubbleText.className = 'tp-chatbar-bubble-text';
+  bubbleEl.appendChild(bubbleDot);
+  bubbleEl.appendChild(bubbleText);
+
+  root.appendChild(mascotBtn);
+  root.appendChild(bubbleEl);
+
+  if (insertBefore && insertBefore.parentNode === capsuleShadow) {
+    capsuleShadow.insertBefore(root, insertBefore);
+  } else {
+    capsuleShadow.appendChild(root);
+  }
+
+  let activeAlert = null;
+  let alertTimer = null;
+  let jumpTimer = null;
+  let dismissedLowQuotaKey = '';
+  let lastSyncPayload = { telemetry: null, rawRunningList: [] };
+
+  function triggerMascotJump() {
+    const { packId, reducedMotion } = getActiveThemePackState();
+    if (packId === 'default' || reducedMotion) return;
+    mascotBtn.classList.remove('is-jumping');
+    void mascotBtn.offsetWidth;
+    mascotBtn.classList.add('is-jumping');
+    if (jumpTimer) clearTimeout(jumpTimer);
+    jumpTimer = setTimeout(() => {
+      jumpTimer = null;
+      mascotBtn.classList.remove('is-jumping');
+    }, 620);
+  }
+
+  function showTemporaryAlert({ message, tone = 'info', durationMs = 6000 }) {
+    if (!message) return;
+    activeAlert = { message: String(message), tone: String(tone || 'info') };
+    if (alertTimer) clearTimeout(alertTimer);
+    alertTimer = setTimeout(() => {
+      alertTimer = null;
+      activeAlert = null;
+      render();
+    }, Math.max(2000, Number(durationMs) || 6000));
+    triggerMascotJump();
+    render();
+  }
+
+  function render() {
+    const { packId } = getActiveThemePackState();
+    if (packId === 'default') {
+      root.hidden = true;
+      return;
+    }
+    root.hidden = false;
+    const cfg = MASCOT_VOICES[packId];
+    if (cfg?.title) {
+      mascotBtn.title = cfg.title;
+    }
+
+    const lowPool = findLowestRemainingPool(lastSyncPayload.telemetry?.quotas);
+    const workingText = resolveChatbarWorkingStatus(lastSyncPayload.rawRunningList);
+    const isLowQuota = Boolean(lowPool);
+    const isWorking = Boolean(workingText);
+
+    mascotBtn.classList.toggle('is-low-quota', isLowQuota);
+    mascotBtn.classList.toggle('is-working', isWorking);
+    alertDot.hidden = !isLowQuota && !activeAlert;
+
+    let displayMessage = '';
+    let displayTone = 'info';
+    let isStatusWorking = false;
+
+    if (activeAlert?.message) {
+      displayMessage = activeAlert.message;
+      displayTone = activeAlert.tone || 'info';
+    } else if (isWorking) {
+      displayMessage = workingText;
+      displayTone = isLowQuota ? 'warn' : 'info';
+      isStatusWorking = true;
+    } else if (lowPool) {
+      const lowKey = `${packId}:${lowPool.poolKey}:${lowPool.used}`;
+      if (dismissedLowQuotaKey !== lowKey) {
+        const resolved = resolveThemePackEvent('quotaLow', {
+          pool: lowPool.poolLabel,
+          used: lowPool.used,
+          remaining: lowPool.remaining,
+        });
+        displayMessage =
+          resolved?.message ||
+          `${lowPool.poolLabel}: còn ${lowPool.remaining}%`;
+        displayTone = 'warn';
+      }
+    }
+
+    if (!displayMessage) {
+      bubbleEl.hidden = true;
+      return;
+    }
+
+    bubbleEl.hidden = false;
+    bubbleText.textContent = displayMessage;
+    bubbleEl.title = displayMessage;
+    bubbleEl.classList.toggle('tone-warn', displayTone === 'warn' || displayTone === 'danger');
+    bubbleEl.classList.toggle('tone-success', displayTone === 'success');
+    bubbleEl.classList.toggle('is-working', isStatusWorking);
+  }
+
+  const onMascotClick = (e) => {
+    e?.stopPropagation?.();
+    const { packId, tone } = getActiveThemePackState();
+    if (packId === 'default') return;
+    const line = pickMascotLine(packId, tone);
+    if (line) {
+      showTemporaryAlert({ message: line.message, tone: 'info', durationMs: 4400 });
+    } else {
+      triggerMascotJump();
+    }
+  };
+
+  const onBubbleClick = (e) => {
+    e?.stopPropagation?.();
+    if (activeAlert) {
+      if (alertTimer) {
+        clearTimeout(alertTimer);
+        alertTimer = null;
+      }
+      activeAlert = null;
+    } else {
+      const { packId } = getActiveThemePackState();
+      const lowPool = findLowestRemainingPool(lastSyncPayload.telemetry?.quotas);
+      if (lowPool) {
+        dismissedLowQuotaKey = `${packId}:${lowPool.poolKey}:${lowPool.used}`;
+      }
+    }
+    render();
+  };
+
+  const unsubEvents = subscribeThemePackEvents((ev) => {
+    if (!ev?.message) return;
+    showTemporaryAlert({
+      message: ev.message,
+      tone: ev.tone || 'info',
+      durationMs: ev.durationMs || 6500,
+    });
+  });
+
+  mascotBtn.addEventListener('click', onMascotClick);
+  bubbleEl.addEventListener('click', onBubbleClick);
+
+  function sync(payload = {}) {
+    lastSyncPayload = {
+      telemetry: payload.telemetry ?? lastSyncPayload.telemetry,
+      rawRunningList: Array.isArray(payload.rawRunningList)
+        ? payload.rawRunningList
+        : lastSyncPayload.rawRunningList,
+    };
+    render();
+  }
+
+  render();
+
+  return {
+    sync,
+    destroy() {
+      unsubEvents();
+      if (alertTimer) clearTimeout(alertTimer);
+      if (jumpTimer) clearTimeout(jumpTimer);
+      mascotBtn.removeEventListener('click', onMascotClick);
+      bubbleEl.removeEventListener('click', onBubbleClick);
+      root.remove();
+    },
+  };
+}
+return { mountThemePackInteractiveFx, mountChatbarMascotCompanion };
 })();
 
 // --- src/views/settings/SettingsGeneralTab.js ---
@@ -57375,6 +57916,7 @@ function mountWindowOverlay() {
   capsuleShadow.appendChild(multiBtn);
   capsuleShadow.appendChild(capsuleBtn);
   capsuleShadow.appendChild(topbarUpdateBtn);
+  const chatbarMascot = mountChatbarMascotCompanion(capsuleShadow, { insertBefore: multiBtn });
 
   const portalHost = document.createElement('div');
   portalHost.id = PORTAL_HOST_ID;
@@ -58570,10 +59112,13 @@ function mountWindowOverlay() {
       patchCapsuleOdometerText(multiLabel, t('capsule.multiZero'), { resetKey: 'multi' });
       patchText(multiRunningMetaEl, t('multi.loading'));
       multiRunningWidget.refs.stopLiveTicker();
+      chatbarMascot.sync({ telemetry: null, rawRunningList: [] });
 
       applyCapsuleSlots(slotKeys, { hasTelemetry: false });
       return;
     }
+
+    processQuotaThemePackEvents(telemetry.quotas);
 
     const overlayCtxAgentId = resolveOverlayCtxInspectorAgentId(
       telemetry,
@@ -58623,6 +59168,7 @@ function mountWindowOverlay() {
 
     patchClasses(capsuleBtn, { 'is-running': slotCtx.isRunning });
     applyCapsuleSlots(slotKeys, slotCtx);
+    chatbarMascot.sync({ telemetry, rawRunningList });
 
     const updateMode = normalizeClientUpdateMode(
       telemetry.settings?.pluginUpdateMode,
@@ -59128,6 +59674,12 @@ function mountWindowOverlay() {
       } catch {}
       try {
         appInstance?.destroy?.();
+      } catch {}
+      try {
+        chatbarMascot.destroy();
+      } catch {}
+      try {
+        overlayInteractiveFx.destroy();
       } catch {}
       try {
         capsuleHost.remove();

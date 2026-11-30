@@ -35,7 +35,11 @@ import {
 import { deliverCdpBridgeResponses, getWindowBridgeConfig } from '../../core/httpClient.js';
 import { getI18nRenderKey, i18nStore, setI18nLanguage, setI18nThemePack, t } from '../../i18n/index.js';
 import { createSvgIcon, patchSvgIcon, refreshAllSvgIcons } from '../../icons/SvgIcon.js';
-import { mountThemePackInteractiveFx } from '../../themepacks/interactiveFx.js';
+import { processQuotaThemePackEvents } from '../../themepacks/eventTracker.js';
+import {
+  mountChatbarMascotCompanion,
+  mountThemePackInteractiveFx,
+} from '../../themepacks/interactiveFx.js';
 import {
   buildCapsuleSlotContext,
   createCapsuleSlotNode,
@@ -494,6 +498,7 @@ export function mountWindowOverlay() {
   capsuleShadow.appendChild(multiBtn);
   capsuleShadow.appendChild(capsuleBtn);
   capsuleShadow.appendChild(topbarUpdateBtn);
+  const chatbarMascot = mountChatbarMascotCompanion(capsuleShadow, { insertBefore: multiBtn });
 
   // --- 2. 创建 Body 顶层浮层 Portal Shadow Host ---
   const portalHost = document.createElement('div');
@@ -1695,10 +1700,13 @@ export function mountWindowOverlay() {
       patchCapsuleOdometerText(multiLabel, t('capsule.multiZero'), { resetKey: 'multi' });
       patchText(multiRunningMetaEl, t('multi.loading'));
       multiRunningWidget.refs.stopLiveTicker();
+      chatbarMascot.sync({ telemetry: null, rawRunningList: [] });
 
       applyCapsuleSlots(slotKeys, { hasTelemetry: false });
       return;
     }
+
+    processQuotaThemePackEvents(telemetry.quotas);
 
     const overlayCtxAgentId = resolveOverlayCtxInspectorAgentId(
       telemetry,
@@ -1748,6 +1756,7 @@ export function mountWindowOverlay() {
 
     patchClasses(capsuleBtn, { 'is-running': slotCtx.isRunning });
     applyCapsuleSlots(slotKeys, slotCtx);
+    chatbarMascot.sync({ telemetry, rawRunningList });
 
     const updateMode = normalizeClientUpdateMode(
       telemetry.settings?.pluginUpdateMode,
@@ -2255,6 +2264,12 @@ export function mountWindowOverlay() {
       } catch {}
       try {
         appInstance?.destroy?.();
+      } catch {}
+      try {
+        chatbarMascot.destroy();
+      } catch {}
+      try {
+        overlayInteractiveFx.destroy();
       } catch {}
       try {
         capsuleHost.remove();

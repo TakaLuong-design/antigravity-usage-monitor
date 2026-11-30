@@ -7,11 +7,30 @@ import { showUiToast } from '../store/uiStore.js';
 import { getActiveThemePackState, resolveThemePackEvent } from './registry.js';
 
 const RESET_SOON_5H_MS = 10 * 60 * 1000;
-const LOW_QUOTA_USED_PCT = 85;
+export const LOW_QUOTA_USED_PCT = 80;
 
 const lastPoolSnapshot = new Map();
 const emittedCooldown = new Map();
+const eventListeners = new Set();
 let burstTimer = null;
+
+export function subscribeThemePackEvents(listener) {
+  if (typeof listener !== 'function') return () => {};
+  eventListeners.add(listener);
+  return () => {
+    eventListeners.delete(listener);
+  };
+}
+
+function notifyThemePackEventListeners(payload) {
+  for (const listener of eventListeners) {
+    try {
+      listener(payload);
+    } catch {
+      // ignore listener errors
+    }
+  }
+}
 
 function parseResetMs(raw) {
   if (!raw) return 0;
@@ -55,6 +74,13 @@ function emitEventOnce(cooldownKey, cooldownMs, eventKey, vars, withBurst = fals
     detail: resolved.detail,
     tone: resolved.tone,
     durationMs: 5600,
+  });
+  notifyThemePackEventListeners({
+    eventKey,
+    message: resolved.message,
+    detail: resolved.detail,
+    tone: resolved.tone,
+    durationMs: 6500,
   });
   if (withBurst) {
     triggerThemePackBurstEffect();
@@ -102,16 +128,25 @@ export function processQuotaThemePackEvents(quotas) {
         );
       }
 
-      // 4. Detect crossing into low quota (>= 85% used)
+      // 4. Detect crossing into low quota (>= 80% used / <= 20% remaining)
       if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT && prev.used5h < LOW_QUOTA_USED_PCT) {
         emitEventOnce(
           `low5h:${poolKey}`,
           15 * 60 * 1000,
           'quotaLow',
-          { pool: poolLabel, used: Math.round(used5h) },
+          { pool: poolLabel, used: Math.round(used5h), remaining: Math.max(0, Math.round(100 - used5h)) },
           false
         );
       }
+    } else if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
+      // Initial snapshot already at <= 20% remaining: alert once per cooldown
+      emitEventOnce(
+        `low5h:${poolKey}`,
+        15 * 60 * 1000,
+        'quotaLow',
+        { pool: poolLabel, used: Math.round(used5h), remaining: Math.max(0, Math.round(100 - used5h)) },
+        false
+      );
     }
 
     lastPoolSnapshot.set(poolKey, {
@@ -127,7 +162,8 @@ export function triggerThemePackPreviewEvent(eventKey = 'resetDone5h') {
   const resolved = resolveThemePackEvent(eventKey, {
     pool: 'Gemini 5g',
     time: '5p',
-    used: 92,
+    used: 84,
+    remaining: 16,
   });
   if (!resolved) return false;
   showUiToast({
@@ -135,6 +171,13 @@ export function triggerThemePackPreviewEvent(eventKey = 'resetDone5h') {
     detail: resolved.detail,
     tone: resolved.tone,
     durationMs: 4800,
+  });
+  notifyThemePackEventListeners({
+    eventKey,
+    message: resolved.message,
+    detail: resolved.detail,
+    tone: resolved.tone,
+    durationMs: 5600,
   });
   triggerThemePackBurstEffect();
   return true;

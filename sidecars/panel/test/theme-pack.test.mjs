@@ -140,3 +140,28 @@ test('Tensei Slime reset event tracker emits Ciel toast on 5h reset transition',
 
   setI18nThemePack('default', 'full', false);
 });
+
+test('Mọi gói không còn lọt chuỗi Subagent/Swarm gốc ở live.act và quotaLow kích hoạt ở 80% đã dùng', async () => {
+  const { LOW_QUOTA_USED_PCT } = await import('../src/themepacks/eventTracker.js');
+  assert.equal(LOW_QUOTA_USED_PCT, 80);
+  const keys = [
+    'live.act.waiting_subagent', 'live.act.waiting_swarm', 'live.act.send_message',
+    'live.act.manage_subagents', 'live.act.swarm_add', 'live.act.swarm_kill',
+    'live.act.manage_task', 'live.act.schedule', 'live.act.ask_question',
+    'live.act.mcp_tool', 'live.act.tool_call', 'live.act.starting', 'live.killedWithSteps',
+  ];
+  for (const id of Object.keys(THEME_PACK_REGISTRY)) {
+    const pack = THEME_PACK_REGISTRY[id];
+    if (!pack?.strings) continue;
+    for (const tone of ['light', 'full']) {
+      for (const k of keys) {
+        const v = pack.strings[tone][k];
+        assert.ok(v, `${id}/${tone} thiếu ${k}`);
+        assert.equal(/subagent|swarm/i.test(v), false, `${id}/${tone} ${k} lọt thuật ngữ gốc: ${v}`);
+      }
+    }
+  }
+  setI18nThemePack('tu-tien', 'full', true);
+  assert.equal(t('live.act.waiting_subagent'), 'Đang chờ Phân thân hồi âm');
+  setI18nThemePack('default', 'full', false);
+});
