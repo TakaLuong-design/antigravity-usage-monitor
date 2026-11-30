@@ -40340,7 +40340,8 @@ const MascotAiLogWidget = defineComponent({
             : `${t('steps.mascotAiPurposeLine')}${e.event ? ` (${e.event})` : ''}`;
         const detailParts = [];
         if (e.question) detailParts.push(`Q: ${e.question}`);
-        if (e.text) detailParts.push(e.text);
+        if (e.promptPreview) detailParts.push(`Prompt: ${e.promptPreview}`);
+        if (e.text) detailParts.push(`A: ${e.text}`);
         if (!e.ok && e.error) detailParts.push(`[${e.error}]`);
         const tr = h('tr', { className: e.ok ? '' : 'is-err' }, [
           h('td', { className: 'mono', text: formatFullTime(e.ts) }),
@@ -46891,7 +46892,11 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
     );
     const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
     if (!aiCfg?.enabled) {
-      showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+      showTemporaryAlert({
+        message: `${localReply} [Chế độ cục bộ · Chưa bật AI Linh vật]`,
+        tone: 'info',
+        durationMs: 8000,
+      });
       return;
     }
     const seq = ++aiSeq;
@@ -46908,13 +46913,22 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
       });
       if (seq !== aiSeq) return;
       if (res?.ok && res.text) {
-        showTemporaryAlert({ message: res.text, tone: 'info', durationMs: 8500 });
+        showTemporaryAlert({ message: res.text, tone: 'info', durationMs: 10000 });
       } else {
-        showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+        const reasonTag = res?.reason ? ` (${res.reason})` : '';
+        showTemporaryAlert({
+          message: `${localReply} [Cục bộ${reasonTag}]`,
+          tone: 'info',
+          durationMs: 8500,
+        });
       }
     } catch {
       if (seq === aiSeq) {
-        showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+        showTemporaryAlert({
+          message: `${localReply} [Cục bộ · Lỗi kết nối backend]`,
+          tone: 'info',
+          durationMs: 8500,
+        });
       }
     }
   }

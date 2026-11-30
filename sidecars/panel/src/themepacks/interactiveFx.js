@@ -644,7 +644,11 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
     );
     const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
     if (!aiCfg?.enabled) {
-      showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+      showTemporaryAlert({
+        message: `${localReply} [Chế độ cục bộ · Chưa bật AI Linh vật]`,
+        tone: 'info',
+        durationMs: 8000,
+      });
       return;
     }
     const seq = ++aiSeq;
@@ -661,13 +665,22 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
       });
       if (seq !== aiSeq) return;
       if (res?.ok && res.text) {
-        showTemporaryAlert({ message: res.text, tone: 'info', durationMs: 8500 });
+        showTemporaryAlert({ message: res.text, tone: 'info', durationMs: 10000 });
       } else {
-        showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+        const reasonTag = res?.reason ? ` (${res.reason})` : '';
+        showTemporaryAlert({
+          message: `${localReply} [Cục bộ${reasonTag}]`,
+          tone: 'info',
+          durationMs: 8500,
+        });
       }
     } catch {
       if (seq === aiSeq) {
-        showTemporaryAlert({ message: localReply, tone: 'info', durationMs: 7500 });
+        showTemporaryAlert({
+          message: `${localReply} [Cục bộ · Lỗi kết nối backend]`,
+          tone: 'info',
+          durationMs: 8500,
+        });
       }
     }
   }

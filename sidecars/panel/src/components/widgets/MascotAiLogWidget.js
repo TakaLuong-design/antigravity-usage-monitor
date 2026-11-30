@@ -83,7 +83,8 @@ export const MascotAiLogWidget = defineComponent({
             : `${t('steps.mascotAiPurposeLine')}${e.event ? ` (${e.event})` : ''}`;
         const detailParts = [];
         if (e.question) detailParts.push(`Q: ${e.question}`);
-        if (e.text) detailParts.push(e.text);
+        if (e.promptPreview) detailParts.push(`Prompt: ${e.promptPreview}`);
+        if (e.text) detailParts.push(`A: ${e.text}`);
         if (!e.ok && e.error) detailParts.push(`[${e.error}]`);
         const tr = h('tr', { className: e.ok ? '' : 'is-err' }, [
           h('td', { className: 'mono', text: formatFullTime(e.ts) }),

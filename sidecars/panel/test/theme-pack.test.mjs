@@ -249,13 +249,14 @@ test('Cảnh báo quota tuần (<= 20% còn lại) và Mascot AI 2 cơ chế + l
   );
   assert.equal(JSON.parse(offHoursRes.body).reason, 'out_of_schedule');
 
-  // Dedicated usage log captures both calls & token breakdown
+  // Dedicated usage log captures both real calls + recorded skip & token breakdown
   const summary = getMascotAiUsageSummary({ now: baseTs + 20_000 });
-  assert.equal(summary.total.calls, 2);
+  assert.equal(summary.total.calls, 3);
+  assert.equal(summary.total.okCalls, 2);
   assert.equal(summary.total.inputTokens, 210);
   assert.equal(summary.total.outputTokens, 39);
   assert.equal(summary.total.totalTokens, 249);
-  assert.equal(summary.byPurpose.line.calls, 1);
+  assert.equal(summary.byPurpose.line.calls, 2);
   assert.equal(summary.byPurpose.ask.calls, 1);
 
   clearMascotAiUsageLog();

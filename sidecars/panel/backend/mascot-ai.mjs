@@ -361,30 +361,52 @@ export async function runMascotAi(payload, settings, deps = {}) {
   const cfg = normalizeMascotAi(settings?.mascotAi);
   const purpose = payload?.purpose === 'ask' ? 'ask' : 'line';
   const now = typeof deps.now === 'number' ? deps.now : Date.now();
-  const skip = (reason) => jsonResponse(200, { ok: false, skipped: true, reason });
+  const skip = (reason, record = false) => {
+    if (record) {
+      appendUsageEntry({
+        ts: now,
+        purpose,
+        event: String(payload?.facts?.event || (purpose === 'ask' ? 'ask' : 'status')).slice(0, 32),
+        mode: cfg.mode,
+        model: cfg.model,
+        packId: String(payload?.packId || ''),
+        inputTokens: 0,
+        outputTokens: 0,
+        thoughtTokens: 0,
+        totalTokens: 0,
+        latencyMs: 0,
+        ok: false,
+        error: `skip:${reason}`,
+        ...(payload?.question ? { question: cleanShort(payload.question, 120) } : {}),
+      });
+    }
+    return jsonResponse(200, { ok: false, skipped: true, reason });
+  };
 
   if (!cfg.enabled) return skip('disabled');
   if (purpose === 'ask' && !cfg.askEnabled) return skip('ask_disabled');
-  if (!isWithinSchedule(cfg, new Date(now))) return skip('out_of_schedule');
+  if (!isWithinSchedule(cfg, new Date(now))) return skip('out_of_schedule', true);
   const packId = String(payload?.packId || '');
   if (!PERSONAS[packId]) return skip('no_pack');
   const facts = sanitizeFacts(payload?.facts);
   const remaining = facts.quota_con_lai_pct;
   if (remaining !== undefined && remaining < cfg.pauseBelowQuotaPct && purpose !== 'ask') {
-    return skip('quota_low');
+    return skip('quota_low', true);
   }
   const question = cleanShort(payload?.question, 200);
   if (purpose === 'ask' && !question) return skip('empty_question');
 
-  const recentCalls = loadUsageLog().filter((e) => e.ts >= now - 3600_000).length;
-  if (recentCalls >= cfg.maxCallsPerHour) return skip('rate_limited');
+  const recentCalls = loadUsageLog().filter(
+    (e) => e.ts >= now - 3600_000 && !String(e.error || '').startsWith('skip:')
+  ).length;
+  if (recentCalls >= cfg.maxCallsPerHour) return skip('rate_limited', true);
   const minGapMs = purpose === 'ask' ? 2500 : Math.max(MIN_GAP_MS, cfg.minIntervalSec * 1000);
   if (inFlight || now - lastCallAt < minGapMs) return skip('busy');
 
   let key = '';
   if (cfg.mode === 'api-key') {
     key = readSecretKey().key;
-    if (!key) return skip('no_key');
+    if (!key) return skip('no_key', true);
   }
 
   const tone = payload?.tone === 'light' ? 'light' : 'full';
@@ -400,6 +422,7 @@ export async function runMascotAi(payload, settings, deps = {}) {
     mode: cfg.mode,
     model: cfg.model,
     packId,
+    promptPreview: input.slice(0, 260),
     ...(question ? { question: question.slice(0, 120) } : {}),
   };
   try {
