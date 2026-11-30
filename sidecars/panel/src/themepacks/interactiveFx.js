@@ -516,6 +516,7 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
   let dismissedLowQuotaKey = '';
   let qaMenuOpen = false;
   let aiSeq = 0;
+  let lastAutoNotifyAt = 0;
   let lastSyncPayload = { telemetry: null, rawRunningList: [] };
 
   function triggerMascotJump() {
@@ -759,6 +760,30 @@ export function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null
         ? payload.rawRunningList
         : lastSyncPayload.rawRunningList,
     };
+    const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
+    const autoMin = Number(aiCfg?.autoNotifyIntervalMin || 0);
+    const { packId, tone } = getActiveThemePackState();
+    if (aiCfg?.enabled && autoMin > 0 && packId !== 'default') {
+      const now = Date.now();
+      if (now - lastAutoNotifyAt >= autoMin * 60_000) {
+        lastAutoNotifyAt = now;
+        const seq = ++aiSeq;
+        void callMascotAiAction('generate', {
+          purpose: 'line',
+          packId,
+          tone,
+          facts: buildTelemetryFacts(lastSyncPayload.telemetry, lastSyncPayload.rawRunningList, {
+            eventKey: 'periodic_check',
+          }),
+        })
+          .then((res) => {
+            if (seq === aiSeq && res?.ok && res.text) {
+              showTemporaryAlert({ message: res.text, tone: 'info', durationMs: 8000 });
+            }
+          })
+          .catch(() => {});
+      }
+    }
     render();
   }
 

@@ -254,6 +254,8 @@ const DEFAULT_MASCOT_AI = Object.freeze({
   startHour: 8,
   endHour: 22,
   maxCallsPerHour: 12,
+  minIntervalSec: 60,
+  autoNotifyIntervalMin: 0,
   pauseBelowQuotaPct: 20,
 });
 
@@ -276,6 +278,8 @@ function normalizeMascotAi(raw) {
     startHour: clampMascotInt(src.startHour, 0, 23, DEFAULT_MASCOT_AI.startHour),
     endHour: clampMascotInt(src.endHour, 0, 23, DEFAULT_MASCOT_AI.endHour),
     maxCallsPerHour: clampMascotInt(src.maxCallsPerHour, 1, 120, DEFAULT_MASCOT_AI.maxCallsPerHour),
+    minIntervalSec: clampMascotInt(src.minIntervalSec, 5, 3600, DEFAULT_MASCOT_AI.minIntervalSec),
+    autoNotifyIntervalMin: clampMascotInt(src.autoNotifyIntervalMin, 0, 240, DEFAULT_MASCOT_AI.autoNotifyIntervalMin),
     pauseBelowQuotaPct: clampMascotInt(src.pauseBelowQuotaPct, 0, 90, DEFAULT_MASCOT_AI.pauseBelowQuotaPct),
   };
 }
@@ -4525,6 +4529,15 @@ const I18N_MESSAGES_ZH_CN = Object.freeze({
   'settings.gen.mascotAiKeyMissing': 'No API key configured',
   'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
   'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiTiming': 'Call Interval',
+  'settings.gen.mascotAiMinGap': 'Min gap',
+  'settings.gen.mascotAiAutoMin': 'Auto notify every',
+  'settings.gen.mascotAiOpenLogTab': 'Open Full Log',
+  'steps.tabMascotAi': 'Mascot AI Log',
+  'steps.mascotAiPurposeLine': 'Notify',
+  'steps.mascotAiPurposeAsk': 'Quick Q&A',
+  'steps.mascotAiColLatency': 'Latency',
+  'steps.mascotAiColContent': 'Status & Content',
   'settings.gen.mascotAiLoadModels': 'Load Models',
   'settings.gen.mascotAiModelsLoaded': 'Loaded {count} models (click to select)',
   'settings.gen.mascotAiModelsFailed': 'Failed to load models ({reason})',
@@ -6329,6 +6342,15 @@ const I18N_MESSAGES_ZH_TW = Object.freeze({
   'settings.gen.mascotAiKeyMissing': 'No API key configured',
   'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
   'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiTiming': 'Call Interval',
+  'settings.gen.mascotAiMinGap': 'Min gap',
+  'settings.gen.mascotAiAutoMin': 'Auto notify every',
+  'settings.gen.mascotAiOpenLogTab': 'Open Full Log',
+  'steps.tabMascotAi': 'Mascot AI Log',
+  'steps.mascotAiPurposeLine': 'Notify',
+  'steps.mascotAiPurposeAsk': 'Quick Q&A',
+  'steps.mascotAiColLatency': 'Latency',
+  'steps.mascotAiColContent': 'Status & Content',
   'settings.gen.mascotAiLoadModels': 'Load Models',
   'settings.gen.mascotAiModelsLoaded': 'Loaded {count} models (click to select)',
   'settings.gen.mascotAiModelsFailed': 'Failed to load models ({reason})',
@@ -7122,6 +7144,15 @@ const I18N_MESSAGES_EN_US = Object.freeze({
   'settings.gen.mascotAiKeyMissing': 'No API key configured',
   'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
   'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiTiming': 'Call Interval',
+  'settings.gen.mascotAiMinGap': 'Min gap',
+  'settings.gen.mascotAiAutoMin': 'Auto notify every',
+  'settings.gen.mascotAiOpenLogTab': 'Open Full Log',
+  'steps.tabMascotAi': 'Mascot AI Log',
+  'steps.mascotAiPurposeLine': 'Notify',
+  'steps.mascotAiPurposeAsk': 'Quick Q&A',
+  'steps.mascotAiColLatency': 'Latency',
+  'steps.mascotAiColContent': 'Status & Content',
   'settings.gen.mascotAiLoadModels': 'Load Models',
   'settings.gen.mascotAiModelsLoaded': 'Loaded {count} models (click to select)',
   'settings.gen.mascotAiModelsFailed': 'Failed to load models ({reason})',
@@ -8926,6 +8957,15 @@ const I18N_MESSAGES_JA_JP = Object.freeze({
   'settings.gen.mascotAiKeyMissing': 'No API key configured',
   'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
   'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiTiming': 'Call Interval',
+  'settings.gen.mascotAiMinGap': 'Min gap',
+  'settings.gen.mascotAiAutoMin': 'Auto notify every',
+  'settings.gen.mascotAiOpenLogTab': 'Open Full Log',
+  'steps.tabMascotAi': 'Mascot AI Log',
+  'steps.mascotAiPurposeLine': 'Notify',
+  'steps.mascotAiPurposeAsk': 'Quick Q&A',
+  'steps.mascotAiColLatency': 'Latency',
+  'steps.mascotAiColContent': 'Status & Content',
   'settings.gen.mascotAiLoadModels': 'Load Models',
   'settings.gen.mascotAiModelsLoaded': 'Loaded {count} models (click to select)',
   'settings.gen.mascotAiModelsFailed': 'Failed to load models ({reason})',
@@ -10212,6 +10252,15 @@ const I18N_MESSAGES_KO_KR = Object.freeze({
   'settings.gen.mascotAiKeyMissing': 'No API key configured',
   'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
   'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiTiming': 'Call Interval',
+  'settings.gen.mascotAiMinGap': 'Min gap',
+  'settings.gen.mascotAiAutoMin': 'Auto notify every',
+  'settings.gen.mascotAiOpenLogTab': 'Open Full Log',
+  'steps.tabMascotAi': 'Mascot AI Log',
+  'steps.mascotAiPurposeLine': 'Notify',
+  'steps.mascotAiPurposeAsk': 'Quick Q&A',
+  'steps.mascotAiColLatency': 'Latency',
+  'steps.mascotAiColContent': 'Status & Content',
   'settings.gen.mascotAiLoadModels': 'Load Models',
   'settings.gen.mascotAiModelsLoaded': 'Loaded {count} models (click to select)',
   'settings.gen.mascotAiModelsFailed': 'Failed to load models ({reason})',
@@ -11498,6 +11547,15 @@ const I18N_MESSAGES_DE_DE = Object.freeze({
   'settings.gen.mascotAiKeyMissing': 'No API key configured',
   'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
   'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiTiming': 'Call Interval',
+  'settings.gen.mascotAiMinGap': 'Min gap',
+  'settings.gen.mascotAiAutoMin': 'Auto notify every',
+  'settings.gen.mascotAiOpenLogTab': 'Open Full Log',
+  'steps.tabMascotAi': 'Mascot AI Log',
+  'steps.mascotAiPurposeLine': 'Notify',
+  'steps.mascotAiPurposeAsk': 'Quick Q&A',
+  'steps.mascotAiColLatency': 'Latency',
+  'steps.mascotAiColContent': 'Status & Content',
   'settings.gen.mascotAiLoadModels': 'Load Models',
   'settings.gen.mascotAiModelsLoaded': 'Loaded {count} models (click to select)',
   'settings.gen.mascotAiModelsFailed': 'Failed to load models ({reason})',
@@ -12784,6 +12842,15 @@ const I18N_MESSAGES_FR_FR = Object.freeze({
   'settings.gen.mascotAiKeyMissing': 'No API key configured',
   'settings.gen.mascotAiCliHint': 'Uses local gemini-api CLI credentials on this machine',
   'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiTiming': 'Call Interval',
+  'settings.gen.mascotAiMinGap': 'Min gap',
+  'settings.gen.mascotAiAutoMin': 'Auto notify every',
+  'settings.gen.mascotAiOpenLogTab': 'Open Full Log',
+  'steps.tabMascotAi': 'Mascot AI Log',
+  'steps.mascotAiPurposeLine': 'Notify',
+  'steps.mascotAiPurposeAsk': 'Quick Q&A',
+  'steps.mascotAiColLatency': 'Latency',
+  'steps.mascotAiColContent': 'Status & Content',
   'settings.gen.mascotAiLoadModels': 'Load Models',
   'settings.gen.mascotAiModelsLoaded': 'Loaded {count} models (click to select)',
   'settings.gen.mascotAiModelsFailed': 'Failed to load models ({reason})',
@@ -13577,6 +13644,15 @@ const I18N_MESSAGES_VI_VN = Object.freeze({
   'settings.gen.mascotAiKeyMissing': 'Chưa cấu hình API key',
   'settings.gen.mascotAiCliHint': 'Dùng lệnh gemini-api CLI đã đăng nhập sẵn trên máy',
   'settings.gen.mascotAiModel': 'Model',
+  'settings.gen.mascotAiTiming': 'Thời gian gọi',
+  'settings.gen.mascotAiMinGap': 'Nghỉ tối thiểu',
+  'settings.gen.mascotAiAutoMin': 'Tự báo mỗi',
+  'settings.gen.mascotAiOpenLogTab': 'Xem nhật ký chi tiết',
+  'steps.tabMascotAi': 'AI Linh vật',
+  'steps.mascotAiPurposeLine': 'Thông báo',
+  'steps.mascotAiPurposeAsk': 'Hỏi đáp',
+  'steps.mascotAiColLatency': 'Độ trễ',
+  'steps.mascotAiColContent': 'Trạng thái & Nội dung',
   'settings.gen.mascotAiLoadModels': 'Tải DS Model',
   'settings.gen.mascotAiModelsLoaded': 'Đã tải {count} model (bấm để chọn)',
   'settings.gen.mascotAiModelsFailed': 'Tải model thất bại ({reason})',
@@ -40189,6 +40265,172 @@ const StepTableWidget = defineComponent({
 return { formatTurnPromptText, StepTableWidget };
 })();
 
+// --- src/components/widgets/MascotAiLogWidget.js ---
+const { MascotAiLogWidget } = (() => {
+function formatFullTime(ts) {
+  if (!Number.isFinite(ts) || ts <= 0) return '--';
+  const d = new Date(ts);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  const ss = String(d.getSeconds()).padStart(2, '0');
+  return `${dd}/${mm} ${hh}:${mi}:${ss}`;
+}
+
+function fmtNum(n) {
+  const num = Number(n || 0);
+  return Number.isFinite(num) ? num.toLocaleString() : '0';
+}
+
+const MascotAiLogWidget = defineComponent({
+  name: 'MascotAiLogWidget',
+  setup({ props, onCleanup }) {
+    let destroyed = false;
+    let loading = false;
+
+    const todayMetaEl = h('span', { className: 'cell-value', text: '0' });
+    const todaySubEl = h('span', { className: 'cell-sub', text: '0 tok' });
+    const totalMetaEl = h('span', { className: 'cell-value', text: '0' });
+    const totalSubEl = h('span', { className: 'cell-sub', text: '0 tok' });
+    const tbodyEl = h('tbody', {});
+    const emptyEl = h('div', { className: 'mascot-ai-log-empty', text: t('settings.gen.mascotAiLogEmpty') });
+
+    const refreshBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiLogRefresh'),
+      onClick: () => void load(true),
+    });
+    const clearBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiLogClear'),
+      onClick: async () => {
+        try {
+          const res = await callMascotAiAction('clear_log');
+          if (!destroyed && res?.ok) renderUsage(res.usage);
+        } catch {
+
+        }
+      },
+    });
+
+    function renderUsage(u = {}) {
+      const today = u.today || {};
+      const total = u.total || {};
+      patchText(todayMetaEl, `${fmtNum(today.calls)} ${t('settings.gen.mascotAiCallsUnit')}`);
+      patchText(
+        todaySubEl,
+        `${fmtNum(today.totalTokens)} tok (${fmtNum(today.inputTokens)} in · ${fmtNum(today.outputTokens)} out · ${fmtNum(today.thoughtTokens)} think)`
+      );
+      patchText(totalMetaEl, `${fmtNum(total.calls)} ${t('settings.gen.mascotAiCallsUnit')}`);
+      patchText(
+        totalSubEl,
+        `${fmtNum(total.totalTokens)} tok (${fmtNum(total.inputTokens)} in · ${fmtNum(total.outputTokens)} out · ${fmtNum(total.thoughtTokens)} think)`
+      );
+
+      const recent = Array.isArray(u.recent) ? u.recent : [];
+      tbodyEl.textContent = '';
+      patchAttr(emptyEl, 'hidden', recent.length > 0);
+      for (const e of recent) {
+        const purposeLabel =
+          e.purpose === 'ask'
+            ? t('steps.mascotAiPurposeAsk')
+            : `${t('steps.mascotAiPurposeLine')}${e.event ? ` (${e.event})` : ''}`;
+        const detailParts = [];
+        if (e.question) detailParts.push(`Q: ${e.question}`);
+        if (e.text) detailParts.push(e.text);
+        if (!e.ok && e.error) detailParts.push(`[${e.error}]`);
+        const tr = h('tr', { className: e.ok ? '' : 'is-err' }, [
+          h('td', { className: 'mono', text: formatFullTime(e.ts) }),
+          h('td', { text: purposeLabel }),
+          h('td', { text: e.mode === 'cli' ? 'CLI' : 'API Key' }),
+          h('td', { className: 'mono', text: e.model || '--' }),
+          h('td', { className: 'mono num', text: fmtNum(e.inputTokens) }),
+          h('td', { className: 'mono num', text: fmtNum(e.outputTokens) }),
+          h('td', { className: 'mono num', text: fmtNum(e.thoughtTokens) }),
+          h('td', { className: 'mono num', text: fmtNum(e.totalTokens) }),
+          h('td', { className: 'mono num', text: `${fmtNum(e.latencyMs)}ms` }),
+          h('td', {
+            className: 'mascot-ai-log-detail-cell',
+            text: detailParts.join(' — ') || (e.ok ? 'OK' : 'Error'),
+          }),
+        ]);
+        tbodyEl.appendChild(tr);
+      }
+      props.onLayoutChange?.();
+    }
+
+    async function load(force = false) {
+      if (destroyed || (loading && !force)) return;
+      loading = true;
+      try {
+        const res = await callMascotAiAction('status');
+        if (!destroyed && res?.ok) {
+          renderUsage(res.usage);
+        }
+      } catch {
+
+      } finally {
+        loading = false;
+      }
+    }
+
+    const rootEl = h('div', { className: 'mascot-ai-log-view' }, [
+      h('div', { className: 'mascot-ai-log-toolbar' }, [
+        h('div', { className: 'dual-grid mascot-ai-log-cards' }, [
+          h('div', { className: 'matrix-cell' }, [
+            h('span', { className: 'cell-label', text: t('settings.gen.mascotAiLogToday') }),
+            todayMetaEl,
+            todaySubEl,
+          ]),
+          h('div', { className: 'matrix-cell' }, [
+            h('span', { className: 'cell-label', text: t('settings.gen.mascotAiLogTotal') }),
+            totalMetaEl,
+            totalSubEl,
+          ]),
+        ]),
+        h('div', { className: 'mascot-ai-inline-row' }, [refreshBtn, clearBtn]),
+      ]),
+      h('div', { className: 'mascot-ai-table-wrap' }, [
+        h('table', { className: 'mascot-ai-table' }, [
+          h('thead', {}, [
+            h('tr', {}, [
+              h('th', { text: t('report.colTime') }),
+              h('th', { text: t('report.colType') }),
+              h('th', { text: t('settings.gen.mascotAiMode') }),
+              h('th', { text: t('report.colModel') }),
+              h('th', { className: 'num', text: t('steps.tokSeg.in.th') }),
+              h('th', { className: 'num', text: t('steps.tokSeg.out.th') }),
+              h('th', { className: 'num', text: t('steps.tokSeg.think.th') }),
+              h('th', { className: 'num', text: t('steps.tokSeg.total.th') }),
+              h('th', { className: 'num', text: t('steps.mascotAiColLatency') }),
+              h('th', { text: t('steps.mascotAiColContent') }),
+            ]),
+          ]),
+          tbodyEl,
+        ]),
+        emptyEl,
+      ]),
+    ]);
+
+    onCleanup(() => {
+      destroyed = true;
+    });
+
+    return {
+      el: rootEl,
+      refs: {
+        load,
+        renderUsage,
+      },
+    };
+  },
+});
+return { MascotAiLogWidget };
+})();
+
 // --- src/components/widgets/ConsumptionBreakdownRows.js ---
 const { partitionModelSegments, createBreakdownItemRow, updateBreakdownItemRow, createConsumptionBreakdownRowBuilders } = (() => {
 function createSourceModelSegment() {
@@ -45337,14 +45579,6 @@ return { HostI18nCard };
 
 // --- src/components/settings/MascotAiCard.js ---
 const { MascotAiCard } = (() => {
-function formatLogTime(ts) {
-  if (!Number.isFinite(ts) || ts <= 0) return '--:--';
-  const d = new Date(ts);
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
-}
-
 function formatTok(n) {
   const num = Number(n || 0);
   if (!Number.isFinite(num) || num <= 0) return '0';
@@ -45493,7 +45727,17 @@ const MascotAiCard = defineComponent({
         },
       })
     );
-    const loadedModelsWrap = h('div', { className: 'mascot-ai-inline-row', hidden: true });
+    const modelDropdownEl = h('select', {
+      className: 'mascot-ai-select',
+      hidden: true,
+      'aria-label': t('settings.gen.mascotAiModel'),
+      onChange: () => {
+        const val = String(modelDropdownEl.value || '').trim();
+        if (!val) return;
+        modelInputEl.value = val;
+        void persistConfig({ model: val });
+      },
+    });
     const loadModelsStatusEl = h('span', { className: 'settings-hint-text', text: '' });
     const loadModelsBtn = h('button', {
       type: 'button',
@@ -45504,32 +45748,24 @@ const MascotAiCard = defineComponent({
         patchText(loadModelsStatusEl, t('quota.loading'));
         try {
           const res = await callMascotAiAction('list_models');
-          loadedModelsWrap.textContent = '';
+          modelDropdownEl.textContent = '';
           const models = Array.isArray(res?.models) ? res.models : [];
           if (res?.ok && models.length > 0) {
-            patchAttr(loadedModelsWrap, 'hidden', false);
             for (const m of models) {
-              const chip = h('button', {
-                type: 'button',
-                className: `mascot-ai-chip-btn${m.id === draftCfg.model ? ' is-selected' : ''}`,
-                text: m.id,
-                title: m.displayName || m.id,
-                onClick: () => {
-                  modelInputEl.value = m.id;
-                  void persistConfig({ model: m.id });
-                  for (const node of loadedModelsWrap.children) {
-                    patchClasses(node, { 'is-selected': node.textContent === m.id });
-                  }
-                },
+              const opt = h('option', {
+                value: m.id,
+                text: m.displayName && m.displayName !== m.id ? `${m.id} (${m.displayName})` : m.id,
               });
-              loadedModelsWrap.appendChild(chip);
+              if (m.id === draftCfg.model) opt.selected = true;
+              modelDropdownEl.appendChild(opt);
             }
+            patchAttr(modelDropdownEl, 'hidden', false);
             patchText(
               loadModelsStatusEl,
               t('settings.gen.mascotAiModelsLoaded', { count: models.length })
             );
           } else {
-            patchAttr(loadedModelsWrap, 'hidden', true);
+            patchAttr(modelDropdownEl, 'hidden', true);
             patchText(
               loadModelsStatusEl,
               res?.error === 'no_key'
@@ -45538,7 +45774,7 @@ const MascotAiCard = defineComponent({
             );
           }
         } catch {
-          patchAttr(loadedModelsWrap, 'hidden', true);
+          patchAttr(modelDropdownEl, 'hidden', true);
           patchText(loadModelsStatusEl, t('settings.gen.mascotAiModelsFailed', { reason: 'error' }));
         } finally {
           patchAttr(loadModelsBtn, 'disabled', false);
@@ -45563,6 +45799,24 @@ const MascotAiCard = defineComponent({
       max: 90,
       value: String(DEFAULT_MASCOT_AI.pauseBelowQuotaPct),
       onChange: () => void persistConfig({ pauseBelowQuotaPct: pausePctInput.value }),
+    });
+
+    const timingLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiTiming') });
+    const minIntervalInput = h('input', {
+      type: 'number',
+      className: 'mascot-ai-num-input',
+      min: 5,
+      max: 3600,
+      value: String(DEFAULT_MASCOT_AI.minIntervalSec),
+      onChange: () => void persistConfig({ minIntervalSec: minIntervalInput.value }),
+    });
+    const autoNotifyInput = h('input', {
+      type: 'number',
+      className: 'mascot-ai-num-input',
+      min: 0,
+      max: 240,
+      value: String(DEFAULT_MASCOT_AI.autoNotifyIntervalMin),
+      onChange: () => void persistConfig({ autoNotifyIntervalMin: autoNotifyInput.value }),
     });
 
     const scheduleLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiSchedule') });
@@ -45595,7 +45849,12 @@ const MascotAiCard = defineComponent({
     const usageTotalSubEl = h('span', { className: 'cell-sub', text: '0 tok' });
     const usageTodayLabelEl = h('span', { className: 'cell-label', text: t('settings.gen.mascotAiLogToday') });
     const usageTotalLabelEl = h('span', { className: 'cell-label', text: t('settings.gen.mascotAiLogTotal') });
-    const recentListEl = h('div', { className: 'mascot-ai-log-list' });
+    const openLogTabBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiOpenLogTab'),
+      onClick: () => uiStore.setState({ activeView: 'steps', stepsSubTab: 'mascotAi' }),
+    });
     const refreshLogBtn = h('button', {
       type: 'button',
       className: 'btn-secondary',
@@ -45637,6 +45896,8 @@ const MascotAiCard = defineComponent({
       modelInputEl.value = draftCfg.model;
       maxCallsInput.value = String(draftCfg.maxCallsPerHour);
       pausePctInput.value = String(draftCfg.pauseBelowQuotaPct);
+      minIntervalInput.value = String(draftCfg.minIntervalSec);
+      autoNotifyInput.value = String(draftCfg.autoNotifyIntervalMin);
       patchText(
         scheduleToggleBtn,
         draftCfg.scheduleEnabled ? t('settings.str.on') : t('settings.str.off')
@@ -45669,20 +45930,6 @@ const MascotAiCard = defineComponent({
         usageTotalSubEl,
         `${formatTok(total.totalTokens)} tok (${formatTok(total.inputTokens)} in / ${formatTok(total.outputTokens)} out)`
       );
-      recentListEl.textContent = '';
-      const recent = Array.isArray(u.recent) ? u.recent.slice(0, 8) : [];
-      if (recent.length === 0) {
-        recentListEl.appendChild(
-          h('span', { className: 'settings-hint-text', text: t('settings.gen.mascotAiLogEmpty') })
-        );
-      } else {
-        for (const e of recent) {
-          const line = `${formatLogTime(e.ts)} · ${e.mode} · ${e.purpose} · ${e.ok ? `${e.totalTokens || 0} tok (${e.latencyMs || 0}ms)` : e.error || 'err'}`;
-          recentListEl.appendChild(
-            h('div', { className: `mascot-ai-log-row${e.ok ? '' : ' is-err'}`, text: line })
-          );
-        }
-      }
       props.onLayoutChange?.();
     }
 
@@ -45722,8 +45969,19 @@ const MascotAiCard = defineComponent({
       h('div', { className: 'form-row' }, [
         modelLabelEl,
         h('div', { className: 'mascot-ai-inline-row' }, [modelInputEl, loadModelsBtn, ...modelPresets]),
+        modelDropdownEl,
         loadModelsStatusEl,
-        loadedModelsWrap,
+      ]),
+      h('div', { className: 'form-row' }, [
+        timingLabelEl,
+        h('div', { className: 'mascot-ai-inline-row' }, [
+          h('span', { className: 'settings-hint-text', text: t('settings.gen.mascotAiMinGap') }),
+          minIntervalInput,
+          h('span', { className: 'settings-hint-text', text: 's ·' }),
+          h('span', { className: 'settings-hint-text', text: t('settings.gen.mascotAiAutoMin') }),
+          autoNotifyInput,
+          h('span', { className: 'settings-hint-text', text: 'p' }),
+        ]),
       ]),
       h('div', { className: 'form-row' }, [
         limitLabelEl,
@@ -45748,8 +46006,7 @@ const MascotAiCard = defineComponent({
         h('div', { className: 'matrix-cell' }, [usageTodayLabelEl, usageTodayValEl, usageTodaySubEl]),
         h('div', { className: 'matrix-cell' }, [usageTotalLabelEl, usageTotalValEl, usageTotalSubEl]),
       ]),
-      recentListEl,
-      h('div', { className: 'cloud-actions-row' }, [refreshLogBtn, clearLogBtn]),
+      h('div', { className: 'cloud-actions-row' }, [openLogTabBtn, refreshLogBtn, clearLogBtn]),
     ]);
 
     renderConfig();
@@ -45779,7 +46036,9 @@ const MascotAiCard = defineComponent({
           patchText(cliHintEl, t('settings.gen.mascotAiCliHint'));
           patchText(modelLabelEl, t('settings.gen.mascotAiModel'));
           patchText(loadModelsBtn, t('settings.gen.mascotAiLoadModels'));
+          patchText(timingLabelEl, t('settings.gen.mascotAiTiming'));
           patchText(limitLabelEl, t('settings.gen.mascotAiCaps'));
+          patchText(openLogTabBtn, t('settings.gen.mascotAiOpenLogTab'));
           patchText(scheduleLabelEl, t('settings.gen.mascotAiSchedule'));
           patchText(usageTodayLabelEl, t('settings.gen.mascotAiLogToday'));
           patchText(usageTotalLabelEl, t('settings.gen.mascotAiLogTotal'));
@@ -46504,6 +46763,7 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
   let dismissedLowQuotaKey = '';
   let qaMenuOpen = false;
   let aiSeq = 0;
+  let lastAutoNotifyAt = 0;
   let lastSyncPayload = { telemetry: null, rawRunningList: [] };
 
   function triggerMascotJump() {
@@ -46747,6 +47007,30 @@ function mountChatbarMascotCompanion(capsuleShadow, { insertBefore = null } = {}
         ? payload.rawRunningList
         : lastSyncPayload.rawRunningList,
     };
+    const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
+    const autoMin = Number(aiCfg?.autoNotifyIntervalMin || 0);
+    const { packId, tone } = getActiveThemePackState();
+    if (aiCfg?.enabled && autoMin > 0 && packId !== 'default') {
+      const now = Date.now();
+      if (now - lastAutoNotifyAt >= autoMin * 60_000) {
+        lastAutoNotifyAt = now;
+        const seq = ++aiSeq;
+        void callMascotAiAction('generate', {
+          purpose: 'line',
+          packId,
+          tone,
+          facts: buildTelemetryFacts(lastSyncPayload.telemetry, lastSyncPayload.rawRunningList, {
+            eventKey: 'periodic_check',
+          }),
+        })
+          .then((res) => {
+            if (seq === aiSeq && res?.ok && res.text) {
+              showTemporaryAlert({ message: res.text, tone: 'info', durationMs: 8000 });
+            }
+          })
+          .catch(() => {});
+      }
+    }
     render();
   }
 
@@ -55455,6 +55739,7 @@ const StepsDetailView = defineComponent({
       options: [
         { value: 'steps', label: t('steps.tabSteps', { count: 0 }) },
         { value: 'models', label: t('steps.tabModels') },
+        { value: 'mascotAi', label: t('steps.tabMascotAi') },
       ],
       onUpdateModelValue: (nextTab) => {
         uiStore.setState({ stepsSubTab: nextTab });
@@ -55765,6 +56050,18 @@ const StepsDetailView = defineComponent({
     });
     modelsScroll.el.setAttribute('hidden', '');
 
+    const mascotAiLogWidget = MascotAiLogWidget({
+      onLayoutChange: () => {
+        mascotAiScroll.refresh();
+        props.onLayoutChange?.();
+      },
+    });
+    const mascotAiScroll = CustomScrollbar({
+      contentEl: mascotAiLogWidget.el,
+      className: 'table-scroll-host',
+    });
+    mascotAiScroll.el.setAttribute('hidden', '');
+
     const headerFiltersEl = h('div', { className: 'steps-header-filters', hidden: true }, [
       inlineScopeSelect.el,
       stepsModelSelect.el,
@@ -55790,6 +56087,7 @@ const StepsDetailView = defineComponent({
         anomalyFilterBarEl,
         stepsScroll.el,
         modelsScroll.el,
+        mascotAiScroll.el,
         turnTipEl,
         anomalyTipEl,
       ]
@@ -56202,6 +56500,7 @@ const StepsDetailView = defineComponent({
         options: [
           { value: 'steps', label: stepsTabLabel },
           { value: 'models', label: t('steps.tabModels') },
+          { value: 'mascotAi', label: t('steps.tabMascotAi') },
         ],
       });
 
@@ -56799,6 +57098,10 @@ const StepsDetailView = defineComponent({
         stepsExportMenu.refs.setHidden(tab !== 'steps' || currentAllConvSteps.length === 0);
         patchAttr(stepsScroll.el, 'hidden', tab !== 'steps');
         patchAttr(modelsScroll.el, 'hidden', tab !== 'models');
+        patchAttr(mascotAiScroll.el, 'hidden', tab !== 'mascotAi');
+        if (tab === 'mascotAi') {
+          void mascotAiLogWidget.refs.load(true);
+        }
         if (getVisibleMonitorView() === 'steps' && latestSlice) {
           renderStepsData(latestSlice);
         } else if (tab === 'steps') {

@@ -69,6 +69,7 @@ import { createFourSegmentBar } from '../components/ui/FourSegmentBar.js';
 import { createSearchInput } from '../components/ui/SearchInput.js';
 import { SegmentedControl } from '../components/ui/SegmentedControl.js';
 import { StepTableWidget } from '../components/widgets/StepTableWidget.js';
+import { MascotAiLogWidget } from '../components/widgets/MascotAiLogWidget.js';
 import { sortStepsByColumn } from '../registries/stepColumnRegistry.js';
 
 export function mergeSelectedAgentUnits(units) {
@@ -388,6 +389,7 @@ export const StepsDetailView = defineComponent({
       options: [
         { value: 'steps', label: t('steps.tabSteps', { count: 0 }) },
         { value: 'models', label: t('steps.tabModels') },
+        { value: 'mascotAi', label: t('steps.tabMascotAi') },
       ],
       onUpdateModelValue: (nextTab) => {
         uiStore.setState({ stepsSubTab: nextTab });
@@ -701,6 +703,18 @@ export const StepsDetailView = defineComponent({
     });
     modelsScroll.el.setAttribute('hidden', '');
 
+    const mascotAiLogWidget = MascotAiLogWidget({
+      onLayoutChange: () => {
+        mascotAiScroll.refresh();
+        props.onLayoutChange?.();
+      },
+    });
+    const mascotAiScroll = CustomScrollbar({
+      contentEl: mascotAiLogWidget.el,
+      className: 'table-scroll-host',
+    });
+    mascotAiScroll.el.setAttribute('hidden', '');
+
     const headerFiltersEl = h('div', { className: 'steps-header-filters', hidden: true }, [
       inlineScopeSelect.el,
       stepsModelSelect.el,
@@ -726,6 +740,7 @@ export const StepsDetailView = defineComponent({
         anomalyFilterBarEl,
         stepsScroll.el,
         modelsScroll.el,
+        mascotAiScroll.el,
         turnTipEl,
         anomalyTipEl,
       ]
@@ -1139,6 +1154,7 @@ export const StepsDetailView = defineComponent({
         options: [
           { value: 'steps', label: stepsTabLabel },
           { value: 'models', label: t('steps.tabModels') },
+          { value: 'mascotAi', label: t('steps.tabMascotAi') },
         ],
       });
 
@@ -1739,6 +1755,10 @@ export const StepsDetailView = defineComponent({
         stepsExportMenu.refs.setHidden(tab !== 'steps' || currentAllConvSteps.length === 0);
         patchAttr(stepsScroll.el, 'hidden', tab !== 'steps');
         patchAttr(modelsScroll.el, 'hidden', tab !== 'models');
+        patchAttr(mascotAiScroll.el, 'hidden', tab !== 'mascotAi');
+        if (tab === 'mascotAi') {
+          void mascotAiLogWidget.refs.load(true);
+        }
         if (getVisibleMonitorView() === 'steps' && latestSlice) {
           renderStepsData(latestSlice);
         } else if (tab === 'steps') {

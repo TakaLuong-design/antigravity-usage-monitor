@@ -686,6 +686,7 @@ export function buildBundle(panelDir = PANEL_DIR) {
     'src/registries/stepColumnRegistry.js',
     'src/components/widgets/CapsuleBarWidget.js',
     'src/components/widgets/StepTableWidget.js',
+    'src/components/widgets/MascotAiLogWidget.js',
     'src/components/widgets/ConsumptionBreakdownRows.js',
     'src/components/settings/structurePreviewMock.js',
     'src/components/settings/CollapsibleSection.js',

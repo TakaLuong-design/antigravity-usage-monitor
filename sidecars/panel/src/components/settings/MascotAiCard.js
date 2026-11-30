@@ -13,14 +13,7 @@ import { h, patchAttr, patchClasses, patchText } from '../../core/domPatch.js';
 import { t } from '../../i18n/index.js';
 import { createSvgIcon } from '../../icons/SvgIcon.js';
 import { callMascotAiAction, saveSettingsPatch } from '../../store/telemetryStore.js';
-
-function formatLogTime(ts) {
-  if (!Number.isFinite(ts) || ts <= 0) return '--:--';
-  const d = new Date(ts);
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
-}
+import { uiStore } from '../../store/uiStore.js';
 
 function formatTok(n) {
   const num = Number(n || 0);
@@ -175,7 +168,17 @@ export const MascotAiCard = defineComponent({
         },
       })
     );
-    const loadedModelsWrap = h('div', { className: 'mascot-ai-inline-row', hidden: true });
+    const modelDropdownEl = h('select', {
+      className: 'mascot-ai-select',
+      hidden: true,
+      'aria-label': t('settings.gen.mascotAiModel'),
+      onChange: () => {
+        const val = String(modelDropdownEl.value || '').trim();
+        if (!val) return;
+        modelInputEl.value = val;
+        void persistConfig({ model: val });
+      },
+    });
     const loadModelsStatusEl = h('span', { className: 'settings-hint-text', text: '' });
     const loadModelsBtn = h('button', {
       type: 'button',
@@ -186,32 +189,24 @@ export const MascotAiCard = defineComponent({
         patchText(loadModelsStatusEl, t('quota.loading'));
         try {
           const res = await callMascotAiAction('list_models');
-          loadedModelsWrap.textContent = '';
+          modelDropdownEl.textContent = '';
           const models = Array.isArray(res?.models) ? res.models : [];
           if (res?.ok && models.length > 0) {
-            patchAttr(loadedModelsWrap, 'hidden', false);
             for (const m of models) {
-              const chip = h('button', {
-                type: 'button',
-                className: `mascot-ai-chip-btn${m.id === draftCfg.model ? ' is-selected' : ''}`,
-                text: m.id,
-                title: m.displayName || m.id,
-                onClick: () => {
-                  modelInputEl.value = m.id;
-                  void persistConfig({ model: m.id });
-                  for (const node of loadedModelsWrap.children) {
-                    patchClasses(node, { 'is-selected': node.textContent === m.id });
-                  }
-                },
+              const opt = h('option', {
+                value: m.id,
+                text: m.displayName && m.displayName !== m.id ? `${m.id} (${m.displayName})` : m.id,
               });
-              loadedModelsWrap.appendChild(chip);
+              if (m.id === draftCfg.model) opt.selected = true;
+              modelDropdownEl.appendChild(opt);
             }
+            patchAttr(modelDropdownEl, 'hidden', false);
             patchText(
               loadModelsStatusEl,
               t('settings.gen.mascotAiModelsLoaded', { count: models.length })
             );
           } else {
-            patchAttr(loadedModelsWrap, 'hidden', true);
+            patchAttr(modelDropdownEl, 'hidden', true);
             patchText(
               loadModelsStatusEl,
               res?.error === 'no_key'
@@ -220,7 +215,7 @@ export const MascotAiCard = defineComponent({
             );
           }
         } catch {
-          patchAttr(loadedModelsWrap, 'hidden', true);
+          patchAttr(modelDropdownEl, 'hidden', true);
           patchText(loadModelsStatusEl, t('settings.gen.mascotAiModelsFailed', { reason: 'error' }));
         } finally {
           patchAttr(loadModelsBtn, 'disabled', false);
@@ -245,6 +240,24 @@ export const MascotAiCard = defineComponent({
       max: 90,
       value: String(DEFAULT_MASCOT_AI.pauseBelowQuotaPct),
       onChange: () => void persistConfig({ pauseBelowQuotaPct: pausePctInput.value }),
+    });
+
+    const timingLabelEl = h('span', { className: 'form-label', text: t('settings.gen.mascotAiTiming') });
+    const minIntervalInput = h('input', {
+      type: 'number',
+      className: 'mascot-ai-num-input',
+      min: 5,
+      max: 3600,
+      value: String(DEFAULT_MASCOT_AI.minIntervalSec),
+      onChange: () => void persistConfig({ minIntervalSec: minIntervalInput.value }),
+    });
+    const autoNotifyInput = h('input', {
+      type: 'number',
+      className: 'mascot-ai-num-input',
+      min: 0,
+      max: 240,
+      value: String(DEFAULT_MASCOT_AI.autoNotifyIntervalMin),
+      onChange: () => void persistConfig({ autoNotifyIntervalMin: autoNotifyInput.value }),
     });
 
     // Schedule row
@@ -279,7 +292,12 @@ export const MascotAiCard = defineComponent({
     const usageTotalSubEl = h('span', { className: 'cell-sub', text: '0 tok' });
     const usageTodayLabelEl = h('span', { className: 'cell-label', text: t('settings.gen.mascotAiLogToday') });
     const usageTotalLabelEl = h('span', { className: 'cell-label', text: t('settings.gen.mascotAiLogTotal') });
-    const recentListEl = h('div', { className: 'mascot-ai-log-list' });
+    const openLogTabBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: t('settings.gen.mascotAiOpenLogTab'),
+      onClick: () => uiStore.setState({ activeView: 'steps', stepsSubTab: 'mascotAi' }),
+    });
     const refreshLogBtn = h('button', {
       type: 'button',
       className: 'btn-secondary',
@@ -321,6 +339,8 @@ export const MascotAiCard = defineComponent({
       modelInputEl.value = draftCfg.model;
       maxCallsInput.value = String(draftCfg.maxCallsPerHour);
       pausePctInput.value = String(draftCfg.pauseBelowQuotaPct);
+      minIntervalInput.value = String(draftCfg.minIntervalSec);
+      autoNotifyInput.value = String(draftCfg.autoNotifyIntervalMin);
       patchText(
         scheduleToggleBtn,
         draftCfg.scheduleEnabled ? t('settings.str.on') : t('settings.str.off')
@@ -353,20 +373,6 @@ export const MascotAiCard = defineComponent({
         usageTotalSubEl,
         `${formatTok(total.totalTokens)} tok (${formatTok(total.inputTokens)} in / ${formatTok(total.outputTokens)} out)`
       );
-      recentListEl.textContent = '';
-      const recent = Array.isArray(u.recent) ? u.recent.slice(0, 8) : [];
-      if (recent.length === 0) {
-        recentListEl.appendChild(
-          h('span', { className: 'settings-hint-text', text: t('settings.gen.mascotAiLogEmpty') })
-        );
-      } else {
-        for (const e of recent) {
-          const line = `${formatLogTime(e.ts)} · ${e.mode} · ${e.purpose} · ${e.ok ? `${e.totalTokens || 0} tok (${e.latencyMs || 0}ms)` : e.error || 'err'}`;
-          recentListEl.appendChild(
-            h('div', { className: `mascot-ai-log-row${e.ok ? '' : ' is-err'}`, text: line })
-          );
-        }
-      }
       props.onLayoutChange?.();
     }
 
@@ -406,8 +412,19 @@ export const MascotAiCard = defineComponent({
       h('div', { className: 'form-row' }, [
         modelLabelEl,
         h('div', { className: 'mascot-ai-inline-row' }, [modelInputEl, loadModelsBtn, ...modelPresets]),
+        modelDropdownEl,
         loadModelsStatusEl,
-        loadedModelsWrap,
+      ]),
+      h('div', { className: 'form-row' }, [
+        timingLabelEl,
+        h('div', { className: 'mascot-ai-inline-row' }, [
+          h('span', { className: 'settings-hint-text', text: t('settings.gen.mascotAiMinGap') }),
+          minIntervalInput,
+          h('span', { className: 'settings-hint-text', text: 's ·' }),
+          h('span', { className: 'settings-hint-text', text: t('settings.gen.mascotAiAutoMin') }),
+          autoNotifyInput,
+          h('span', { className: 'settings-hint-text', text: 'p' }),
+        ]),
       ]),
       h('div', { className: 'form-row' }, [
         limitLabelEl,
@@ -432,8 +449,7 @@ export const MascotAiCard = defineComponent({
         h('div', { className: 'matrix-cell' }, [usageTodayLabelEl, usageTodayValEl, usageTodaySubEl]),
         h('div', { className: 'matrix-cell' }, [usageTotalLabelEl, usageTotalValEl, usageTotalSubEl]),
       ]),
-      recentListEl,
-      h('div', { className: 'cloud-actions-row' }, [refreshLogBtn, clearLogBtn]),
+      h('div', { className: 'cloud-actions-row' }, [openLogTabBtn, refreshLogBtn, clearLogBtn]),
     ]);
 
     renderConfig();
@@ -463,7 +479,9 @@ export const MascotAiCard = defineComponent({
           patchText(cliHintEl, t('settings.gen.mascotAiCliHint'));
           patchText(modelLabelEl, t('settings.gen.mascotAiModel'));
           patchText(loadModelsBtn, t('settings.gen.mascotAiLoadModels'));
+          patchText(timingLabelEl, t('settings.gen.mascotAiTiming'));
           patchText(limitLabelEl, t('settings.gen.mascotAiCaps'));
+          patchText(openLogTabBtn, t('settings.gen.mascotAiOpenLogTab'));
           patchText(scheduleLabelEl, t('settings.gen.mascotAiSchedule'));
           patchText(usageTodayLabelEl, t('settings.gen.mascotAiLogToday'));
           patchText(usageTotalLabelEl, t('settings.gen.mascotAiLogTotal'));

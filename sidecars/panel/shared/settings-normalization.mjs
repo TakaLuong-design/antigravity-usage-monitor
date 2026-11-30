@@ -272,6 +272,8 @@ export const DEFAULT_MASCOT_AI = Object.freeze({
   startHour: 8,
   endHour: 22,
   maxCallsPerHour: 12,
+  minIntervalSec: 60,
+  autoNotifyIntervalMin: 0,
   pauseBelowQuotaPct: 20,
 });
 
@@ -294,6 +296,8 @@ export function normalizeMascotAi(raw) {
     startHour: clampMascotInt(src.startHour, 0, 23, DEFAULT_MASCOT_AI.startHour),
     endHour: clampMascotInt(src.endHour, 0, 23, DEFAULT_MASCOT_AI.endHour),
     maxCallsPerHour: clampMascotInt(src.maxCallsPerHour, 1, 120, DEFAULT_MASCOT_AI.maxCallsPerHour),
+    minIntervalSec: clampMascotInt(src.minIntervalSec, 5, 3600, DEFAULT_MASCOT_AI.minIntervalSec),
+    autoNotifyIntervalMin: clampMascotInt(src.autoNotifyIntervalMin, 0, 240, DEFAULT_MASCOT_AI.autoNotifyIntervalMin),
     pauseBelowQuotaPct: clampMascotInt(src.pauseBelowQuotaPct, 0, 90, DEFAULT_MASCOT_AI.pauseBelowQuotaPct),
   };
 }

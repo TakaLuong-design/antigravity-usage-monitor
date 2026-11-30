@@ -129,7 +129,7 @@ function addToTotals(totals, e) {
   totals.totalTokens += Number(e.totalTokens || 0);
 }
 
-export function getMascotAiUsageSummary({ recent = 30, now = Date.now() } = {}) {
+export function getMascotAiUsageSummary({ recent = 100, now = Date.now() } = {}) {
   const entries = loadUsageLog();
   const total = emptyTotals();
   const today = emptyTotals();
@@ -378,7 +378,8 @@ export async function runMascotAi(payload, settings, deps = {}) {
 
   const recentCalls = loadUsageLog().filter((e) => e.ts >= now - 3600_000).length;
   if (recentCalls >= cfg.maxCallsPerHour) return skip('rate_limited');
-  if (inFlight || now - lastCallAt < MIN_GAP_MS) return skip('busy');
+  const minGapMs = purpose === 'ask' ? 2500 : Math.max(MIN_GAP_MS, cfg.minIntervalSec * 1000);
+  if (inFlight || now - lastCallAt < minGapMs) return skip('busy');
 
   let key = '';
   if (cfg.mode === 'api-key') {
@@ -392,7 +393,15 @@ export async function runMascotAi(payload, settings, deps = {}) {
   const started = Date.now();
   inFlight = true;
   lastCallAt = now;
-  const logBase = { ts: now, purpose, mode: cfg.mode, model: cfg.model, packId };
+  const logBase = {
+    ts: now,
+    purpose,
+    event: facts.su_kien || (purpose === 'ask' ? 'ask' : 'status'),
+    mode: cfg.mode,
+    model: cfg.model,
+    packId,
+    ...(question ? { question: question.slice(0, 120) } : {}),
+  };
   try {
     const call =
       cfg.mode === 'cli' ? deps.callCli || callCli : deps.callApiKey || callApiKey;
@@ -404,7 +413,7 @@ export async function runMascotAi(payload, settings, deps = {}) {
       appendUsageEntry({ ...logBase, ...usage, latencyMs, ok: false, error: 'empty_output' });
       return jsonResponse(200, { ok: false, reason: 'empty_output' });
     }
-    appendUsageEntry({ ...logBase, ...usage, latencyMs, ok: true });
+    appendUsageEntry({ ...logBase, ...usage, latencyMs, ok: true, text: text.slice(0, 320) });
     return jsonResponse(200, { ok: true, text, usage, latencyMs });
   } catch (err) {
     const code = String(err?.code || err?.name || 'error').slice(0, 40);
