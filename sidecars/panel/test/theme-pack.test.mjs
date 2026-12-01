@@ -263,6 +263,40 @@ test('Cảnh báo quota tuần (<= 20% còn lại) và Mascot AI 2 cơ chế + l
   setMascotAiKey('');
 });
 
+test('custom-profile.json lưu nhẹ và tự động khôi phục themePack + mascotAi khi settings.json mất key custom', async () => {
+  const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { loadSettings, saveCustomProfile } = await import('../backend/config.mjs');
+
+  const dir = mkdtempSync(join(tmpdir(), 'um-profile-'));
+  try {
+    const sPath = join(dir, 'settings.json');
+    const pPath = join(dir, 'custom-profile.json');
+    saveCustomProfile(
+      {
+        themePack: 'tu-tien',
+        themePackTone: 'full',
+        themePackReducedMotion: true,
+        windowMountMode: 'composer-top',
+        mascotAi: { enabled: true, mode: 'cli', autoNotifyIntervalMin: 5 },
+      },
+      pPath
+    );
+    // Giả lập settings.json bị bản chính chủ ghi đè mất các key custom
+    writeFileSync(sPath, JSON.stringify({ language: 'vi-VN' }), 'utf8');
+    const restored = loadSettings(sPath, pPath);
+    assert.equal(restored.themePack, 'tu-tien');
+    assert.equal(restored.themePackReducedMotion, true);
+    assert.equal(restored.windowMountMode, 'composer-top');
+    assert.equal(restored.mascotAi.enabled, true);
+    assert.equal(restored.mascotAi.mode, 'cli');
+    assert.equal(restored.mascotAi.autoNotifyIntervalMin, 5);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('listMascotAiModels tải danh sách model cho cả api-key và cli', async () => {
   const { listMascotAiModels, setMascotAiKey } = await import('../backend/mascot-ai.mjs');
   setMascotAiKey('AIzaTestKey1234567890');

@@ -44,6 +44,7 @@ import {
   isContextWindowFeatureActive,
   isPlainObject,
   loadSettings,
+  saveCustomProfile,
   lsRuntimeEndpoint,
   normalizeFullSettings,
   normalizeModelDisplayMode,
@@ -425,6 +426,7 @@ export function executeSettingsAction(data) {
       body: JSON.stringify({ ok: false, error: 'Failed to persist settings' }),
     };
   }
+  saveCustomProfile(updated);
   const prevMountMode = normalizeWindowMountMode(
     current.windowMountMode,
     current.enableWindowOverlay

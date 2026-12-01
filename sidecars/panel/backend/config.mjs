@@ -192,6 +192,7 @@ function resolveDefaultDataDir() {
 
 export const DATA_DIR = resolveDefaultDataDir();
 export const SETTINGS_FILE = join(DATA_DIR, 'settings.json');
+export const CUSTOM_PROFILE_FILE = join(DATA_DIR, 'custom-profile.json');
 export const CACHE_FILE = join(DATA_DIR, 'trajectory_usage_cache.json');
 export const TRAJECTORY_DB_FILE = join(DATA_DIR, 'trajectory_store.sqlite');
 export const REMOTE_CATALOG_CACHE_FILE = join(DATA_DIR, 'remote_pricing_cache.json');
@@ -369,8 +370,39 @@ export function saveJson(filePath, data) {
 /**
  * 读取用户设置并通过统一 Schema 归一化合并默认值，自动迁移旧版字段。
  */
-export function loadSettings() {
-  return normalizeFullSettings(loadJson(SETTINGS_FILE, {}));
+const CUSTOM_PROFILE_KEYS = [
+  'themePack',
+  'themePackTone',
+  'themePackReducedMotion',
+  'mascotAi',
+  'windowMountMode',
+  'language',
+  'themeAccent',
+];
+
+export function saveCustomProfile(settings, profilePath = CUSTOM_PROFILE_FILE) {
+  if (!settings || typeof settings !== 'object') return false;
+  const payload = { version: 1, updatedAt: Date.now() };
+  for (const key of CUSTOM_PROFILE_KEYS) {
+    if (settings[key] !== undefined) {
+      payload[key] = settings[key];
+    }
+  }
+  return saveJson(profilePath, payload);
+}
+
+export function loadSettings(settingsPath = SETTINGS_FILE, profilePath = CUSTOM_PROFILE_FILE) {
+  const raw = loadJson(settingsPath, {});
+  const safeRaw = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...raw } : {};
+  const profile = loadJson(profilePath, null);
+  if (profile && typeof profile === 'object' && !Array.isArray(profile)) {
+    for (const key of CUSTOM_PROFILE_KEYS) {
+      if (safeRaw[key] === undefined && profile[key] !== undefined) {
+        safeRaw[key] = profile[key];
+      }
+    }
+  }
+  return normalizeFullSettings(safeRaw);
 }
 
 /**
