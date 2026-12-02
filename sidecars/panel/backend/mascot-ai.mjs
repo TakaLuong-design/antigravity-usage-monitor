@@ -77,8 +77,8 @@ function jsonResponse(status, body) {
   };
 }
 
-function readSecretKey() {
-  const stored = loadJson(MASCOT_AI_SECRET_FILE, null);
+function readSecretKey(secretFile = MASCOT_AI_SECRET_FILE) {
+  const stored = loadJson(secretFile, null);
   const fromFile = typeof stored?.apiKey === 'string' ? stored.apiKey.trim() : '';
   if (fromFile) return { key: fromFile, source: 'stored' };
   const fromEnv = String(process.env.GEMINI_API_KEY || '').trim();
@@ -86,18 +86,18 @@ function readSecretKey() {
   return { key: '', source: 'none' };
 }
 
-export function setMascotAiKey(rawKey) {
+export function setMascotAiKey(rawKey, secretFile = MASCOT_AI_SECRET_FILE) {
   const key = String(rawKey ?? '').trim();
   if (!key) {
-    saveJson(MASCOT_AI_SECRET_FILE, {});
-    return { ok: true, hasKey: readSecretKey().source !== 'none' };
+    saveJson(secretFile, {});
+    return { ok: true, hasKey: readSecretKey(secretFile).source !== 'none' };
   }
   if (key.length < 16 || key.length > 256 || /\s/.test(key)) {
     return { ok: false, error: 'invalid_key' };
   }
-  const saved = saveJson(MASCOT_AI_SECRET_FILE, { apiKey: key });
+  const saved = saveJson(secretFile, { apiKey: key });
   try {
-    chmodSync(MASCOT_AI_SECRET_FILE, 0o600);
+    chmodSync(secretFile, 0o600);
   } catch {
     // best effort on platforms without POSIX modes
   }
@@ -122,16 +122,16 @@ function emptyTotals() {
   };
 }
 
-function loadUsageLog() {
-  const raw = loadJson(MASCOT_AI_USAGE_FILE, null);
+function loadUsageLog(usageFile = MASCOT_AI_USAGE_FILE) {
+  const raw = loadJson(usageFile, null);
   return Array.isArray(raw?.entries) ? raw.entries : [];
 }
 
-function appendUsageEntry(entry) {
-  const entries = loadUsageLog();
+function appendUsageEntry(entry, usageFile = MASCOT_AI_USAGE_FILE) {
+  const entries = loadUsageLog(usageFile);
   entries.push(entry);
   const trimmed = entries.length > MAX_LOG_ENTRIES ? entries.slice(-MAX_LOG_ENTRIES) : entries;
-  saveJson(MASCOT_AI_USAGE_FILE, { version: 1, entries: trimmed });
+  saveJson(usageFile, { version: 1, entries: trimmed });
 }
 
 function addToTotals(totals, e) {
@@ -163,8 +163,12 @@ function finalizeTotals(t) {
   return t;
 }
 
-export function getMascotAiUsageSummary({ recent = 100, now = Date.now() } = {}) {
-  const entries = loadUsageLog();
+export function getMascotAiUsageSummary({
+  recent = 100,
+  now = Date.now(),
+  usageFile = MASCOT_AI_USAGE_FILE,
+} = {}) {
+  const entries = loadUsageLog(usageFile);
   const total = emptyTotals();
   const today = emptyTotals();
   const lastHour = emptyTotals();
@@ -191,19 +195,19 @@ export function getMascotAiUsageSummary({ recent = 100, now = Date.now() } = {})
   };
 }
 
-export function clearMascotAiUsageLog() {
-  return saveJson(MASCOT_AI_USAGE_FILE, { version: 1, entries: [] });
+export function clearMascotAiUsageLog(usageFile = MASCOT_AI_USAGE_FILE) {
+  return saveJson(usageFile, { version: 1, entries: [] });
 }
 
-export function getMascotAiStatus(settings) {
+export function getMascotAiStatus(settings, deps = {}) {
   const cfg = normalizeMascotAi(settings?.mascotAi);
-  const secret = readSecretKey();
+  const secret = readSecretKey(deps.secretFile || MASCOT_AI_SECRET_FILE);
   return {
     ok: true,
     config: cfg,
     hasKey: secret.source !== 'none',
     keySource: secret.source,
-    usage: getMascotAiUsageSummary(),
+    usage: getMascotAiUsageSummary({ usageFile: deps.usageFile || MASCOT_AI_USAGE_FILE }),
   };
 }
 
@@ -401,10 +405,12 @@ export async function runMascotAi(payload, settings, deps = {}) {
   const cfg = normalizeMascotAi(settings?.mascotAi);
   const purpose = payload?.purpose === 'ask' ? 'ask' : 'line';
   const now = typeof deps.now === 'number' ? deps.now : Date.now();
+  const secretFile = deps.secretFile || MASCOT_AI_SECRET_FILE;
+  const usageFile = deps.usageFile || MASCOT_AI_USAGE_FILE;
   const skip = (reason, record = false) => {
     if (record) {
       const errTag = `skip:${reason}`;
-      const existing = loadUsageLog();
+      const existing = loadUsageLog(usageFile);
       const prev = existing[existing.length - 1];
       const isDupPeriodic =
         prev &&
@@ -412,22 +418,25 @@ export async function runMascotAi(payload, settings, deps = {}) {
         prev.event === 'periodic_check' &&
         now - Number(prev.ts || 0) < 15 * 60_000;
       if (!isDupPeriodic) {
-        appendUsageEntry({
-          ts: now,
-          purpose,
-          event: String(payload?.facts?.event || (purpose === 'ask' ? 'ask' : 'status')).slice(0, 32),
-          mode: cfg.mode,
-          model: cfg.model,
-          packId: String(payload?.packId || ''),
-          inputTokens: 0,
-          outputTokens: 0,
-          thoughtTokens: 0,
-          totalTokens: 0,
-          latencyMs: 0,
-          ok: false,
-          error: errTag,
-          ...(payload?.question ? { question: cleanShort(payload.question, 120) } : {}),
-        });
+        appendUsageEntry(
+          {
+            ts: now,
+            purpose,
+            event: String(payload?.facts?.event || (purpose === 'ask' ? 'ask' : 'status')).slice(0, 32),
+            mode: cfg.mode,
+            model: cfg.model,
+            packId: String(payload?.packId || ''),
+            inputTokens: 0,
+            outputTokens: 0,
+            thoughtTokens: 0,
+            totalTokens: 0,
+            latencyMs: 0,
+            ok: false,
+            error: errTag,
+            ...(payload?.question ? { question: cleanShort(payload.question, 120) } : {}),
+          },
+          usageFile
+        );
       }
     }
     return jsonResponse(200, { ok: false, skipped: true, reason });
@@ -455,7 +464,7 @@ export async function runMascotAi(payload, settings, deps = {}) {
   const question = cleanShort(payload?.question, 200);
   if (purpose === 'ask' && !question) return skip('empty_question');
 
-  const recentCalls = loadUsageLog().filter(
+  const recentCalls = loadUsageLog(usageFile).filter(
     (e) => e.ts >= now - 3600_000 && !String(e.error || '').startsWith('skip:')
   ).length;
   if (recentCalls >= cfg.maxCallsPerHour) return skip('rate_limited', true);
@@ -464,7 +473,7 @@ export async function runMascotAi(payload, settings, deps = {}) {
 
   let key = '';
   if (cfg.mode === 'api-key') {
-    key = readSecretKey().key;
+    key = readSecretKey(secretFile).key;
     if (!key) return skip('no_key', true);
   }
 
@@ -500,37 +509,46 @@ export async function runMascotAi(payload, settings, deps = {}) {
     const tokPerSec =
       usage.outputTokens > 0 ? Number((usage.outputTokens / (latencyMs / 1000)).toFixed(1)) : 0;
     if (!text) {
-      appendUsageEntry({
-        ...logBase,
-        ...usage,
-        tokPerSec: 0,
-        latencyMs,
-        ok: false,
-        error: 'empty_output',
-      });
+      appendUsageEntry(
+        {
+          ...logBase,
+          ...usage,
+          tokPerSec: 0,
+          latencyMs,
+          ok: false,
+          error: 'empty_output',
+        },
+        usageFile
+      );
       return jsonResponse(200, { ok: false, reason: 'empty_output' });
     }
-    appendUsageEntry({
-      ...logBase,
-      ...usage,
-      tokPerSec,
-      latencyMs,
-      ok: true,
-      text: text.slice(0, 320),
-    });
+    appendUsageEntry(
+      {
+        ...logBase,
+        ...usage,
+        tokPerSec,
+        latencyMs,
+        ok: true,
+        text: text.slice(0, 320),
+      },
+      usageFile
+    );
     return jsonResponse(200, { ok: true, text, usage, tokPerSec, latencyMs });
   } catch (err) {
     const code = String(err?.code || err?.name || 'error').slice(0, 40);
-    appendUsageEntry({
-      ...logBase,
-      inputTokens: 0,
-      outputTokens: 0,
-      thoughtTokens: 0,
-      totalTokens: 0,
-      latencyMs: Date.now() - started,
-      ok: false,
-      error: code,
-    });
+    appendUsageEntry(
+      {
+        ...logBase,
+        inputTokens: 0,
+        outputTokens: 0,
+        thoughtTokens: 0,
+        totalTokens: 0,
+        latencyMs: Date.now() - started,
+        ok: false,
+        error: code,
+      },
+      usageFile
+    );
     return jsonResponse(200, { ok: false, reason: code });
   } finally {
     inFlight = false;
@@ -626,7 +644,7 @@ export async function listMascotAiModels(settings, deps = {}) {
     if (cfg.mode === 'cli') {
       models = await (deps.listCli || listModelsViaCli)();
     } else {
-      const key = readSecretKey().key;
+      const key = readSecretKey(deps.secretFile || MASCOT_AI_SECRET_FILE).key;
       if (!key) return jsonResponse(200, { ok: false, error: 'no_key', models: [] });
       models = await (deps.listApiKey || listModelsViaApiKey)(key);
     }
@@ -643,15 +661,15 @@ export async function listMascotAiModels(settings, deps = {}) {
 
 export function executeMascotAiAction(data, settings, deps = {}) {
   const action = String(data?.__mascotAiAction || '');
-  if (action === 'status') return Promise.resolve(jsonResponse(200, getMascotAiStatus(settings)));
+  if (action === 'status') return Promise.resolve(jsonResponse(200, getMascotAiStatus(settings, deps)));
   if (action === 'list_models') return listMascotAiModels(settings, deps);
   if (action === 'set_key') {
-    const r = setMascotAiKey(data?.payload?.apiKey);
-    return Promise.resolve(jsonResponse(r.ok ? 200 : 400, { ...r, ...getMascotAiStatus(settings) }));
+    const r = setMascotAiKey(data?.payload?.apiKey, deps.secretFile || MASCOT_AI_SECRET_FILE);
+    return Promise.resolve(jsonResponse(r.ok ? 200 : 400, { ...r, ...getMascotAiStatus(settings, deps) }));
   }
   if (action === 'clear_log') {
-    clearMascotAiUsageLog();
-    return Promise.resolve(jsonResponse(200, getMascotAiStatus(settings)));
+    clearMascotAiUsageLog(deps.usageFile || MASCOT_AI_USAGE_FILE);
+    return Promise.resolve(jsonResponse(200, getMascotAiStatus(settings, deps)));
   }
   if (action === 'generate') {
     return runMascotAi(data?.payload, settings, deps);
