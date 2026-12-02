@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   DEFAULT_QUOTA_DISPLAY_MODE,
   QUOTA_DISPLAY_MODES,
@@ -11,6 +12,7 @@ import {
   parseImportedSettingsJson,
 } from '../src/core/settingsBackup.js';
 import { createMockDom } from './mock-dom.mjs';
+import { SUPPORTED_LOCALES } from '../shared/settings-normalization.mjs';
 
 test('quotaDisplayMode defaults to used, normalizes valid/invalid inputs, re-exports from config, and round-trips through backup', () => {
   assert.deepEqual([...QUOTA_DISPLAY_MODES], ['used', 'remaining']);
@@ -37,7 +39,7 @@ test('quotaDisplayMode defaults to used, normalizes valid/invalid inputs, re-exp
   assert.equal(parsedUsed.patch.quotaDisplayMode, 'used');
 });
 
-test('QuotaPoolsWidget renders remaining percentage, remaining bar fill, warning tones, and legend across all 7 locales', async () => {
+test('QuotaPoolsWidget renders remaining percentage, remaining bar fill, warning tones, and legend across all supported locales', async () => {
   const { document } = createMockDom();
   const origDocument = globalThis.document;
   const origWindow = globalThis.window;
@@ -51,7 +53,7 @@ test('QuotaPoolsWidget renders remaining percentage, remaining bar fill, warning
   };
 
   try {
-    const [{ setI18nLanguage }, { QuotaPoolsWidget }] = await Promise.all([
+    const [{ setI18nLanguage, t }, { QuotaPoolsWidget }] = await Promise.all([
       import('../src/i18n/index.js'),
       import('../src/components/widgets/QuotaPoolsWidget.js'),
     ]);
@@ -117,17 +119,18 @@ test('QuotaPoolsWidget renders remaining percentage, remaining bar fill, warning
     assert.equal(rsvBars[0].style.getPropertyValue('--reserved-w'), '1.5%');
     assert.equal(rsvBars[0].classList.contains('is-active'), true);
 
-    // All 7 shipped locales render localized remaining suffix and legend
-    const localeChecks = [
-      ['zh-TW', /· 剩餘 92\.4%$/, /剩餘/],
-      ['en-US', /· 92\.4% left$/, /Remaining/],
-      ['ja-JP', /· 残り 92\.4%$/, /残り/],
-      ['ko-KR', /· 잔여 92\.4%$/, /잔여/],
-      ['de-DE', /· 92\.4% frei$/, /Verbleibend/],
-      ['fr-FR', /· 92\.4% restant$/, /Restant/],
-    ];
-    for (let i = 0; i < localeChecks.length; i += 1) {
-      const [locale, metaRe, legendRe] = localeChecks[i];
+    // Spot-check curated wording on core locales, and verify every registered locale renders remaining mode cleanly
+    const localeChecks = new Map([
+      ['zh-CN', [/· 剩余 92\.4%$/, /剩余/]],
+      ['zh-TW', [/· 剩餘 92\.4%$/, /剩餘/]],
+      ['en-US', [/· 92\.4% left$/, /Remaining/]],
+      ['ja-JP', [/· 残り 92\.4%$/, /残り/]],
+      ['ko-KR', [/· 잔여 92\.4%$/, /잔여/]],
+      ['de-DE', [/· 92\.4% frei$/, /Verbleibend/]],
+      ['fr-FR', [/· 92\.4% restant$/, /Restant/]],
+    ]);
+    for (let i = 0; i < SUPPORTED_LOCALES.length; i += 1) {
+      const locale = SUPPORTED_LOCALES[i];
       setI18nLanguage(locale);
       widget.refs.update({
         data: {
@@ -136,8 +139,14 @@ test('QuotaPoolsWidget renders remaining percentage, remaining bar fill, warning
         },
         minuteTick: 2 + i,
       });
-      assert.match(metas[0].textContent, metaRe, `${locale} remaining text`);
-      assert.match(legendEl.textContent, legendRe, `${locale} remaining legend`);
+      const expected = localeChecks.get(locale);
+      if (expected) {
+        assert.match(metas[0].textContent, expected[0], `${locale} remaining text`);
+        assert.match(legendEl.textContent, expected[1], `${locale} remaining legend`);
+      } else {
+        assert.ok(metas[0].textContent.includes('92.4%'), `${locale} remaining pct`);
+        assert.ok(legendEl.textContent.includes(t('quota.legendRemaining')), `${locale} remaining legend`);
+      }
     }
 
     // Switch back to used mode restores original display
@@ -151,6 +160,185 @@ test('QuotaPoolsWidget renders remaining percentage, remaining bar fill, warning
     });
     assert.match(metas[0].textContent, /· 已用 7\.6%$/);
     assert.equal(fills[0].style.getPropertyValue('--fill-w'), '7.6%');
+    assert.equal(legendEl.hidden, true, 'solo pool with reservation off hides legend');
+    assert.equal(
+      legendEl.querySelector('.quota-legend-item.is-external-item').hidden,
+      true,
+      'solo pool hides non-self legend item'
+    );
+
+    // Shared account externalUsedPct renders dashed theme-colored segment, legend item, and tooltips ONLY when detectExternalQuotaUsage is enabled
+    const sharedPools = [
+      {
+        poolKey: 'Gemini',
+        poolLabel: 'Gemini',
+        family: 'Gemini',
+        usedPct: 24.0,
+        remainingPct: 76.0,
+        externalUsedPct: 14.0,
+        reservedPct: 2.0,
+        reservedLeaseCount: 1,
+        resetTime: new Date(Date.now() + 2 * 3600 * 1000).toISOString(),
+        weeklyUsedPct: 40.0,
+        weeklyRemainingPct: 60.0,
+        weeklyExternalUsedPct: 25.0,
+        weeklyReservedPct: 0,
+        weeklyReservedLeaseCount: 0,
+        weeklyResetTime: new Date(Date.now() + 5 * 24 * 3600 * 1000).toISOString(),
+        rateEstimate: {
+          rate5hPctPerUsd: 2.0,
+          eqFull5hUsd: 50,
+          samples5h: 8,
+          models: [],
+          externalUsage: {
+            detected: true,
+            activeRecently: true,
+            used5hPct: 14.0,
+            usedWeeklyPct: 25.0,
+            events: 3,
+            lastSeenAtMs: Date.now(),
+          },
+        },
+      },
+    ];
+    const sharedData = {
+      account: { tierName: 'Google AI Ultra', planName: '20x' },
+      quotas: { pools: sharedPools, weekly: { isOfficial: true } },
+    };
+
+    // Default OFF (detectExternalQuotaUsage omitted/false): hides external dashed segment, legend, tooltip, and rate-popover external banner
+    widget.refs.update({
+      data: {
+        ...sharedData,
+        settings: {
+          experimentalQuotaReservation: true,
+          detectExternalQuotaUsage: false,
+          quotaDisplayMode: 'used',
+        },
+      },
+      minuteTick: 20,
+    });
+    const extBars = widget.el.querySelectorAll('.progress-fill-external');
+    const rsvBarsShared = widget.el.querySelectorAll('.progress-fill-reserved');
+    const tracksShared = widget.el.querySelectorAll('.progress-track');
+    assert.equal(extBars.length, 2);
+    assert.equal(fills[0].style.getPropertyValue('--fill-w'), '22%');
+    assert.equal(extBars[0].style.getPropertyValue('--external-w'), '0%');
+    assert.equal(extBars[0].classList.contains('is-active'), false);
+    assert.equal(rsvBarsShared[0].style.getPropertyValue('--reserved-w'), '2%');
+    assert.equal(fills[1].style.getPropertyValue('--fill-w'), '40%');
+    assert.equal(extBars[1].style.getPropertyValue('--external-w'), '0%');
+    assert.equal(extBars[1].classList.contains('is-active'), false);
+    assert.equal(legendEl.querySelector('.quota-legend-item.is-external-item').hidden, true);
+    assert.doesNotMatch(metas[0].getAttribute('title') || '', /非自用/);
+    assert.equal(widget.refs.ratePopoverEl.querySelector('.quota-rate-shared-badge'), null);
+    assert.equal(widget.refs.ratePopoverEl.querySelector('.quota-rate-ext-banner'), null);
+
+    // Used mode with both external + reserved when detectExternalQuotaUsage is enabled
+    widget.refs.update({
+      data: {
+        ...sharedData,
+        settings: {
+          experimentalQuotaReservation: true,
+          detectExternalQuotaUsage: true,
+          quotaDisplayMode: 'used',
+        },
+      },
+      minuteTick: 21,
+    });
+    assert.equal(tracksShared[0].classList.contains('is-remaining-mode'), false);
+    // 5h: self = 24 - 14 - 2 = 8%, ext = 14%, rsv = 2% (sum = 24%)
+    assert.equal(fills[0].style.getPropertyValue('--fill-w'), '8%');
+    assert.equal(extBars[0].style.getPropertyValue('--external-w'), '14%');
+    assert.equal(extBars[0].classList.contains('is-active'), true);
+    assert.equal(extBars[0].classList.contains('has-sep'), true);
+    assert.equal(rsvBarsShared[0].style.getPropertyValue('--reserved-w'), '2%');
+    assert.equal(rsvBarsShared[0].classList.contains('is-active'), true);
+    assert.equal(rsvBarsShared[0].classList.contains('has-sep'), true);
+    assert.match(metas[0].getAttribute('title') || '', /本机自用约 8\.0%.*非自用约 14\.0%.*预占约 2\.0%/);
+    assert.ok(widget.refs.ratePopoverEl.querySelector('.quota-rate-shared-badge'));
+    assert.ok(widget.refs.ratePopoverEl.querySelector('.quota-rate-ext-banner'));
+    // weekly: self = 40 - 25 = 15%, ext = 25%, rsv = 0%
+    assert.equal(fills[1].style.getPropertyValue('--fill-w'), '15%');
+    assert.equal(extBars[1].style.getPropertyValue('--external-w'), '25%');
+    assert.equal(rsvBarsShared[1].classList.contains('is-active'), false);
+    assert.match(metas[1].getAttribute('title') || '', /本机自用约 15\.0%.*非自用.*25\.0%/);
+
+    // Legend shows 实占 + 非自用 + 预占
+    assert.equal(legendEl.hidden, false);
+    assert.equal(legendEl.querySelector('.quota-legend-item.is-external-item').hidden, false);
+    assert.equal(legendEl.querySelector('.quota-legend-item.is-reserved-item').hidden, false);
+    assert.ok(legendEl.querySelector('.quota-legend-line.is-external'));
+    assert.match(legendEl.textContent, /非自用/);
+
+    // Reservation OFF with external usage present: legend stays visible with 实占 + 非自用, hiding 预占
+    widget.refs.update({
+      data: {
+        ...sharedData,
+        settings: {
+          experimentalQuotaReservation: false,
+          detectExternalQuotaUsage: true,
+          quotaDisplayMode: 'used',
+        },
+      },
+      minuteTick: 22,
+    });
+    assert.equal(legendEl.hidden, false);
+    assert.equal(legendEl.querySelector('.quota-legend-item.is-external-item').hidden, false);
+    assert.equal(legendEl.querySelector('.quota-legend-item.is-reserved-item').hidden, true);
+    assert.equal(fills[0].style.getPropertyValue('--fill-w'), '10%');
+    assert.equal(extBars[0].style.getPropertyValue('--external-w'), '14%');
+    assert.equal(rsvBarsShared[0].classList.contains('is-active'), false);
+
+    // Remaining mode with external + reserved: non-overlapping widths summing <= 100%
+    widget.refs.update({
+      data: {
+        ...sharedData,
+        settings: {
+          experimentalQuotaReservation: true,
+          detectExternalQuotaUsage: true,
+          quotaDisplayMode: 'remaining',
+        },
+      },
+      minuteTick: 23,
+    });
+    assert.equal(tracksShared[0].classList.contains('is-remaining-mode'), true);
+    assert.equal(fills[0].style.getPropertyValue('--fill-w'), '76%');
+    assert.equal(rsvBarsShared[0].style.getPropertyValue('--reserved-w'), '2%');
+    assert.equal(extBars[0].style.getPropertyValue('--external-w'), '14%');
+    assert.equal(extBars[0].classList.contains('is-active'), true);
+    const totalRemWidths =
+      parseFloat(fills[0].style.getPropertyValue('--fill-w')) +
+      parseFloat(rsvBarsShared[0].style.getPropertyValue('--reserved-w')) +
+      parseFloat(extBars[0].style.getPropertyValue('--external-w'));
+    assert.ok(totalRemWidths <= 100, `remaining mode widths must not exceed 100% (got ${totalRemWidths})`);
+
+    // English locale check for 非自用 -> Non-self
+    setI18nLanguage('en-US');
+    widget.refs.update({
+      data: {
+        ...sharedData,
+        settings: {
+          experimentalQuotaReservation: true,
+          detectExternalQuotaUsage: true,
+          quotaDisplayMode: 'used',
+        },
+      },
+      minuteTick: 24,
+    });
+    assert.match(legendEl.querySelector('.quota-legend-item.is-external-item').textContent, /Non-self/);
+    assert.match(metas[0].getAttribute('title') || '', /Local self ~8\.0%.*Non-self ~14\.0%.*Reserved ~2\.0%/);
+
+    // Built styles.css renders external segment and legend swatch as current theme-color dashed lines
+    const builtStyles = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+    assert.match(
+      builtStyles,
+      /\.progress-fill-external\s*\{[^}]*repeating-linear-gradient\([\s\S]*?var\(--accent-primary\)/
+    );
+    assert.match(
+      builtStyles,
+      /\.quota-legend-line\.is-external\s*\{[^}]*repeating-linear-gradient\([\s\S]*?var\(--accent-primary\)/
+    );
 
     widget.destroy();
   } finally {
@@ -232,6 +420,92 @@ test('SettingsStructureTab quotaDisplayMode toggle updates both Overview and Hov
     assert.equal(savedPatches[1]?.quotaDisplayMode, 'used');
     const ovReset = tab.refs.overviewSection.el.querySelectorAll('.quota-win-meta');
     assert.ok(ovReset.length > 0 && /已用/.test(ovReset[0].textContent));
+  } finally {
+    tab?.destroy?.();
+    globalThis.document = origDocument;
+    globalThis.window = origWindow;
+    globalThis.fetch = origFetch;
+  }
+});
+
+test('detectExternalQuotaUsage defaults to false, round-trips through backup, and SettingsOtherTab renders renamed Runtime Settings card with toggle', async () => {
+  const def = normalizeFullSettings({});
+  assert.equal(def.detectExternalQuotaUsage, false);
+
+  const enabled = normalizeFullSettings({ detectExternalQuotaUsage: true });
+  assert.equal(enabled.detectExternalQuotaUsage, true);
+  assert.equal(normalizeFullSettings({ detectExternalQuotaUsage: 'yes' }).detectExternalQuotaUsage, false);
+
+  const parsedDef = parseImportedSettingsJson(buildExportableSettingsJson(def));
+  assert.equal(parsedDef.ok, true);
+  assert.equal(parsedDef.patch.detectExternalQuotaUsage, false);
+
+  const parsedEn = parseImportedSettingsJson(buildExportableSettingsJson(enabled));
+  assert.equal(parsedEn.ok, true);
+  assert.equal(parsedEn.patch.detectExternalQuotaUsage, true);
+
+  const { document } = createMockDom();
+  const origDocument = globalThis.document;
+  const origWindow = globalThis.window;
+  const origFetch = globalThis.fetch;
+  const savedPatches = [];
+
+  globalThis.document = document;
+  globalThis.window = {
+    innerWidth: 960,
+    innerHeight: 720,
+    location: { origin: 'http://127.0.0.1:41234', href: 'http://127.0.0.1:41234/' },
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url).includes('/api/settings') && init.method === 'POST') {
+      const body = JSON.parse(init.body || '{}');
+      savedPatches.push(body);
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ ok: true, settings: normalizeFullSettings(body) }),
+        json: async () => ({ ok: true, settings: normalizeFullSettings(body) }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      text: async () => '{}',
+      json: async () => ({}),
+    };
+  };
+
+  let tab = null;
+  try {
+    const { setI18nLanguage } = await import('../src/i18n/index.js');
+    const { SettingsOtherTab } = await import('../src/views/settings/SettingsOtherTab.js');
+
+    setI18nLanguage('zh-CN');
+    tab = SettingsOtherTab();
+    tab.refs.renderSettings(def);
+
+    assert.match(tab.el.textContent, /运行设置/);
+    assert.doesNotMatch(tab.el.textContent, /宿主启动与远端连接/);
+    assert.match(tab.el.textContent, /检测非自用额度/);
+
+    const toggleBtns = tab.refs.detectExternalQuotaToggle.el.querySelectorAll('.seg-btn');
+    assert.equal(toggleBtns.length, 2);
+    assert.equal(toggleBtns[0].classList.contains('is-active'), false);
+    assert.equal(toggleBtns[1].classList.contains('is-active'), true);
+
+    toggleBtns[0].dispatchEvent({ type: 'click', stopPropagation() {} });
+    await new Promise((r) => setTimeout(r, 15));
+    assert.deepEqual(savedPatches[0], { detectExternalQuotaUsage: true });
+    assert.equal(toggleBtns[0].classList.contains('is-active'), true);
+    assert.equal(toggleBtns[1].classList.contains('is-active'), false);
+
+    setI18nLanguage('en-US');
+    tab.refs.refreshLabels();
+    assert.match(tab.el.textContent, /Runtime Settings/);
+    assert.match(tab.el.textContent, /Detect Non-Self Quota Usage/);
+    setI18nLanguage('zh-CN');
   } finally {
     tab?.destroy?.();
     globalThis.document = origDocument;

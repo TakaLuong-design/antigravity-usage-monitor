@@ -446,8 +446,8 @@ export const MascotAiCard = defineComponent({
         ]),
       ]),
       h('div', { className: 'dual-grid' }, [
-        h('div', { className: 'matrix-cell' }, [usageTodayLabelEl, usageTodayValEl, usageTodaySubEl]),
-        h('div', { className: 'matrix-cell' }, [usageTotalLabelEl, usageTotalValEl, usageTotalSubEl]),
+        h('div', { className: 'mascot-ai-stat-cell' }, [usageTodayLabelEl, usageTodayValEl, usageTodaySubEl]),
+        h('div', { className: 'mascot-ai-stat-cell' }, [usageTotalLabelEl, usageTotalValEl, usageTotalSubEl]),
       ]),
       h('div', { className: 'cloud-actions-row' }, [openLogTabBtn, refreshLogBtn, clearLogBtn]),
     ]);

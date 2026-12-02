@@ -58,6 +58,8 @@ export const MascotAiLogWidget = defineComponent({
   setup({ props, onCleanup }) {
     let destroyed = false;
     let loading = false;
+    let hideSkips = true;
+    let latestUsage = {};
 
     const todayMetaEl = h('span', { className: 'cell-value', text: '0' });
     const todaySubEl = h('span', { className: 'cell-sub', text: '0 tok' });
@@ -69,6 +71,15 @@ export const MascotAiLogWidget = defineComponent({
       text: t('settings.gen.mascotAiLogEmpty'),
     });
 
+    const toggleSkipsBtn = h('button', {
+      type: 'button',
+      className: 'btn-secondary',
+      text: 'Ẩn skip',
+      onClick: () => {
+        hideSkips = !hideSkips;
+        renderUsage(latestUsage);
+      },
+    });
     const refreshBtn = h('button', {
       type: 'button',
       className: 'btn-secondary',
@@ -90,26 +101,36 @@ export const MascotAiLogWidget = defineComponent({
     });
 
     function renderUsage(u = {}) {
+      latestUsage = u || {};
       const today = u.today || {};
       const total = u.total || {};
+      const lastHour = u.lastHour || {};
       patchText(
         todayMetaEl,
-        `${fmtNum(today.calls)} ${t('settings.gen.mascotAiCallsUnit')} · ${today.avgTokPerSec || 0} tok/s`
+        `${fmtNum(today.okCalls || 0)}/${fmtNum(today.calls)} ${t('settings.gen.mascotAiCallsUnit')} · TB ${fmtNum(today.avgTokensPerCall || 0)} tok/lần · ${today.avgTokPerSec || 0} tok/s`
       );
       patchText(
         todaySubEl,
-        `${fmtNum(today.totalTokens)} tok (${fmtNum(today.inputTokens)} in · ${fmtNum(today.outputTokens)} out · ${formatDuration(today.avgLatencyMs)} TB)`
+        `${fmtNum(today.totalTokens)} tok (1g qua: ${fmtNum(lastHour.totalTokens)} tok / ${fmtNum(lastHour.okCalls || 0)} lần · ${formatDuration(today.avgLatencyMs)} TB)`
       );
       patchText(
         totalMetaEl,
-        `${fmtNum(total.calls)} ${t('settings.gen.mascotAiCallsUnit')} · ${total.avgTokPerSec || 0} tok/s`
+        `${fmtNum(total.okCalls || 0)}/${fmtNum(total.calls)} ${t('settings.gen.mascotAiCallsUnit')} · TB ${fmtNum(total.avgTokensPerCall || 0)} tok/lần · ${total.avgTokPerSec || 0} tok/s`
       );
       patchText(
         totalSubEl,
         `${fmtNum(total.totalTokens)} tok (${fmtNum(total.inputTokens)} in · ${fmtNum(total.cachedTokens)} cache · ${fmtNum(total.outputTokens)} out · ${fmtNum(total.thoughtTokens)} think)`
       );
 
-      const recent = Array.isArray(u.recent) ? u.recent : [];
+      const allRecent = Array.isArray(u.recent) ? u.recent : [];
+      const skipCount = allRecent.filter((e) => String(e.error || '').startsWith('skip:')).length;
+      patchText(
+        toggleSkipsBtn,
+        hideSkips ? `Hiện skip (${skipCount})` : `Ẩn skip (${skipCount})`
+      );
+      const recent = hideSkips
+        ? allRecent.filter((e) => !String(e.error || '').startsWith('skip:'))
+        : allRecent;
       tbodyEl.textContent = '';
       patchAttr(emptyEl, 'hidden', recent.length > 0);
       recent.forEach((e, idx) => {
@@ -221,7 +242,7 @@ export const MascotAiLogWidget = defineComponent({
             totalSubEl,
           ]),
         ]),
-        h('div', { className: 'mascot-ai-inline-row' }, [refreshBtn, clearBtn]),
+        h('div', { className: 'mascot-ai-inline-row' }, [toggleSkipsBtn, refreshBtn, clearBtn]),
       ]),
       h('div', { className: 'table-viewport is-step-table' }, [
         h('table', { className: 'data-table' }, [

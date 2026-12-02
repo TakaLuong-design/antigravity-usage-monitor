@@ -47,9 +47,12 @@ import {
   saveCustomProfile,
   lsRuntimeEndpoint,
   normalizeFullSettings,
+  normalizeMetricCardStyle,
   normalizeModelDisplayMode,
   normalizeModernUi,
   normalizePluginUpdateMode,
+  normalizeTopbarMultiSessionMode,
+  normalizeVsCodeMountMode,
   normalizeWindowMountMode,
   saveJson,
 } from './config.mjs';
@@ -137,6 +140,7 @@ function projectDisplayStep(st) {
     stepIndex, createdAtMs, isCompactionStep, isImageGenStep, isReverted, modelKey, modelShort, modelLabel,
     modelUpstream, responseModel, modelSource, tokPerSec, ttftSec, totalDurationSec,
     nativeStreamSec, thinkingDurationSec, hasToolCalls, selectedSpeedReason, anomaly, anomalySig,
+    safetyReview, safetyReviewSig,
     contextTokens, inputTokens, cacheReadTokens,
     outputTokens, thinkingTokens, responseTokens, cacheHitPct, costUsd, inCostUsd,
     cacheCostUsd, outCostUsd, agentId, agentCascadeId, agentKind, agentOrdinal,
@@ -153,6 +157,7 @@ function projectDisplayStep(st) {
     modelUpstream, responseModel, modelSource, tokPerSec, ttftSec, totalDurationSec,
     nativeStreamSec, thinkingDurationSec, hasToolCalls, selectedSpeedReason,
     ...(anomaly ? { anomaly, anomalySig } : {}),
+    ...(safetyReview ? { safetyReview, safetyReviewSig } : {}),
     contextTokens, inputTokens, cacheReadTokens,
     outputTokens, thinkingTokens, responseTokens, cacheHitPct, costUsd, inCostUsd,
     cacheCostUsd, outCostUsd, agentId, agentCascadeId, agentKind, agentOrdinal,
@@ -164,11 +169,44 @@ function projectDisplayStep(st) {
   };
 }
 
-const MAX_DISPLAY_STEP_CACHE_ENTRIES = 16;
+const MAX_DISPLAY_STEP_CACHE_ENTRIES = 8;
+const MAX_DISPLAY_STEP_CACHE_TOTAL_STEPS = 6000;
 const displayStepsCache = new Map();
+const displayConversationLists = new Map();
+
+function countProjectedDisplaySteps(stepLists) {
+  let total = 0;
+  for (const list of stepLists || []) {
+    if (Array.isArray(list)) total += list.length;
+  }
+  return total;
+}
+
+function pruneDisplayStepsCache() {
+  let totalSteps = 0;
+  for (const rec of displayStepsCache.values()) {
+    totalSteps += Number(rec?.stepCount || 0);
+  }
+  while (
+    displayStepsCache.size > MAX_DISPLAY_STEP_CACHE_ENTRIES ||
+    (displayStepsCache.size > 2 && totalSteps > MAX_DISPLAY_STEP_CACHE_TOTAL_STEPS)
+  ) {
+    const oldestKey = displayStepsCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    const evicted = displayStepsCache.get(oldestKey);
+    displayStepsCache.delete(oldestKey);
+    totalSteps -= Number(evicted?.stepCount || 0);
+  }
+}
 const displayStepFields = Object.keys(
-  projectDisplayStep({ anomaly: true, anomalySig: '', isReverted: true })
-).filter((k) => k !== 'anomaly');
+  projectDisplayStep({
+    anomaly: true,
+    anomalySig: '',
+    safetyReview: true,
+    safetyReviewSig: '',
+    isReverted: true,
+  })
+).filter((k) => k !== 'anomaly' && k !== 'safetyReview');
 
 function buildEndpointErrorResponse(epCtx) {
   return {
@@ -240,16 +278,15 @@ function projectDisplayTelemetry(payload, requestedRevision) {
     } else {
       revision = randomUUID();
       projected = sourceSteps.map((steps) => steps?.map(projectDisplayStep));
-      if (!displayStepsCache.has(cacheKey) && displayStepsCache.size >= MAX_DISPLAY_STEP_CACHE_ENTRIES) {
-        displayStepsCache.delete(displayStepsCache.keys().next().value);
-      }
       displayStepsCache.delete(cacheKey);
       displayStepsCache.set(cacheKey, {
         scope,
         steps: projected,
+        stepCount: countProjectedDisplaySteps(projected),
         revision,
         sources: sourceSteps.map((steps) => steps ? new WeakRef(steps) : undefined),
       });
+      pruneDisplayStepsCache();
     }
   }
   projected ||= sourceSteps.map((steps) => steps?.map(projectDisplayStep));
@@ -265,6 +302,42 @@ function projectDisplayTelemetry(payload, requestedRevision) {
         : agent),
     },
   };
+}
+
+function serializeDisplayTelemetry(payload, requestedListRevision) {
+  if (typeof requestedListRevision !== 'string' || !Array.isArray(payload.conversations)) {
+    return JSON.stringify(payload);
+  }
+  const key = payload.endpoint?.id || LOCAL_ENDPOINT_ID;
+  const previous = displayConversationLists.get(key);
+  let list = previous;
+  if (!previous?.comparable || !isDeepStrictEqual(previous.conversations, payload.conversations)) {
+    const json = JSON.stringify(payload.conversations);
+    if (previous?.json !== json) {
+      // 以实际发给客户端的数据为比较基准，避免共享对象随后被修改。
+      const conversations = JSON.parse(json);
+      list = {
+        json,
+        revision: randomUUID(),
+        conversations,
+        comparable: isDeepStrictEqual(conversations, payload.conversations),
+      };
+    }
+  }
+  displayConversationLists.delete(key);
+  displayConversationLists.set(key, list);
+  if (displayConversationLists.size > MAX_DISPLAY_STEP_CACHE_ENTRIES) {
+    displayConversationLists.delete(displayConversationLists.keys().next().value);
+  }
+  const conversationsUnchanged = requestedListRevision === list.revision;
+  const body = JSON.stringify({
+    ...payload,
+    conversations: undefined,
+    conversationsRevision: list.revision,
+    conversationsUnchanged,
+  });
+  // 列表有变化时复用上面已序列化的数组，避免再遍历整份列表。
+  return conversationsUnchanged ? body : `${body.slice(0, -1)},"conversations":${list.json}}`;
 }
 
 export async function executeTelemetryAction(data, opts = {}) {
@@ -348,15 +421,17 @@ export async function executeTelemetryAction(data, opts = {}) {
   }
   const isScopedConsumptionPayload =
     payload?.scope === 'consumption' || payload?.scope === 'consumption-presets';
-  const responsePayload =
-    !isScopedConsumptionPayload && data?.stepDetails === 'display'
-      ? projectDisplayTelemetry(payload, data.stepRevision)
-      : payload;
+  const displayMode = !isScopedConsumptionPayload && data?.stepDetails === 'display';
+  const responsePayload = displayMode
+    ? projectDisplayTelemetry(payload, data.stepRevision)
+    : payload;
   return {
     status: 200,
     contentType: 'application/json',
     headers: { 'Cache-Control': 'no-store' },
-    body: JSON.stringify(responsePayload),
+    body: displayMode && !scope
+      ? serializeDisplayTelemetry(responsePayload, data?.conversationsRevision)
+      : JSON.stringify(responsePayload),
   };
 }
 
@@ -386,6 +461,10 @@ export function executeSettingsAction(data) {
             : 'dual'
           : 'sidebar'
         : normalizeWindowMountMode(current.windowMountMode, current.enableWindowOverlay);
+  const nextVsCodeMountMode =
+    payload.vsCodeMountMode !== undefined
+      ? normalizeVsCodeMountMode(payload.vsCodeMountMode)
+      : normalizeVsCodeMountMode(current.vsCodeMountMode);
   const nextModelDisplayMode =
     payload.modelDisplayMode !== undefined
       ? normalizeModelDisplayMode(payload.modelDisplayMode)
@@ -400,10 +479,44 @@ export function executeSettingsAction(data) {
       : payload.experimentalModernUi !== undefined
         ? normalizeModernUi(payload.experimentalModernUi)
         : normalizeModernUi(current.modernUi);
-  const updated = normalizeFullSettings({
+  const nextTopbarMultiSessionMode =
+    payload.topbarMultiSessionMode !== undefined
+      ? normalizeTopbarMultiSessionMode(
+          payload.topbarMultiSessionMode,
+          payload.showTopbarMultiSession
+        )
+      : typeof payload.showTopbarMultiSession === 'boolean'
+        ? payload.showTopbarMultiSession
+          ? 'show'
+          : 'hide'
+        : normalizeTopbarMultiSessionMode(
+            current.topbarMultiSessionMode,
+            current.showTopbarMultiSession
+          );
+  const legacyOverviewStyleOnly =
+    payload.overviewMetricStyle !== undefined &&
+    payload.overviewMetricRows === undefined &&
+    payload.overviewMetricSizes === undefined &&
+    (payload.overviewMetrics === undefined ||
+      normalizeMetricCardStyle(payload.overviewMetricStyle) !== current.overviewMetricStyle);
+  const legacyHoverStyleOnly =
+    payload.hoverMetricStyle !== undefined &&
+    payload.hoverMetricRows === undefined &&
+    payload.hoverMetricSizes === undefined &&
+    (payload.hoverMetrics === undefined ||
+      normalizeMetricCardStyle(payload.hoverMetricStyle) !== current.hoverMetricStyle);
+  const mergedForNorm = {
     ...current,
     ...payload,
+    ...(legacyOverviewStyleOnly
+      ? { overviewMetricRows: undefined, overviewMetricSizes: undefined }
+      : {}),
+    ...(legacyHoverStyleOnly
+      ? { hoverMetricRows: undefined, hoverMetricSizes: undefined }
+      : {}),
     modernUi: nextModernUi,
+    topbarMultiSessionMode: nextTopbarMultiSessionMode,
+    showTopbarMultiSession: nextTopbarMultiSessionMode !== 'hide',
     modelContextWindows: current.modelContextWindows,
     weeklyTokenBudget: sanitizePositiveSettingNumber(
       payload.weeklyTokenBudget ?? payload.weeklyTokenLimit,
@@ -416,7 +529,9 @@ export function executeSettingsAction(data) {
     modelDisplayMode: nextModelDisplayMode,
     pluginUpdateMode: nextPluginUpdateMode,
     windowMountMode: nextWindowMountMode,
-  });
+    vsCodeMountMode: nextVsCodeMountMode,
+  };
+  const updated = normalizeFullSettings(mergedForNorm);
   if (!saveJson(SETTINGS_FILE, updated)) {
     return {
       ok: false,
@@ -431,6 +546,7 @@ export function executeSettingsAction(data) {
     current.windowMountMode,
     current.enableWindowOverlay
   );
+  const prevVsCodeMountMode = normalizeVsCodeMountMode(current.vsCodeMountMode);
   const prevContextActive = isContextWindowFeatureActive(current);
   const nextContextActive = isContextWindowFeatureActive(updated);
   const riskyGateChanged =
@@ -449,8 +565,10 @@ export function executeSettingsAction(data) {
     updated.weeklyLimitMode !== current.weeklyLimitMode ||
     updated.weeklyTokenBudget !== current.weeklyTokenBudget ||
     updated.weeklyCostBudget !== current.weeklyCostBudget ||
+    (updated.detectExternalQuotaUsage === true) !== (current.detectExternalQuotaUsage === true) ||
     updated.enableWindowOverlay !== (current.enableWindowOverlay !== false) ||
     updated.windowMountMode !== prevMountMode ||
+    updated.vsCodeMountMode !== prevVsCodeMountMode ||
     bridgeAuxChanged ||
     riskyGateChanged ||
     contextWindowScopeChanged;
@@ -461,6 +579,7 @@ export function executeSettingsAction(data) {
   if (
     updated.enableWindowOverlay !== (current.enableWindowOverlay !== false) ||
     updated.windowMountMode !== prevMountMode ||
+    updated.vsCodeMountMode !== prevVsCodeMountMode ||
     bridgeAuxChanged
   ) {
     void notifyWindowOverlaySetting(updated.enableWindowOverlay);
@@ -587,12 +706,14 @@ export function executeResetSettingsAction() {
     current.windowMountMode,
     current.enableWindowOverlay
   );
+  const prevVsCodeMountMode = normalizeVsCodeMountMode(current.vsCodeMountMode);
   const bridgeAuxChanged =
     (updated.autoConfigureLaunch !== false) !== (current.autoConfigureLaunch !== false) ||
     (updated.enableRemoteSshTelemetry !== false) !== (current.enableRemoteSshTelemetry !== false);
   if (
     updated.enableWindowOverlay !== (current.enableWindowOverlay !== false) ||
     updated.windowMountMode !== prevMountMode ||
+    updated.vsCodeMountMode !== prevVsCodeMountMode ||
     bridgeAuxChanged
   ) {
     void notifyWindowOverlaySetting(updated.enableWindowOverlay);
@@ -648,6 +769,7 @@ export function executeRebuildCacheAction(data = undefined, opts = {}) {
     };
   }
   inFlightRequests.clear();
+  displayConversationLists.delete(epCtx.id);
   const cachePrefix = `${epCtx.id}::`;
   for (const key of Array.from(displayStepsCache.keys())) {
     if (key.startsWith(cachePrefix)) {
@@ -1124,6 +1246,7 @@ export async function executeSessionsCleanupPreviewAction(data = undefined, opts
 }
 
 function invalidateLocalSessionDisplayCaches() {
+  displayConversationLists.delete(LOCAL_ENDPOINT_ID);
   const localPrefix = `${LOCAL_ENDPOINT_ID}::`;
   for (const key of Array.from(displayStepsCache.keys())) {
     if (key.startsWith(localPrefix)) {

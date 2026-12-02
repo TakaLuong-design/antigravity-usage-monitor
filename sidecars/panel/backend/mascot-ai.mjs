@@ -117,6 +117,7 @@ function emptyTotals() {
     totalSpeedSec: 0,
     speedOutputTokens: 0,
     avgTokPerSec: 0,
+    avgTokensPerCall: 0,
     avgLatencyMs: 0,
   };
 }
@@ -157,6 +158,7 @@ function addToTotals(totals, e) {
 function finalizeTotals(t) {
   t.avgTokPerSec =
     t.totalSpeedSec > 0 ? Number((t.speedOutputTokens / t.totalSpeedSec).toFixed(1)) : 0;
+  t.avgTokensPerCall = t.okCalls > 0 ? Math.round(t.totalTokens / t.okCalls) : 0;
   t.avgLatencyMs = t.okCalls > 0 ? Math.round(t.totalLatencyMs / t.okCalls) : 0;
   return t;
 }
@@ -401,22 +403,32 @@ export async function runMascotAi(payload, settings, deps = {}) {
   const now = typeof deps.now === 'number' ? deps.now : Date.now();
   const skip = (reason, record = false) => {
     if (record) {
-      appendUsageEntry({
-        ts: now,
-        purpose,
-        event: String(payload?.facts?.event || (purpose === 'ask' ? 'ask' : 'status')).slice(0, 32),
-        mode: cfg.mode,
-        model: cfg.model,
-        packId: String(payload?.packId || ''),
-        inputTokens: 0,
-        outputTokens: 0,
-        thoughtTokens: 0,
-        totalTokens: 0,
-        latencyMs: 0,
-        ok: false,
-        error: `skip:${reason}`,
-        ...(payload?.question ? { question: cleanShort(payload.question, 120) } : {}),
-      });
+      const errTag = `skip:${reason}`;
+      const existing = loadUsageLog();
+      const prev = existing[existing.length - 1];
+      const isDupPeriodic =
+        prev &&
+        prev.error === errTag &&
+        prev.event === 'periodic_check' &&
+        now - Number(prev.ts || 0) < 15 * 60_000;
+      if (!isDupPeriodic) {
+        appendUsageEntry({
+          ts: now,
+          purpose,
+          event: String(payload?.facts?.event || (purpose === 'ask' ? 'ask' : 'status')).slice(0, 32),
+          mode: cfg.mode,
+          model: cfg.model,
+          packId: String(payload?.packId || ''),
+          inputTokens: 0,
+          outputTokens: 0,
+          thoughtTokens: 0,
+          totalTokens: 0,
+          latencyMs: 0,
+          ok: false,
+          error: errTag,
+          ...(payload?.question ? { question: cleanShort(payload.question, 120) } : {}),
+        });
+      }
     }
     return jsonResponse(200, { ok: false, skipped: true, reason });
   };
@@ -428,7 +440,16 @@ export async function runMascotAi(payload, settings, deps = {}) {
   if (!PERSONAS[packId]) return skip('no_pack');
   const facts = sanitizeFacts(payload?.facts);
   const remaining = facts.quota_con_lai_pct;
-  if (remaining !== undefined && remaining < cfg.pauseBelowQuotaPct && purpose !== 'ask') {
+  const isUrgentEvent = /^(quotaLow|resetSoon5h|resetDone5h|resetDoneWeekly)/.test(
+    String(facts.su_kien || '')
+  );
+  if (
+    cfg.mode === 'cli' &&
+    remaining !== undefined &&
+    remaining < cfg.pauseBelowQuotaPct &&
+    purpose !== 'ask' &&
+    !isUrgentEvent
+  ) {
     return skip('quota_low', true);
   }
   const question = cleanShort(payload?.question, 200);

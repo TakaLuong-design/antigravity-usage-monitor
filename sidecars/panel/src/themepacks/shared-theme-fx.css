@@ -578,6 +578,16 @@
   text-overflow: ellipsis;
 }
 
+.mascot-ai-stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
 .mascot-ai-log-row.is-err {
   color: #f59e0b;
 }

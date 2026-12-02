@@ -36,6 +36,7 @@ import {
   SUPPORTED_CURRENCY_CODES,
   resolveEffectiveCurrency,
 } from '../../../shared/currency-catalog.mjs';
+import { SUPPORTED_LOCALE_ENTRIES } from '../../../shared/settings-normalization.mjs';
 import {
   normalizeClientDisplayCurrency,
   normalizeClientUpdateMode,
@@ -54,14 +55,10 @@ import { ToggleSwitch } from '../../components/ui/ToggleSwitch.js';
 function getLanguageOptions() {
   return [
     { value: 'auto', label: t('settings.gen.langAuto') },
-    { value: 'zh-CN', label: t('settings.gen.langZh') },
-    { value: 'zh-TW', label: t('settings.gen.langZhTw') },
-    { value: 'en-US', label: t('settings.gen.langEn') },
-    { value: 'vi-VN', label: t('settings.gen.langVi') },
-    { value: 'ja-JP', label: t('settings.gen.langJa') },
-    { value: 'ko-KR', label: t('settings.gen.langKo') },
-    { value: 'de-DE', label: t('settings.gen.langDe') },
-    { value: 'fr-FR', label: t('settings.gen.langFr') },
+    ...SUPPORTED_LOCALE_ENTRIES.map(({ locale, nativeName }) => ({
+      value: locale,
+      label: nativeName,
+    })),
   ];
 }
 
@@ -862,7 +859,12 @@ export const SettingsGeneralTab = defineComponent({
         );
         patchClasses(updatePluginBtn, { 'btn-primary': false, 'btn-secondary': true });
       } else {
-        patchText(versionSub, t('settings.gen.latestSub', { mode: modeTag }));
+        patchText(
+          versionSub,
+          cs.lastSyncError
+            ? t('settings.gen.checkFailedMsg', { err: cs.lastSyncError })
+            : t('settings.gen.latestSub', { mode: modeTag })
+        );
         patchClasses(versionSub, { 'accent-ok': false });
         patchText(updatePluginBtnText, t('settings.gen.checkUpdateBtn'));
         patchClasses(updatePluginBtn, { 'btn-primary': false, 'btn-secondary': true });

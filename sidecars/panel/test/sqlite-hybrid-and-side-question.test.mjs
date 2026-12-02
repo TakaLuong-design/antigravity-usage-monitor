@@ -186,6 +186,98 @@ function encodeSummaryBlob({
   return Buffer.concat(parts);
 }
 
+test('local summary snapshots re-read only the changed product database and preserve cross-product precedence', async (t) => {
+  if (!process.getBuiltinModule?.('node:sqlite')?.DatabaseSync) {
+    t.skip('node:sqlite DatabaseSync unavailable');
+    return;
+  }
+  const root = mkdtempSync(join(tmpdir(), 'agy-summary-product-memo-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const readerUrl = new URL('../backend/cli-sqlite-reader.mjs', import.meta.url).href;
+  const script = `
+    import assert from 'node:assert/strict';
+    import { mkdirSync, rmSync, utimesSync } from 'node:fs';
+    import { basename, dirname, join } from 'node:path';
+    import { DatabaseSync } from 'node:sqlite';
+    const root = ${JSON.stringify(root)};
+    const desktop = join(root, 'antigravity', 'conversation_summaries.db');
+    const cli = join(root, 'antigravity-cli', 'conversation_summaries.db');
+    for (const path of [desktop, cli]) {
+      mkdirSync(dirname(path), { recursive: true });
+      const db = new DatabaseSync(path);
+      db.exec(\`
+        PRAGMA journal_mode = WAL;
+        CREATE TABLE conversation_summaries (
+          conversation_id TEXT PRIMARY KEY, title TEXT, status TEXT, parent_conversation_id TEXT,
+          agent_name TEXT, not_fully_idle INTEGER, killed INTEGER, step_count INTEGER,
+          last_modified_time TEXT, app_data_dir TEXT
+        );
+        CREATE TABLE conversation_parents (conversation_id TEXT PRIMARY KEY, parent_id TEXT);
+      \`);
+      const insert = db.prepare('INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, 0, 0, 0, ?, ?)');
+      insert.run('shared', path === desktop ? 'Desktop title' : 'Mirror title', 'IDLE', '', '',
+        path === desktop ? '2026-01-01' : '2026-01-02', 'antigravity');
+      if (path === desktop) db.exec("INSERT INTO conversation_parents VALUES ('question', 'shared')");
+      if (path === cli) insert.run('cli', 'CLI title', 'IDLE', '', '', '2026-01-02', 'antigravity-cli');
+      db.close();
+    }
+    const opens = [];
+    let failDesktopRelations = false;
+    globalThis.DatabaseSync = class extends DatabaseSync {
+      constructor(path, options) {
+        super(path, options);
+        this.product = basename(dirname(path));
+        opens.push(this.product);
+      }
+      prepare(sql) {
+        if (failDesktopRelations && this.product === 'antigravity' && sql.includes('FROM conversation_parents')) {
+          throw new Error('database is locked');
+        }
+        return super.prepare(sql);
+      }
+    };
+    const { readLocalSummarySnapshot } = await import(${JSON.stringify(readerUrl)});
+    const initial = readLocalSummarySnapshot();
+    assert.equal(initial.byId.get('shared').title, 'Desktop title');
+    assert.equal(initial.sideQuestionParents.question.parentConversationId, 'shared');
+    assert.deepEqual(opens.splice(0), ['antigravity', 'antigravity-cli']);
+
+    const db = new DatabaseSync(cli);
+    db.exec("UPDATE conversation_summaries SET title = 'Edited CLI title' WHERE conversation_id = 'cli';");
+    db.exec("INSERT INTO conversation_parents VALUES ('question', 'cli')");
+    db.close();
+    const newTime = new Date(Date.now() + 1000);
+    utimesSync(cli, newTime, newTime);
+    const edited = readLocalSummarySnapshot();
+    assert.equal(edited.byId.get('shared').title, 'Desktop title');
+    assert.equal(edited.byId.get('cli').title, 'Edited CLI title');
+    assert.equal(edited.sideQuestionParents.question.parentConversationId, 'cli');
+    assert.deepEqual(opens.splice(0), ['antigravity-cli']);
+    assert.deepEqual(readLocalSummarySnapshot(undefined, { forceRefresh: true }), edited);
+    assert.deepEqual(opens.splice(0), ['antigravity', 'antigravity-cli']);
+
+    failDesktopRelations = true;
+    readLocalSummarySnapshot(undefined, { forceRefresh: true });
+    assert.deepEqual(opens.splice(0), ['antigravity', 'antigravity-cli']);
+    failDesktopRelations = false;
+    rmSync(cli);
+    const removed = readLocalSummarySnapshot();
+    assert.equal(removed.byId.has('cli'), false);
+    assert.equal(removed.sideQuestionParents.question.parentConversationId, 'shared');
+    assert.deepEqual(opens, ['antigravity'], 'a transient parent query error is retried on the next rebuild');
+  `;
+  await promisify(execFile)(process.execPath, ['--input-type=module', '-e', script], {
+    env: {
+      ...process.env,
+      ANTIGRAVITY_GEMINI_DIR: root,
+      ANTIGRAVITY_APP_DATA_DIR: '',
+      USAGE_MONITOR_APP_DATA_DIR: '',
+      USAGE_MONITOR_DATA_DIR: root,
+      ANTIGRAVITY_LS_ADDRESS: 'test.invalid',
+    },
+  });
+});
+
 test('Hybrid SQLite+WAL mode skips trajectory RPCs for local DBs, falls back to RPC when DB is absent, deduplicates cloned Side Question steps, protects mainline context, and renders zh/en badges', async (t) => {
   const sqliteMod =
     typeof process.getBuiltinModule === 'function' ? process.getBuiltinModule('node:sqlite') : null;
@@ -1531,4 +1623,152 @@ test('Empty-shell .db + encrypted .pb fallback recovers CLI conversation steps, 
     2,
     'poll 1 and post-growth poll 3 attempted RPC once each; steady poll 2 hit cooldown without hammering LS'
   );
+});
+
+test('readLocalSqliteTrajectoryIncremental matches full extraction bit-for-bit on append and falls back cleanly on undo/truncation', async (t) => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readLocalSqliteTrajectoryIncremental } = await import('../backend/cli-sqlite-reader.mjs');
+  const { extractModelSteps } = await import('../trajectory-metrics.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'ag-um-sqlite-inc-'));
+  t.after(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const cid = 'a1b2c3d4-1111-4222-8333-444455556666';
+  const dbPath = join(dir, `${cid}.db`);
+  const db = new DatabaseSync(dbPath);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    CREATE TABLE trajectory_meta (trajectory_id TEXT PRIMARY KEY, cascade_id TEXT, trajectory_type INTEGER, source INTEGER);
+    CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, status INTEGER, metadata BLOB, step_payload BLOB);
+    CREATE TABLE gen_metadata (idx INTEGER PRIMARY KEY, data BLOB);
+    CREATE TABLE trajectory_metadata_blob (id TEXT PRIMARY KEY, data BLOB);
+  `);
+  db.prepare('INSERT INTO trajectory_meta VALUES (?, ?, 0, 0)').run(cid, cid);
+  db.prepare("INSERT INTO trajectory_metadata_blob VALUES ('main', X'')").run();
+
+  const insStep = db.prepare('INSERT INTO steps (idx, step_type, status, metadata) VALUES (?, ?, ?, ?)');
+  // Insert 10 model steps across 2 turns (idx 0 = USER_INPUT, idx 1..5 = PLANNER, idx 6 = USER_INPUT, idx 7..11 = PLANNER)
+  insStep.run(0, 14, 3, encodeStepMeta({ createdSec: 1795600000, stepIndex: 0, originCascadeId: cid }));
+  for (let i = 1; i <= 5; i += 1) {
+    insStep.run(
+      i,
+      15,
+      3,
+      encodeStepMeta({
+        createdSec: 1795600000 + i * 5,
+        finishedSec: 1795600000 + i * 5 + 2,
+        stepIndex: i,
+        originCascadeId: cid,
+        modelEnumInt: 1429,
+        inputTokens: 1000 + i * 100,
+        outputTokens: 80 + i * 10,
+      })
+    );
+  }
+  insStep.run(6, 14, 3, encodeStepMeta({ createdSec: 1795600100, stepIndex: 6, originCascadeId: cid }));
+  for (let i = 7; i <= 11; i += 1) {
+    insStep.run(
+      i,
+      15,
+      3,
+      encodeStepMeta({
+        createdSec: 1795600100 + (i - 6) * 5,
+        finishedSec: 1795600100 + (i - 6) * 5 + 2,
+        stepIndex: i,
+        originCascadeId: cid,
+        modelEnumInt: 1429,
+        inputTokens: 2000 + i * 100,
+        outputTokens: 120 + i * 10,
+      })
+    );
+  }
+
+  const initialFull = readLocalSqliteTrajectory(dbPath, { cascadeId: cid, isRunning: true });
+  const initialSteps = extractModelSteps(initialFull.steps, initialFull.generatorMetadata);
+  assert.equal(initialSteps.length, 10);
+
+  // Build cursor at model step index 7 (raw idx = 9, leaving raw idx 10..11 in tail)
+  const cutPos = 7;
+  const cutStep = initialSteps[cutPos];
+  const stableRawIdx = cutStep.stepIndex; // 9
+  const stableRawRowCount = initialFull.steps.filter((s) => s.idx <= stableRawIdx).length;
+  const cursor = {
+    stableRawIdx,
+    stableRawRowCount,
+    stableMaxGenIdx: -1,
+    isChildTrajectory: false,
+    isSideQuestion: false,
+    trajectoryType: 0,
+    forkParentConversationId: '',
+    firstOwnUserPrompt: '',
+    rootConversationId: '',
+    parentConversationId: '',
+    trajectoryMetadata: initialFull.trajectory.metadata,
+  };
+
+  // Append a new user turn + 2 new model steps
+  insStep.run(12, 14, 3, encodeStepMeta({ createdSec: 1795600200, stepIndex: 12, originCascadeId: cid }));
+  insStep.run(
+    13,
+    15,
+    3,
+    encodeStepMeta({
+      createdSec: 1795600205,
+      finishedSec: 1795600208,
+      stepIndex: 13,
+      originCascadeId: cid,
+      modelEnumInt: 1429,
+      inputTokens: 4200,
+      outputTokens: 260,
+    })
+  );
+  insStep.run(
+    14,
+    15,
+    3,
+    encodeStepMeta({
+      createdSec: 1795600215,
+      finishedSec: 1795600218,
+      stepIndex: 14,
+      originCascadeId: cid,
+      modelEnumInt: 1429,
+      inputTokens: 4600,
+      outputTokens: 310,
+    })
+  );
+
+  const incRes = readLocalSqliteTrajectoryIncremental(dbPath, cursor, { cascadeId: cid, isRunning: true });
+  assert.ok(incRes && incRes.incremental, 'incremental read succeeds on append-only growth');
+  assert.equal(incRes.steps.length, 5, 'incremental read only loads tail rows idx 10..14');
+
+  const incTailModel = extractModelSteps(incRes.steps, incRes.generatorMetadata, {
+    turnCounter: cutStep.turnIndex,
+    activeTurnIndex: cutStep.turnIndex,
+    hasHumanUserTurn: true,
+    lastCompactionStepIdx: -1,
+    lastKnownGmStepIdx: stableRawIdx,
+  });
+  const combinedSteps = initialSteps.slice(0, cutPos + 1).concat(incTailModel);
+
+  const postFull = readLocalSqliteTrajectory(dbPath, { cascadeId: cid, isRunning: true });
+  const postFullSteps = extractModelSteps(postFull.steps, postFull.generatorMetadata);
+  assert.deepEqual(combinedSteps, postFullSteps, 'incremental extraction matches full scan bit-for-bit');
+
+  const earlyCursor = { ...cursor, stableRawIdx: 2, stableRawRowCount: 3 };
+  const earlyTail = readLocalSqliteTrajectoryIncremental(dbPath, earlyCursor, { cascadeId: cid, isRunning: true });
+  assert.deepEqual(earlyTail?.steps, postFull.steps.filter((step) => step.idx > 2));
+
+  db.prepare('DELETE FROM steps WHERE idx = 3').run();
+  assert.equal(
+    readLocalSqliteTrajectoryIncremental(dbPath, cursor, { cascadeId: cid, isRunning: false }),
+    null,
+    'incremental read detects a missing prefix row even when the boundary and tail remain'
+  );
+
+  // Simulate undo/truncation deleting prefix rows -> incremental reader MUST return null for full fallback
+  db.prepare('DELETE FROM steps WHERE idx >= 8').run();
+  db.close();
+  const afterUndo = readLocalSqliteTrajectoryIncremental(dbPath, cursor, { cascadeId: cid, isRunning: false });
+  assert.equal(afterUndo, null, 'incremental read returns null on prefix truncation so caller falls back to full scan');
 });

@@ -1,6 +1,5 @@
 /**
- * @fileoverview Reactive lightweight i18n engine supporting 7 locales
- * (`zh-CN` / `zh-TW` / `en-US` / `ja-JP` / `ko-KR` / `de-DE` / `fr-FR` / `auto`).
+ * @fileoverview Reactive lightweight i18n engine driven by `SUPPORTED_LOCALES` + `auto`.
  */
 
 import { createReactiveStore } from '../core/reactive.js';
@@ -23,6 +22,7 @@ import { I18N_MESSAGES_KO_KR } from './ko-KR.js';
 import { I18N_MESSAGES_DE_DE } from './de-DE.js';
 import { I18N_MESSAGES_FR_FR } from './fr-FR.js';
 import { I18N_MESSAGES_VI_VN } from './vi-VN.js';
+import { I18N_MESSAGES_RU_RU } from './ru-RU.js';
 
 export const I18N_DICTIONARIES = Object.freeze({
   'zh-CN': I18N_MESSAGES_ZH_CN,
@@ -33,6 +33,7 @@ export const I18N_DICTIONARIES = Object.freeze({
   'ko-KR': I18N_MESSAGES_KO_KR,
   'de-DE': I18N_MESSAGES_DE_DE,
   'fr-FR': I18N_MESSAGES_FR_FR,
+  'ru-RU': I18N_MESSAGES_RU_RU,
 });
 
 export function normalizeI18nLanguage(raw) {
