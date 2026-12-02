@@ -256,6 +256,15 @@ function sanitizeFacts(raw) {
   if (tps !== undefined) out.toc_do_tps = tps;
   const subRun = num(f.runningSubsCount, 0, 99);
   if (subRun !== undefined) out.so_sub_dang_chay = subRun;
+  const runMin = num(f.longestRunningMin, 0, 1440);
+  if (runMin !== undefined) out.agent_chay_lau_phut = runMin;
+  const anom = num(f.sessionAnomalyCount, 0, 999);
+  if (anom !== undefined) out.bat_thuong_phien = anom;
+  const safetyHeavy = num(f.safetyHeavy5h, 0, 999);
+  if (safetyHeavy !== undefined) out.kiem_tra_an_toan_nang_5h = safetyHeavy;
+  if (Array.isArray(f.safetyAlerts) && f.safetyAlerts.length > 0) {
+    out.canh_bao_an_toan = f.safetyAlerts.slice(0, 3).map((s) => cleanShort(s, 40)).filter(Boolean);
+  }
   if (Array.isArray(f.pools)) {
     out.cac_pool = f.pools.slice(0, 4).map((p) => {
       const item = {
@@ -296,7 +305,8 @@ function buildPrompts({ packId, tone, purpose, facts, question }) {
     `Mức độ nhập vai: ${tone === 'light' ? 'nhẹ nhàng, ưu tiên rõ số liệu' : 'nhập vai đầy đủ theo đúng mở đầu và thuật ngữ trên'}.`,
     `Trả lời bằng tiếng Việt rõ ràng, chính xác, tối đa ${limit} ký tự (${purpose === 'ask' ? '2–3 câu đầy đủ ý, đưa ra nhận xét và khuyến nghị cụ thể' : '1–2 câu đầy đủ thông tin'}).`,
     'Không dùng emoji hay markdown. Chỉ dùng số liệu có trong DỮ_LIỆU, tuyệt đối không bịa số.',
-    'Linh động nhắc cả quota 5 giờ lẫn quota tuần nếu một trong hai sắp cạn hoặc có biến động.',
+    'Ưu tiên ĐỀ XUẤT HÀNH ĐỘNG THỰC THI NGAY thay vì chỉ đọc lại số liệu: nếu context_da_dung_pct >= 40 thì đề xuất dùng lệnh /compact để nén ngữ cảnh; nếu agent_chay_lau_phut >= 4 thì nhắc kiểm tra tool/subagent bị treo hoặc tách nhỏ tác vụ; nếu bat_thuong_phien > 0, canh_bao_an_toan có cảnh báo hoặc toc_do_tps < 15 thì gợi ý đổi model/pool hoặc kiểm tra lỗi.',
+    'Không thông báo hoặc cảnh báo lại các pool đã cạn 0% (con_lai_5h_pct === 0 hoặc con_lai_tuan_pct === 0); chỉ cảnh báo pool sắp hết (1-20%) hoặc gợi ý chuyển sang pool còn dư (> 0%).',
     'Nếu câu hỏi nằm ngoài dữ liệu telemetry, trả lời ngắn đúng vai rằng bạn chỉ theo dõi hiệu năng, context, quota và tiến trình.',
   ].join(' ');
   const input =
@@ -449,7 +459,7 @@ export async function runMascotAi(payload, settings, deps = {}) {
   if (!PERSONAS[packId]) return skip('no_pack');
   const facts = sanitizeFacts(payload?.facts);
   const remaining = facts.quota_con_lai_pct;
-  const isUrgentEvent = /^(quotaLow|resetSoon5h|resetDone5h|resetDoneWeekly)/.test(
+  const isUrgentEvent = /^(quotaLow|resetSoon5h|resetDone5h|resetDoneWeekly|contextHigh|longRunning|anomalyDetected)/.test(
     String(facts.su_kien || '')
   );
   if (

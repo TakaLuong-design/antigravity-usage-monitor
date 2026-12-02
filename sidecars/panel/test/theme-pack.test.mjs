@@ -183,9 +183,21 @@ test('Cảnh báo quota tuần (<= 20% còn lại) và Mascot AI 2 cơ chế + l
   const usageFile = join(tmpDir, 'mascot-ai-usage.json');
 
   try {
-    // 1. Weekly low quota emits notification
+    // 1. Exhausted (100% used / 0% remaining) pool MUST NOT emit low-quota toast; 82% used (18% remaining) MUST emit
     setI18nThemePack('tu-tien', 'full', true);
     uiStore.setState({ toast: null });
+    processQuotaThemePackEvents({
+      pools: [
+        {
+          poolKey: 'ExhaustedTestPool',
+          poolLabel: 'ExhaustedPool',
+          usedPct: 100,
+          weeklyUsedPct: 100,
+        },
+      ],
+    });
+    assert.equal(uiStore.getState().toast, null, 'Exhausted 0% pool does not emit low quota toast');
+
     processQuotaThemePackEvents({
       pools: [
         {

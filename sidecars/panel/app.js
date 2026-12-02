@@ -43687,9 +43687,11 @@ Number(e.totalTokens || 0)> 0
 : '0';
 const tokTitle = `Vào: ${fmtNum(e.inputTokens)} | Cache: ${fmtNum(e.cachedTokens)} | Ra: ${fmtNum(e.outputTokens)} | Nghĩ: ${fmtNum(e.thoughtTokens)} | Tổng: ${fmtNum(e.totalTokens)}`;
 const quotaText = formatQuotaCell(e.quotaSnapshot);
-const summaryText = e.ok
+const rawSummary = e.ok
 ? e.text || 'OK'
 : `[${e.error || 'err'}]${e.question ? ` ${e.question}` : ''}`;
+const summaryText =
+rawSummary.length > 110 ? `${rawSummary.slice(0,107).trimEnd()}...` : rawSummary;
 const fullTitle =[
 e.event ? `Sự kiện: ${e.event}` : '',
 e.question ? `Q: ${e.question}` : '',
@@ -49818,8 +49820,13 @@ false
 );
 }
 
-if(Number.isFinite(used5h)&& used5h >= LOW_QUOTA_USED_PCT && prev.used5h < LOW_QUOTA_USED_PCT){
-const rem5h = Math.max(0,Math.round(100 - used5h));
+if(
+Number.isFinite(used5h)&&
+used5h >= LOW_QUOTA_USED_PCT &&
+used5h < 100 &&
+prev.used5h < LOW_QUOTA_USED_PCT
+){
+const rem5h = Math.max(1,Math.round(100 - used5h));
 emitEventOnce(
 `low5h:${poolKey}`,
 15 * 60 * 1000,
@@ -49830,8 +49837,13 @@ false,
 );
 }
 
-if(Number.isFinite(usedWk)&& usedWk >= LOW_QUOTA_USED_PCT && prev.usedWk < LOW_QUOTA_USED_PCT){
-const remWk = Math.max(0,Math.round(100 - usedWk));
+if(
+Number.isFinite(usedWk)&&
+usedWk >= LOW_QUOTA_USED_PCT &&
+usedWk < 100 &&
+prev.usedWk < LOW_QUOTA_USED_PCT
+){
+const remWk = Math.max(1,Math.round(100 - usedWk));
 const wkLabel = `${poolLabel} (Tuần)`;
 emitEventOnce(
 `lowWk:${poolKey}`,
@@ -49844,8 +49856,8 @@ false,
 }
 } else{
 
-if(Number.isFinite(used5h)&& used5h >= LOW_QUOTA_USED_PCT){
-const rem5h = Math.max(0,Math.round(100 - used5h));
+if(Number.isFinite(used5h)&& used5h >= LOW_QUOTA_USED_PCT && used5h < 100){
+const rem5h = Math.max(1,Math.round(100 - used5h));
 emitEventOnce(
 `low5h:${poolKey}`,
 15 * 60 * 1000,
@@ -49855,8 +49867,8 @@ false,
 {windowType: '5h',pool: poolLabel,usedPct: Math.round(used5h),remainingPct: rem5h}
 );
 }
-if(Number.isFinite(usedWk)&& usedWk >= LOW_QUOTA_USED_PCT){
-const remWk = Math.max(0,Math.round(100 - usedWk));
+if(Number.isFinite(usedWk)&& usedWk >= LOW_QUOTA_USED_PCT && usedWk < 100){
+const remWk = Math.max(1,Math.round(100 - usedWk));
 const wkLabel = `${poolLabel} (Tuần)`;
 emitEventOnce(
 `lowWk:${poolKey}`,
@@ -50148,25 +50160,25 @@ for(const pool of quotas.pools){
 const baseLabel = String(pool?.poolLabel || pool?.family || pool?.poolKey || 'Pool');
 const baseKey = String(pool?.poolKey || pool?.family || pool?.poolLabel || 'Pool');
 const used5h = Number(pool?.usedPct);
-if(Number.isFinite(used5h)&& used5h >= LOW_QUOTA_USED_PCT){
+if(Number.isFinite(used5h)&& used5h >= LOW_QUOTA_USED_PCT && used5h < 100){
 if(!worst || used5h > worst.used){
 worst ={
 poolKey: `${baseKey}:5h`,
 poolLabel: baseLabel,
 used: Math.round(used5h),
-remaining: Math.max(0,Math.round(100 - used5h)),
+remaining: Math.max(1,Math.round(100 - used5h)),
 windowType: '5h',
 };
 }
 }
 const usedWk = Number(pool?.weeklyUsedPct ?? pool?.weekly?.usedPct);
-if(Number.isFinite(usedWk)&& usedWk >= LOW_QUOTA_USED_PCT){
+if(Number.isFinite(usedWk)&& usedWk >= LOW_QUOTA_USED_PCT && usedWk < 100){
 if(!worst || usedWk > worst.used){
 worst ={
 poolKey: `${baseKey}:wk`,
 poolLabel: `${baseLabel} (Tuần)`,
 used: Math.round(usedWk),
-remaining: Math.max(0,Math.round(100 - usedWk)),
+remaining: Math.max(1,Math.round(100 - usedWk)),
 windowType: 'weekly',
 };
 }
@@ -50176,30 +50188,44 @@ return worst;
 }
 const MASCOT_QUICK_QUESTIONS = Object.freeze([
 {
-id: 'burn',
-label: 'Tốc độ hao quota?',
+id: 'compact',
+label: 'Nên /compact chưa?',
 question:
-'Phân tích pool nào đang tiêu hao nhanh nhất, tỉ lệ cache hit hiện tại có giúp tiết kiệm không và có nguy cơ cạn trước giờ reset không?',
+'Dựa trên context_da_dung_pct và cache_hit_pct hiện tại, có nên chạy lệnh /compact ngay bây giờ không và lợi ích cụ thể là gì?',
 },
 {
-id: 'tasks',
-label: 'Tiến trình đang chạy?',
+id: 'stalled',
+label: 'Agent có bị kẹt?',
 question:
-'Tóm tắt tình hình các phiên và subagent/swarm đang chạy, có tiến trình nào đang chờ phản hồi không?',
+'Kiểm tra các phiên và subagent đang chạy (agent_chay_lau_phut, bat_thuong_phien, trang_thai): có dấu hiệu chạy lâu hay kẹt tool không và nên xử lý thế nào?',
 },
 {
-id: 'context',
-label: 'Tối ưu Context & Cache?',
+id: 'optimize',
+label: 'Hành động tối ưu ngay',
 question:
-'Đánh giá mức dùng Context hiện tại có sắp phải nén chưa, tốc độ sinh và tỉ lệ Cache Hit ra sao, cần tối ưu gì không?',
+'Từ các chỉ số bất thường, context, tốc độ và kiểm tra an toàn hiện tại, đề xuất 1-2 hành động thực thi ngay để tránh nghẽn hoặc tốn token. Bỏ qua các pool đã hết 0%.',
 },
 {
-id: 'route',
-label: 'Nên chọn pool nào?',
+id: 'switch',
+label: 'Đổi pool/model nào?',
 question:
-'So sánh độ dư giữa các pool (cả 5 giờ và tuần) để tư vấn nên dùng pool/model nào tiếp theo cho an toàn?',
+'Chỉ xét các pool vẫn còn quota (> 0%) cả 5g lẫn tuần, nên chuyển sang pool/model nào ngay lúc này để chạy mượt và an toàn nhất?',
 },
 ]);
+function computeLongestRunningMin(rawRunningList,now = Date.now()){
+if(!Array.isArray(rawRunningList)|| rawRunningList.length === 0)return 0;
+let maxMs = 0;
+for(const item of rawRunningList){
+const mainStart = Number(item?.mainActivity?.startedAtMs || 0);
+if(mainStart > 0 && now > mainStart)maxMs = Math.max(maxMs,now - mainStart);
+for(const sub of Array.isArray(item?.subagents)? item.subagents :[]){
+if(!sub?.isRunning)continue;
+const subStart = Number(sub?.liveActivity?.startedAtMs || 0);
+if(subStart > 0 && now > subStart)maxMs = Math.max(maxMs,now - subStart);
+}
+}
+return maxMs > 0 ? Math.floor(maxMs / 60_000): 0;
+}
 function buildTelemetryFacts(telemetry,rawRunningList,extra ={}){
 const now = Date.now();
 const pools = Array.isArray(telemetry?.quotas?.pools)
@@ -50216,18 +50242,24 @@ minutesToReset: Number.isFinite(resetMs)&& resetMs > now ? Math.ceil((resetMs - 
 })
 :[];
 const lowest = findLowestRemainingPool(telemetry?.quotas);
+const nonExhaustedPool = pools.find((p)=>(p.remainingPct ?? 0)> 0)|| pools[0];
 const workingText = resolveChatbarWorkingStatus(rawRunningList);
 const activeConv = telemetry?.activeConversation ||{};
 const runningSubsCount = Array.isArray(rawRunningList)
 ? rawRunningList.reduce((acc,item)=> acc + Number(item?.runningSubagentCount || 0),0)
 : 0;
+const safety = telemetry?.safetyMonitor ||{};
+const safetyAlerts = Array.isArray(safety.alerts)
+? safety.alerts.map((a)=> String(a?.code || a?.type || a || '')).filter(Boolean).slice(0,3)
+:[];
 return{
 event: extra.eventKey || 'status',
-pool: extra.pool || lowest?.poolLabel || pools[0]?.label || '',
-remainingPct: extra.remainingPct ?? lowest?.remaining ?? pools[0]?.remainingPct,
-weeklyRemainingPct: pools[0]?.weeklyRemainingPct,
+pool: extra.pool || lowest?.poolLabel || nonExhaustedPool?.label || '',
+remainingPct: extra.remainingPct ?? lowest?.remaining ?? nonExhaustedPool?.remainingPct,
+weeklyRemainingPct: nonExhaustedPool?.weeklyRemainingPct,
 runningCount: Array.isArray(rawRunningList)? rawRunningList.length : 0,
 runningSubsCount,
+longestRunningMin: computeLongestRunningMin(rawRunningList,now),
 activity: workingText || '',
 contextUsedPct: Number.isFinite(Number(activeConv.contextUsedPct))
 ? Math.round(Number(activeConv.contextUsedPct))
@@ -50240,32 +50272,48 @@ cacheHitPct: Number.isFinite(Number(activeConv.cacheHitRate))
 tps: Number.isFinite(Number(activeConv.latestTokPerSec))
 ? Math.round(Number(activeConv.latestTokPerSec))
 : undefined,
+sessionAnomalyCount: Number.isFinite(Number(activeConv.sessionAnomalyCount))
+? Math.round(Number(activeConv.sessionAnomalyCount))
+: undefined,
+safetyHeavy5h: Number.isFinite(Number(safety.window5h?.heavyCalls))
+? Math.round(Number(safety.window5h.heavyCalls))
+: undefined,
+safetyAlerts,
 pools,
 };
 }
 function buildLocalQuickAnswer(questionId,telemetry,rawRunningList){
 const pools = Array.isArray(telemetry?.quotas?.pools)? telemetry.quotas.pools :[];
 const activeConv = telemetry?.activeConversation ||{};
-if(questionId === 'burn'){
-const lowest = findLowestRemainingPool(telemetry?.quotas);
-const cache = Number(activeConv.cacheHitPct);
-const cacheStr = Number.isFinite(cache)? `Cache Hit hiện đạt ${Math.round(cache)}%.` : '';
-if(lowest){
-return `${lowest.poolLabel} đang sát ngưỡng (còn ${lowest.remaining}%), nên giảm tác vụ nặng trước khi hồi. ${cacheStr}`.trim();
-}
-return `Các pool 5g và tuần chưa chạm ngưỡng cảnh báo (≤ 20%). ${cacheStr}`.trim();
-}
-if(questionId === 'context'){
 const ctx = Number(activeConv.contextUsedPct);
 const tps = Number(activeConv.latestTokPerSec);
-const parts =[];
+const cacheRate = Number.isFinite(Number(activeConv.cacheHitRate))
+? Number(activeConv.cacheHitRate)* 100
+: Number(activeConv.cacheHitPct);
+const longestMin = computeLongestRunningMin(rawRunningList);
+const anomCount = Number(activeConv.sessionAnomalyCount || 0);
+if(questionId === 'compact'){
+if(Number.isFinite(ctx)&& ctx >= 40){
+return `Context đã đạt ${Math.round(ctx)}% — nên chạy /compact ngay để giảm chi phí token và giữ tốc độ phản hồi.`;
+}
 if(Number.isFinite(ctx)){
-parts.push(ctx >= 80 ? `Context đang cao (${Math.round(ctx)}%), sắp cần nén.` : `Context ở mức ${Math.round(ctx)}%.`);
+return `Context mới ở mức ${Math.round(ctx)}% (< 40%), chưa cần /compact ngay.`;
 }
-if(Number.isFinite(tps)&& tps > 0)parts.push(`Tốc độ ${Math.round(tps)} tok/s.`);
-return parts.length > 0 ? parts.join(' '): 'Chưa có mẫu Context/TPS mới ở phiên hiện tại.';
+return 'Chưa có dữ liệu Context ở phiên hiện tại để đánh giá /compact.';
 }
-if(questionId === 'route'){
+if(questionId === 'stalled'){
+const runCount = Array.isArray(rawRunningList)? rawRunningList.length : 0;
+const subCount = Array.isArray(rawRunningList)
+? rawRunningList.reduce((acc,item)=> acc + Number(item?.runningSubagentCount || 0),0)
+: 0;
+const act = resolveChatbarWorkingStatus(rawRunningList);
+if(runCount === 0)return 'Không có agent nào đang chạy.';
+if(longestMin >= 4){
+return `Có ${runCount} phiên (${subCount} subagent) đã chạy ${longestMin}p${act ? ` (${act})` : ''} — nên kiểm tra xem có tool bị kẹt hoặc tách nhỏ tác vụ.`;
+}
+return `Đang chạy ${runCount} phiên (${subCount} subagent, lâu nhất ${longestMin}p)${act ? `: ${act}` : ''}, chưa có dấu hiệu treo.`;
+}
+if(questionId === 'switch'){
 const ranked = pools
 .map((p)=>{
 const u5 = Number(p?.usedPct);
@@ -50274,18 +50322,26 @@ const r5 = Number.isFinite(u5)? Math.max(0,Math.round(100 - u5)): 100;
 const rw = Number.isFinite(uw)? Math.max(0,Math.round(100 - uw)): 100;
 return{label: String(p?.poolLabel || p?.family || p?.poolKey || 'Pool'),r5,rw,score: Math.min(r5,rw)};
 })
+.filter((p)=> p.r5 > 0 && p.rw > 0)
 .sort((a,b)=> b.score - a.score);
-if(ranked.length === 0)return 'Chưa có dữ liệu các pool để so sánh.';
+if(ranked.length === 0)return 'Không còn pool nào có quota > 0% ở cả 5g và tuần.';
 const best = ranked[0];
-return `Pool dư dả nhất hiện tại: ${best.label} (5g còn ${best.r5}%, tuần còn ${best.rw}%).`;
+return `Nên chuyển sang ${best.label} (5g còn ${best.r5}%, tuần còn ${best.rw}%).`;
 }
-const runCount = Array.isArray(rawRunningList)? rawRunningList.length : 0;
-const subCount = Array.isArray(rawRunningList)
-? rawRunningList.reduce((acc,item)=> acc + Number(item?.runningSubagentCount || 0),0)
-: 0;
-const act = resolveChatbarWorkingStatus(rawRunningList);
-if(runCount === 0)return 'Hiện tại không có phiên hay tác vụ con nào đang chạy.';
-return `Đang chạy ${runCount} phiên (${subCount} tác vụ con)${act ? `: ${act}` : ''}.`;
+
+const actions =[];
+if(Number.isFinite(ctx)&& ctx >= 40)actions.push(`chạy /compact (Context ${Math.round(ctx)}%)`);
+if(longestMin >= 4)actions.push(`kiểm tra agent chạy ${longestMin}p`);
+if(anomCount > 0)actions.push(`kiểm tra ${anomCount} bất thường phiên`);
+if(Number.isFinite(tps)&& tps > 0 && tps < 15)actions.push(`đổi model nhanh hơn (${Math.round(tps)} tok/s)`);
+if(Number.isFinite(cacheRate)&& cacheRate < 30 && Number.isFinite(ctx)&& ctx >= 30){
+actions.push(`tối ưu cache hit (${Math.round(cacheRate)}%)`);
+}
+const lowest = findLowestRemainingPool(telemetry?.quotas);
+if(lowest)actions.push(`tiết kiệm ${lowest.poolLabel} (còn ${lowest.remaining}%)`);
+return actions.length > 0
+? `Đề xuất ngay: ${actions.join('; ')}.`
+: 'Các chỉ số Context, tốc độ và tiến trình đều ổn định, chưa cần can thiệp.';
 }
 function resolveChatbarWorkingStatus(rawRunningList){
 if(!Array.isArray(rawRunningList)|| rawRunningList.length === 0)return '';
@@ -50372,6 +50428,8 @@ let dismissedLowQuotaKey = '';
 let qaMenuOpen = false;
 let aiSeq = 0;
 let lastAutoNotifyAt = 0;
+let lastProactiveAiAt = 0;
+const proactiveCooldowns = new Map();
 let lastSyncPayload ={telemetry: null,rawRunningList:[]};
 function triggerMascotJump(){
 const{packId,reducedMotion} = getActiveThemePackState();
@@ -50614,8 +50672,76 @@ rawRunningList: Array.isArray(payload.rawRunningList)
 const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
 const autoMin = Number(aiCfg?.autoNotifyIntervalMin || 0);
 const{packId,tone} = getActiveThemePackState();
-if(aiCfg?.enabled && autoMin > 0 && packId !== 'default'){
 const now = Date.now();
+
+if(packId !== 'default' && lastSyncPayload.telemetry){
+const ac = lastSyncPayload.telemetry.activeConversation ||{};
+const ctxPct = Number(ac.contextUsedPct);
+const longestMin = computeLongestRunningMin(lastSyncPayload.rawRunningList,now);
+const anomCount = Number(ac.sessionAnomalyCount || 0);
+const tps = Number(ac.latestTokPerSec || 0);
+const safetyAlerts = Array.isArray(lastSyncPayload.telemetry?.safetyMonitor?.alerts)
+? lastSyncPayload.telemetry.safetyMonitor.alerts
+:[];
+let trigger = null;
+if(Number.isFinite(ctxPct)&& ctxPct >= 40){
+trigger ={
+key: `ctx:${Math.floor(ctxPct / 15)}`,
+cooldownMs: 12 * 60_000,
+eventKey: 'contextHigh',
+localMsg: `Context đã đạt ${Math.round(ctxPct)}% — nên chạy /compact để nén ngữ cảnh.`,
+tone: ctxPct >= 70 ? 'warn' : 'info',
+};
+} else if(longestMin >= 4){
+trigger ={
+key: `long:${Math.floor(longestMin / 4)}`,
+cooldownMs: 10 * 60_000,
+eventKey: 'longRunning',
+localMsg: `Agent đang chạy liên tục ${longestMin}p — kiểm tra xem có tool bị treo hoặc cần tách nhỏ.`,
+tone: 'warn',
+};
+} else if(anomCount > 0 || safetyAlerts.length > 0 ||(tps > 0 && tps < 15)){
+trigger ={
+key: `anom:${anomCount}:${safetyAlerts.length}:${tps > 0 && tps < 15 ? 'slow' : 'ok'}`,
+cooldownMs: 10 * 60_000,
+eventKey: 'anomalyDetected',
+localMsg:
+anomCount > 0
+? `Phát hiện ${anomCount} bất thường phiên — kiểm tra lỗi hoặc đổi model/pool.`
+: safetyAlerts.length > 0
+? 'Cảnh báo kiểm tra an toàn/429 tăng — cân nhắc đổi model hoặc giảm tải.'
+: `Tốc độ giảm còn ${Math.round(tps)} tok/s — cân nhắc đổi model nhanh hơn.`,
+tone: 'warn',
+};
+}
+if(trigger){
+const prevAt = proactiveCooldowns.get(trigger.key)|| 0;
+if(now - prevAt >= trigger.cooldownMs){
+proactiveCooldowns.set(trigger.key,now);
+showTemporaryAlert({message: trigger.localMsg,tone: trigger.tone,durationMs: 7500});
+const minGapMs = Math.max(60_000,Number(aiCfg?.minIntervalSec || 60)* 1000);
+if(aiCfg?.enabled && now - lastProactiveAiAt >= minGapMs){
+lastProactiveAiAt = now;
+const seq = ++aiSeq;
+void callMascotAiAction('generate',{
+purpose: 'line',
+packId,
+tone,
+facts: buildTelemetryFacts(lastSyncPayload.telemetry,lastSyncPayload.rawRunningList,{
+eventKey: trigger.eventKey,
+}),
+})
+.then((res)=>{
+if(seq === aiSeq && res?.ok && res.text){
+showTemporaryAlert({message: res.text,tone: trigger.tone,durationMs: 8500});
+}
+})
+.catch(()=>{});
+}
+}
+}
+}
+if(aiCfg?.enabled && autoMin > 0 && packId !== 'default'){
 if(now - lastAutoNotifyAt >= autoMin * 60_000){
 lastAutoNotifyAt = now;
 const seq = ++aiSeq;

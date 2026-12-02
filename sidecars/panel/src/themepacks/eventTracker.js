@@ -129,9 +129,14 @@ export function processQuotaThemePackEvents(quotas) {
         );
       }
 
-      // 4. Detect crossing into low quota (>= 80% used / <= 20% remaining) for 5h pool
-      if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT && prev.used5h < LOW_QUOTA_USED_PCT) {
-        const rem5h = Math.max(0, Math.round(100 - used5h));
+      // 4. Detect crossing into low quota (80% <= used < 100%, skip already-exhausted 0% pools) for 5h pool
+      if (
+        Number.isFinite(used5h) &&
+        used5h >= LOW_QUOTA_USED_PCT &&
+        used5h < 100 &&
+        prev.used5h < LOW_QUOTA_USED_PCT
+      ) {
+        const rem5h = Math.max(1, Math.round(100 - used5h));
         emitEventOnce(
           `low5h:${poolKey}`,
           15 * 60 * 1000,
@@ -142,9 +147,14 @@ export function processQuotaThemePackEvents(quotas) {
         );
       }
 
-      // 5. Detect crossing into low quota (>= 80% used / <= 20% remaining) for weekly pool
-      if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT && prev.usedWk < LOW_QUOTA_USED_PCT) {
-        const remWk = Math.max(0, Math.round(100 - usedWk));
+      // 5. Detect crossing into low quota (80% <= used < 100%, skip already-exhausted 0% pools) for weekly pool
+      if (
+        Number.isFinite(usedWk) &&
+        usedWk >= LOW_QUOTA_USED_PCT &&
+        usedWk < 100 &&
+        prev.usedWk < LOW_QUOTA_USED_PCT
+      ) {
+        const remWk = Math.max(1, Math.round(100 - usedWk));
         const wkLabel = `${poolLabel} (Tuần)`;
         emitEventOnce(
           `lowWk:${poolKey}`,
@@ -156,9 +166,9 @@ export function processQuotaThemePackEvents(quotas) {
         );
       }
     } else {
-      // Initial snapshot already at <= 20% remaining: alert once per cooldown
-      if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT) {
-        const rem5h = Math.max(0, Math.round(100 - used5h));
+      // Initial snapshot already at 1%..20% remaining: alert once per cooldown (skip 0% exhausted)
+      if (Number.isFinite(used5h) && used5h >= LOW_QUOTA_USED_PCT && used5h < 100) {
+        const rem5h = Math.max(1, Math.round(100 - used5h));
         emitEventOnce(
           `low5h:${poolKey}`,
           15 * 60 * 1000,
@@ -168,8 +178,8 @@ export function processQuotaThemePackEvents(quotas) {
           { windowType: '5h', pool: poolLabel, usedPct: Math.round(used5h), remainingPct: rem5h }
         );
       }
-      if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT) {
-        const remWk = Math.max(0, Math.round(100 - usedWk));
+      if (Number.isFinite(usedWk) && usedWk >= LOW_QUOTA_USED_PCT && usedWk < 100) {
+        const remWk = Math.max(1, Math.round(100 - usedWk));
         const wkLabel = `${poolLabel} (Tuần)`;
         emitEventOnce(
           `lowWk:${poolKey}`,

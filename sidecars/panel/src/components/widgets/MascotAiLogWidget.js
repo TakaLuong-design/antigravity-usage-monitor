@@ -150,9 +150,11 @@ export const MascotAiLogWidget = defineComponent({
         const tokTitle = `Vào: ${fmtNum(e.inputTokens)} | Cache: ${fmtNum(e.cachedTokens)} | Ra: ${fmtNum(e.outputTokens)} | Nghĩ: ${fmtNum(e.thoughtTokens)} | Tổng: ${fmtNum(e.totalTokens)}`;
         const quotaText = formatQuotaCell(e.quotaSnapshot);
 
-        const summaryText = e.ok
+        const rawSummary = e.ok
           ? e.text || 'OK'
           : `[${e.error || 'err'}]${e.question ? ` ${e.question}` : ''}`;
+        const summaryText =
+          rawSummary.length > 110 ? `${rawSummary.slice(0, 107).trimEnd()}...` : rawSummary;
         const fullTitle = [
           e.event ? `Sự kiện: ${e.event}` : '',
           e.question ? `Q: ${e.question}` : '',
