@@ -50402,11 +50402,18 @@ bubbleMeta.className = 'tp-chatbar-bubble-meta';
 const qaChipsRow = doc.createElement('div');
 qaChipsRow.className = 'tp-chatbar-qa-chips';
 qaChipsRow.hidden = true;
+const bubbleCloseBtn = doc.createElement('button');
+bubbleCloseBtn.type = 'button';
+bubbleCloseBtn.className = 'tp-chatbar-bubble-close';
+bubbleCloseBtn.textContent = '×';
+bubbleCloseBtn.title = 'Ẩn thông báo (tạm ẩn 5 phút)';
+bubbleCloseBtn.setAttribute('aria-label','Ẩn thông báo');
 bubbleBody.appendChild(bubbleText);
 bubbleBody.appendChild(bubbleMeta);
 bubbleBody.appendChild(qaChipsRow);
 bubbleEl.appendChild(bubbleDot);
 bubbleEl.appendChild(bubbleBody);
+bubbleEl.appendChild(bubbleCloseBtn);
 const askBtn = doc.createElement('button');
 askBtn.type = 'button';
 askBtn.className = 'tp-chatbar-ask-btn';
@@ -50425,6 +50432,8 @@ let activeAlert = null;
 let alertTimer = null;
 let jumpTimer = null;
 let dismissedLowQuotaKey = '';
+let dismissedWorkingText = '';
+let suppressAutoAlertsUntil = 0;
 let qaMenuOpen = false;
 let aiSeq = 0;
 let lastAutoNotifyAt = 0;
@@ -50468,11 +50477,13 @@ mascotBtn.title = cfg.title;
 }
 const lowPool = findLowestRemainingPool(lastSyncPayload.telemetry?.quotas);
 const workingText = resolveChatbarWorkingStatus(lastSyncPayload.rawRunningList);
+if(!workingText)dismissedWorkingText = '';
 const isLowQuota = Boolean(lowPool);
 const isWorking = Boolean(workingText);
+const showWorking = isWorking && workingText !== dismissedWorkingText;
 mascotBtn.classList.toggle('is-low-quota',isLowQuota);
 mascotBtn.classList.toggle('is-working',isWorking);
-alertDot.hidden = !isLowQuota && !activeAlert;
+alertDot.hidden =(!isLowQuota && !activeAlert)|| Date.now()< suppressAutoAlertsUntil;
 const askAllowed = lastSyncPayload.telemetry?.settings?.mascotAi?.askEnabled !== false;
 askBtn.hidden = !askAllowed;
 askBtn.classList.toggle('is-open',qaMenuOpen);
@@ -50483,7 +50494,7 @@ let isStatusWorking = false;
 if(activeAlert?.message){
 displayMessage = activeAlert.message;
 displayTone = activeAlert.tone || 'info';
-} else if(isWorking){
+} else if(showWorking){
 displayMessage = workingText;
 displayTone = isLowQuota ? 'warn' : 'info';
 isStatusWorking = true;
@@ -50539,6 +50550,7 @@ bubbleEl.classList.toggle('is-working',isStatusWorking);
 }
 async function askQuickQuestion(item){
 qaMenuOpen = false;
+suppressAutoAlertsUntil = 0;
 const{packId,tone} = getActiveThemePackState();
 const localReply = buildLocalQuickAnswer(
 item.id,
@@ -50600,11 +50612,14 @@ qaChipsRow.appendChild(chip);
 }
 const onAskBtnClick =(e)=>{
 e?.stopPropagation?.();
+suppressAutoAlertsUntil = 0;
 qaMenuOpen = !qaMenuOpen;
 render();
 };
 const onMascotClick =(e)=>{
 e?.stopPropagation?.();
+suppressAutoAlertsUntil = 0;
+dismissedWorkingText = '';
 const{packId,tone} = getActiveThemePackState();
 if(packId === 'default')return;
 const line = pickMascotLine(packId,tone);
@@ -50612,27 +50627,40 @@ if(line){
 showTemporaryAlert({message: line.message,tone: 'info',durationMs: 4400});
 } else{
 triggerMascotJump();
+render();
 }
 };
-const onBubbleClick =(e)=>{
-e?.stopPropagation?.();
-if(activeAlert){
+function dismissBubble({snoozeMs = 5 * 60_000} ={}){
 if(alertTimer){
 clearTimeout(alertTimer);
 alertTimer = null;
 }
 activeAlert = null;
-} else{
+qaMenuOpen = false;
+aiSeq += 1;
+const workingNow = resolveChatbarWorkingStatus(lastSyncPayload.rawRunningList);
+if(workingNow){
+dismissedWorkingText = workingNow;
+}
 const{packId} = getActiveThemePackState();
 const lowPool = findLowestRemainingPool(lastSyncPayload.telemetry?.quotas);
 if(lowPool){
 dismissedLowQuotaKey = `${packId}:${lowPool.poolKey}:${lowPool.used}`;
 }
-}
+suppressAutoAlertsUntil = Date.now()+ Math.max(0,Number(snoozeMs)|| 0);
 render();
+}
+const onBubbleCloseClick =(e)=>{
+e?.stopPropagation?.();
+dismissBubble();
+};
+const onBubbleClick =(e)=>{
+e?.stopPropagation?.();
+dismissBubble();
 };
 const unsubEvents = subscribeThemePackEvents((ev)=>{
 if(!ev?.message)return;
+if(Date.now()< suppressAutoAlertsUntil)return;
 showTemporaryAlert({
 message: ev.message,
 tone: ev.tone || 'info',
@@ -50649,7 +50677,7 @@ tone,
 facts: buildTelemetryFacts(lastSyncPayload.telemetry,lastSyncPayload.rawRunningList,ev),
 })
 .then((res)=>{
-if(seq === aiSeq && res?.ok && res.text){
+if(seq === aiSeq && Date.now()>= suppressAutoAlertsUntil && res?.ok && res.text){
 showTemporaryAlert({
 message: res.text,
 tone: ev.tone || 'info',
@@ -50661,6 +50689,7 @@ durationMs: 7500,
 });
 mascotBtn.addEventListener('click',onMascotClick);
 askBtn.addEventListener('click',onAskBtnClick);
+bubbleCloseBtn.addEventListener('click',onBubbleCloseClick);
 bubbleEl.addEventListener('click',onBubbleClick);
 function sync(payload ={}){
 lastSyncPayload ={
@@ -50673,8 +50702,10 @@ const aiCfg = lastSyncPayload.telemetry?.settings?.mascotAi;
 const autoMin = Number(aiCfg?.autoNotifyIntervalMin || 0);
 const{packId,tone} = getActiveThemePackState();
 const now = Date.now();
+const isSuppressed = now < suppressAutoAlertsUntil;
+let firedAutoThisTick = false;
 
-if(packId !== 'default' && lastSyncPayload.telemetry){
+if(!isSuppressed && packId !== 'default' && lastSyncPayload.telemetry){
 const ac = lastSyncPayload.telemetry.activeConversation ||{};
 const ctxPct = Number(ac.contextUsedPct);
 const longestMin = computeLongestRunningMin(lastSyncPayload.rawRunningList,now);
@@ -50718,6 +50749,7 @@ if(trigger){
 const prevAt = proactiveCooldowns.get(trigger.key)|| 0;
 if(now - prevAt >= trigger.cooldownMs){
 proactiveCooldowns.set(trigger.key,now);
+firedAutoThisTick = true;
 showTemporaryAlert({message: trigger.localMsg,tone: trigger.tone,durationMs: 7500});
 const minGapMs = Math.max(60_000,Number(aiCfg?.minIntervalSec || 60)* 1000);
 if(aiCfg?.enabled && now - lastProactiveAiAt >= minGapMs){
@@ -50732,7 +50764,7 @@ eventKey: trigger.eventKey,
 }),
 })
 .then((res)=>{
-if(seq === aiSeq && res?.ok && res.text){
+if(seq === aiSeq && Date.now()>= suppressAutoAlertsUntil && res?.ok && res.text){
 showTemporaryAlert({message: res.text,tone: trigger.tone,durationMs: 8500});
 }
 })
@@ -50744,6 +50776,7 @@ showTemporaryAlert({message: res.text,tone: trigger.tone,durationMs: 8500});
 if(aiCfg?.enabled && autoMin > 0 && packId !== 'default'){
 if(now - lastAutoNotifyAt >= autoMin * 60_000){
 lastAutoNotifyAt = now;
+if(!isSuppressed && !firedAutoThisTick){
 const seq = ++aiSeq;
 void callMascotAiAction('generate',{
 purpose: 'line',
@@ -50754,11 +50787,12 @@ eventKey: 'periodic_check',
 }),
 })
 .then((res)=>{
-if(seq === aiSeq && res?.ok && res.text){
+if(seq === aiSeq && Date.now()>= suppressAutoAlertsUntil && res?.ok && res.text){
 showTemporaryAlert({message: res.text,tone: 'info',durationMs: 8000});
 }
 })
 .catch(()=>{});
+}
 }
 }
 render();
@@ -50772,6 +50806,7 @@ if(alertTimer)clearTimeout(alertTimer);
 if(jumpTimer)clearTimeout(jumpTimer);
 mascotBtn.removeEventListener('click',onMascotClick);
 askBtn.removeEventListener('click',onAskBtnClick);
+bubbleCloseBtn.removeEventListener('click',onBubbleCloseClick);
 bubbleEl.removeEventListener('click',onBubbleClick);
 root.remove();
 },
